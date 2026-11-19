@@ -11,7 +11,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "vercel-build": "tsx scripts/migrate.ts && next build",
     "typecheck": "tsc --noEmit",
-    "db:content": "tsx scripts/content.ts"
+    "db:content": "tsx scripts/content.ts",
+    "package:hosting": "node scripts/package-hosting.mjs"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",

@@ -1,5 +1,13 @@
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// `npm run package:hosting` sets NEXT_OUTPUT=standalone to build a self-contained server for normal Node.js hosting.
+// Vercel builds are unchanged.
+const standalone = process.env.NEXT_OUTPUT === "standalone";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(standalone ? { output: "standalone", outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)) } : {}),
   // staleTimes keeps pages you already opened (and menu pages prefetched in the background) in the browser, so going back or revisiting is instant
   serverExternalPackages: ["sharp", "postgres", "bcryptjs", "nodemailer"],
   experimental: { serverActions: { bodySizeLimit: "12mb" }, staleTimes: { dynamic: 60, static: 300 } },

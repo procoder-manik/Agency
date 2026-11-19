@@ -6,3 +6,7 @@ node_modules
 next-env.d.ts
 
 backups/
+
+# build output for normal Node.js hosting (npm run package:hosting)
+hosting-package/
+nextgen-site-hosting.zip
