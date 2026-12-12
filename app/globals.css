@@ -110,7 +110,7 @@
 .tex-lg { --glow: 720px; background-size: auto; }
 .tex-lg:hover { --glow-a: .16; }
 .tex-signal { --tex: linear-gradient(125deg, color-mix(in srgb, rgb(var(--signal)) 80%, #000) 0%, rgb(var(--signal)) 42%, color-mix(in srgb, rgb(var(--signal)) 45%, rgb(var(--signal-2))) 80%, rgb(var(--signal-2)) 110%); }
-.tex-blue { --tex: linear-gradient(125deg, #1d4ed8 0%, #2563eb 40%, #0ea5e9 80%, #22d3ee 105%); --tex-shadow: rgb(37 99 235 / .55); }
+.tex-blue { --tex: linear-gradient(125deg, #1d4ed8 0%, #2563eb 40%, #7c3aed 85%, #b04cff 110%); --tex-shadow: rgb(37 99 235 / .55); }
 .tex-indigo { --tex: linear-gradient(125deg, #3730a3 0%, #4f46e5 55%, #6366f1 100%); --tex-shadow: rgb(79 70 229 / .5); }
 .tex-green { --tex: linear-gradient(125deg, #047857 0%, #059669 45%, #10b981 100%); --tex-shadow: rgb(16 185 129 / .5); }
 .tex-cyan { --tex: linear-gradient(125deg, #0e7490 0%, #0891b2 50%, #06b6d4 100%); --tex-shadow: rgb(6 182 212 / .5); }
@@ -507,3 +507,5 @@ html[data-appbar] [data-backtotop] { margin-bottom: calc(4.2rem + env(safe-area-
 
 /* Nothing may make the page wider than the screen: on phones that would push the fixed tab bar off the bottom. */
 html, body { overflow-x: clip; }
+
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1 !important; transform: none !important; } }

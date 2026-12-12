@@ -226,7 +226,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
             )}
             {apps.length > 0 && (
               <div>
-                <SectionTitle eyebrow="Built by me" title="Products we have built" intro="Our own apps and software, designed, built and run by me."><Link href="/apps" className="btn-ghost btn-sm">All products <ArrowRight size={15} /></Link></SectionTitle>
+                <SectionTitle eyebrow="Built by us" title="Products we have built" intro="Our own apps and software, designed, built and run by us."><Link href="/apps" className="btn-ghost btn-sm">All products <ArrowRight size={15} /></Link></SectionTitle>
                 <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{apps.map((a) => <AppCard key={a.slug} app={a} />)}</div>
               </div>
             )}

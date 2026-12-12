@@ -1,11 +1,11 @@
 /* Quick end-to-end check of a running site with an empty database (used by the GitHub workflow).
    Signs in, loads the starter content, opens the main pages, makes a pitch website and takes screenshots. */
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const base = process.env.CHECK_URL || 'http://127.0.0.1:3000';
 const shots = 'check-shots'; mkdirSync(shots, { recursive: true });
-const problems = []; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) problems.push(what); };
+const problems = []; const check = (ok, what) => { const line = `${ok ? 'ok  ' : 'FAIL'} ${what}`; console.log(line); appendFileSync(`${shots}/report.txt`, `${line}\n`); if (!ok) problems.push(what); };
 
 for (let i = 0; i < 40; i++) { try { if ((await fetch(`${base}/api/health`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
 
@@ -33,7 +33,7 @@ const browser = await chromium.launch();
 const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800 } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
   if (auth) await ctx.addCookies(cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: base }; }));
-  const page = await ctx.newPage(); const errs = [];
+  await ctx.addInitScript((t) => { try { localStorage.setItem('theme', t); } catch {} }, theme); const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
   await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(wait);
   if (full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); }); await page.waitForTimeout(900); }

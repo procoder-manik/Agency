@@ -38,7 +38,7 @@ jobs:
           tail -20 server.log
       - name: Keep the screenshots
         if: always()
-        run: if [ -d check-shots ]; then (cd check-shots && zip -qr ../check-shots.zip .); fi
+        run: if [ -d check-shots ]; then cp server.log check-shots/ || true; (cd check-shots && zip -qr ../check-shots.zip .); fi
       - name: Publish the zip
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
