@@ -20,23 +20,28 @@ const health = await (await fetch(`${base}/api/health`)).json(); check(health.da
 const pitch = await api('/api/admin/pitch-sites', 'POST', { name: 'Check Plumbing', slug: 'check-plumbing', client: 'Check Plumbing', html: '<!doctype html><html><head><title>Check Plumbing</title></head><body><h1>Check Plumbing, Houston</h1></body></html>', published: true, showcase: true });
 check(pitch.status < 300, `pitch website created (${pitch.status}) ${pitch.json.error || ''}`);
 
+// Every service and a few projects are opened twice: the second visit is served from the page cache.
+const svc = (await api('/api/admin/services')).json; const list = (Array.isArray(svc) ? svc : svc.items || svc.rows || []).map((x) => `/services/${x.slug}`);
+for (const p of [...list, ...list, '/portfolio/jslaw', '/portfolio/jslaw', '/portfolio/nuevo-dental', '/case-studies/js-law-consultations-around-the-clock', '/checkout/business-site']) { const r = await fetch(base + p); check(r.status === 200, `${r.status} ${p}`); }
+
 const pages = ['/', '/services', '/services/web-development', '/services/ai-automation', '/portfolio', '/portfolio/storeganise', '/case-studies', '/pricing', '/blog', '/blog/what-drives-website-cost', '/about', '/platforms', '/nextjs-development', '/local-seo', '/faq', '/help', '/contact', '/service-areas', '/privacy-policy', '/check-plumbing', '/sitemap.xml', '/robots.txt', '/llms.txt', '/og'];
 for (const p of pages) {
   const r = await fetch(base + p); const t = await r.text();
   check(r.status === 200, `${r.status} ${p}`);
-  const name = t.replace(/manikhossain\.in|manik-portfolio|procoder-manik|pro-coder-manik|ProCoderManik|pro_coder_manik|developermanikhossain|>Manik Hossain</g, '').match(/.{0,40}Manik.{0,40}/);
+  const name = t.replace(/(>|\\u003e)Manik Hossain(<|\\u003c)/g, '').replace(/manikhossain\.in|manik-portfolio|procoder-manik|pro-coder-manik|ProCoderManik|pro_coder_manik|developermanikhossain/g, '').match(/.{0,40}Manik.{0,40}/);
   if (name && p !== '/og') check(false, `personal name on ${p}: ${name[0]}`);
 }
 for (const [from, to] of [['/work', '/portfolio'], ['/privacy', '/privacy-policy'], ['/resume', '/about']]) { const r = await fetch(base + from, { redirect: 'manual' }); check(r.status === 308 && (r.headers.get('location') || '').endsWith(to), `${from} moved to ${to}`); }
 
 const browser = await chromium.launch();
-const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800 } = {}) => {
+const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800, to = '' } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
   if (auth) await ctx.addCookies(cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: base }; }));
   await ctx.addInitScript((t) => { try { localStorage.setItem('theme', t); } catch {} }, theme); const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
   await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(wait);
   if (full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); }); await page.waitForTimeout(900); }
+  if (to) { await page.evaluate((q) => document.querySelector(q)?.scrollIntoView(), to); await page.waitForTimeout(2200); }
   check(!errs.length, `no script errors on ${path} (${name}) ${errs.join(' | ')}`);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); check(over <= 1, `${name} fits the screen width (${over}px over)`);
   await page.screenshot({ path: `${shots}/${name}.jpg`, type: 'jpeg', quality: 70, fullPage: full });
@@ -50,6 +55,9 @@ await run('services', '/services', { theme: 'light', full: true });
 await run('service', '/services/web-development', { full: true });
 await run('portfolio', '/portfolio', { h: 1500 });
 await run('project', '/portfolio/storeganise', { h: 1300 });
+await run('cases', '/case-studies', { h: 1500 });
+await run('home-cases', '/', { h: 1500, to: '#case-studies' });
+await run('pricing', '/pricing', { h: 1200, theme: 'light' });
 await run('about', '/about', { theme: 'light', full: true });
 await run('platforms', '/platforms', { theme: 'light', full: true });
 await run('contact', '/contact', { h: 1300, theme: 'light', wait: 6000 });
