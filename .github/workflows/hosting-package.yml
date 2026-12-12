@@ -6,7 +6,9 @@ on:
     branches: [main, feat/portfolio-platform]
 permissions:
   contents: write
-concurrency: { group: hosting-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: hosting-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   package:
     runs-on: ubuntu-latest
