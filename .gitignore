@@ -2,11 +2,7 @@ node_modules
 .next
 .env
 .env.local
-*.tsbuildinfo
-next-env.d.ts
-
-backups/
-
-# build output for normal Node.js hosting (npm run package:hosting)
+storage/uploads/*
+!storage/uploads/.gitkeep
 hosting-package/
 nextgen-site-hosting.zip

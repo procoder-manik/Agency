@@ -1,0 +1,62 @@
+/* Quick end-to-end check of a running site with an empty database (used by the GitHub workflow).
+   Signs in, loads the starter content, opens the main pages, makes a pitch website and takes screenshots. */
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const base = process.env.CHECK_URL || 'http://127.0.0.1:3000';
+const shots = 'check-shots'; mkdirSync(shots, { recursive: true });
+const problems = []; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) problems.push(what); };
+
+for (let i = 0; i < 40; i++) { try { if ((await fetch(`${base}/api/health`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
+
+const login = await fetch(`${base}/api/admin/auth`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD }) });
+const cookie = (login.headers.getSetCookie() || []).map((c) => c.split(';')[0]).join('; ');
+check(login.ok && cookie, `admin sign-in (${login.status})`);
+const api = async (path, method = 'GET', body) => { const r = await fetch(base + path, { method, headers: { 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body) }); return { status: r.status, json: await r.json().catch(() => ({})) }; };
+check((await fetch(`${base}/api/admin/projects`)).status === 401, 'admin API refuses visitors');
+const seed = await api('/api/admin/seed', 'POST'); check(seed.status === 200, `starter content ${JSON.stringify(seed.json.added || seed.json).slice(0, 400)}`);
+const health = await (await fetch(`${base}/api/health`)).json(); check(health.database === 'connected', 'database connected');
+
+const pitch = await api('/api/admin/pitch-sites', 'POST', { name: 'Check Plumbing', slug: 'check-plumbing', client: 'Check Plumbing', html: '<!doctype html><html><head><title>Check Plumbing</title></head><body><h1>Check Plumbing, Houston</h1></body></html>', published: true, showcase: true });
+check(pitch.status < 300, `pitch website created (${pitch.status}) ${pitch.json.error || ''}`);
+
+const pages = ['/', '/services', '/services/web-development', '/services/ai-automation', '/portfolio', '/portfolio/storeganise', '/case-studies', '/pricing', '/blog', '/blog/what-drives-website-cost', '/about', '/platforms', '/nextjs-development', '/local-seo', '/faq', '/help', '/contact', '/service-areas', '/privacy-policy', '/check-plumbing', '/sitemap.xml', '/robots.txt', '/llms.txt', '/og'];
+for (const p of pages) {
+  const r = await fetch(base + p); const t = await r.text();
+  check(r.status === 200, `${r.status} ${p}`);
+  const name = t.replace(/manikhossain\.in|manik-portfolio|procoder-manik|pro-coder-manik|ProCoderManik|pro_coder_manik|developermanikhossain|>Manik Hossain</g, '').match(/.{0,40}Manik.{0,40}/);
+  if (name && p !== '/og') check(false, `personal name on ${p}: ${name[0]}`);
+}
+for (const [from, to] of [['/work', '/portfolio'], ['/privacy', '/privacy-policy'], ['/resume', '/about']]) { const r = await fetch(base + from, { redirect: 'manual' }); check(r.status === 308 && (r.headers.get('location') || '').endsWith(to), `${from} moved to ${to}`); }
+
+const browser = await chromium.launch();
+const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800 } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
+  if (auth) await ctx.addCookies(cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: base }; }));
+  const page = await ctx.newPage(); const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
+  await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(wait);
+  if (full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); }); await page.waitForTimeout(900); }
+  check(!errs.length, `no script errors on ${path} (${name}) ${errs.join(' | ')}`);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); check(over <= 1, `${name} fits the screen width (${over}px over)`);
+  await page.screenshot({ path: `${shots}/${name}.jpg`, type: 'jpeg', quality: 70, fullPage: full });
+  if (path === '/contact') { const f = await page.locator('iframe[title="Book a call on Calendly"]').getAttribute('src').catch(() => ''); check(/calendly\.com/.test(f || ''), 'booking calendar is on the contact page'); await page.getByRole('button', { name: 'Send a message' }).click(); await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${name}-message.jpg`, type: 'jpeg', quality: 70 }); }
+  await ctx.close();
+};
+await run('home-dark', '/', { full: true });
+await run('home-light', '/', { theme: 'light' });
+await run('home-mobile', '/', { w: 390, h: 844, theme: 'light' });
+await run('services', '/services', { theme: 'light', full: true });
+await run('service', '/services/web-development', { full: true });
+await run('portfolio', '/portfolio', { h: 1500 });
+await run('project', '/portfolio/storeganise', { h: 1300 });
+await run('about', '/about', { theme: 'light', full: true });
+await run('platforms', '/platforms', { theme: 'light', full: true });
+await run('contact', '/contact', { h: 1300, theme: 'light', wait: 6000 });
+await run('pitch', '/check-plumbing');
+await run('admin', '/admin', { auth: true, h: 1100, theme: 'light', wait: 3500 });
+await run('admin-pitch', '/admin/pitch-sites', { auth: true, theme: 'light', wait: 3000 });
+await run('admin-login', '/admin/login', { theme: 'light' });
+await browser.close();
+console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll checks passed.');
+process.exit(problems.length ? 1 : 0);

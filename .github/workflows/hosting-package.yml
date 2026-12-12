@@ -1,0 +1,46 @@
+# Builds the site, checks it against a real MongoDB, and publishes the ready-to-upload hosting zip under Releases.
+name: Hosting package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/portfolio-platform]
+permissions:
+  contents: write
+concurrency: { group: hosting-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run package:hosting
+      - name: Check the packaged site
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/ci
+          JWT_SECRET: ci-only-secret-ci-only-secret-ci-only
+          ADMIN_EMAIL: ci@example.com
+          ADMIN_PASSWORD: ci-only-password
+          PORT: '3000'
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          (cd hosting-package && node start.js > ../server.log 2>&1 &)
+          node scripts/check-site.mjs || { tail -60 server.log; exit 1; }
+          tail -20 server.log
+      - name: Keep the screenshots
+        if: always()
+        run: if [ -d check-shots ]; then (cd check-shots && zip -qr ../check-shots.zip .); fi
+      - name: Publish the zip
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          TAG=hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }}
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Hosting zip ($TAG)" --notes "Built automatically. Download nextgen-site-hosting.zip and follow README-HOSTING.md inside."
+          for f in nextgen-site-hosting.zip check-shots.zip; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber || true; done
