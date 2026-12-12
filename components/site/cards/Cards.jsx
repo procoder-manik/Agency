@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { SERVICE_ICONS } from '@/lib/options';
 
 const ext = (h = '') => /^https?:/.test(h);
-const MONO = 'font-mono text-[0.72rem] uppercase tracking-[0.18em]';
+const MONO = 'text-[0.98rem] font-medium';
 const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const scope = (css = '') => String(css).replace(/(^|})\s*([^@{}]+)\{/g, (m, a, sel) => `${a}[data-cards] ${sel.split(',').map((x) => x.trim()).join(', [data-cards] ')}{`).replace(/<\/?style[^>]*>/gi, '');
 

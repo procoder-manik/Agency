@@ -12,7 +12,7 @@ const TINT = { Websites: 'linear-gradient(135deg, #0B62D6, #3B46F0)', Growth: 'l
 export default function ServicesExplorer({ services = [] }) {
   const [sel, setSel] = useState(services[0]?.slug);
   return (
-    <ul className="relative border-t border-line lg:min-h-[35rem]">
+    <ul className="relative border-t border-line lg:min-h-[41rem]">
       {services.map((s) => {
         const on = sel === s.slug;
         return (

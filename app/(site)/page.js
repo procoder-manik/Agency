@@ -39,8 +39,8 @@ function ways(services) {
   const grow = low((p) => p.billing === 'monthly' && p.service !== 'website-care');
   const care = low((p) => p.billing === 'monthly' && p.service === 'website-care');
   return [
-    build && { title: 'One project', price: `From ${money(build.price, build.currency)}`, text: 'A website, a store, a video or one automation. Fixed scope, fixed price, a date to finish.', points: ['Written quote before work starts', 'Paid in stages', 'Support window after launch'], href: '/pricing' },
-    grow && { title: 'Monthly growth', price: `From ${money(grow.price, grow.currency)} a month`, text: 'SEO, ads, social or video, run every month by the same people.', points: ['A clear monthly plan', 'Report you can read in five minutes', 'Change direction when the numbers say so'], href: '/pricing#seo' },
+    build && { title: 'One project', price: `From ${money(build.price, build.currency)}`, text: 'A new website, a store or a redesign. Fixed scope, a clear price and a date to finish.', points: ['Written quote before work starts', 'Paid in stages', 'Support window after launch'], href: '/pricing' },
+    grow && { title: 'Monthly growth', price: `From ${money(grow.price, grow.currency)} a month`, text: 'SEO, ads, social or video, run every month by the same people.', points: ['A clear monthly plan', 'A report every month', 'Direct contact with the people doing it'], href: '/pricing#seo' },
     care && { title: 'Website care', price: `From ${money(care.price, care.currency)} a month`, text: 'We keep the site updated, backed up and quick, so you can forget about it.', points: ['Updates, backups and uptime checks', 'Security scans', 'Small changes on the Plus plan'], href: '/pricing#website-care' },
   ].filter(Boolean);
 }
@@ -108,7 +108,7 @@ export default async function Home() {
                 <Link href="/about" className="btn-ghost mt-9">How we work with clients</Link>
               </div>
               <dl className="grid content-start gap-y-7 border-l-[12px] border-signal/15 pl-8 sm:grid-cols-2 lg:grid-cols-1">
-                {(home.stats || []).map((s) => <div key={s.label}><dt className="text-[1.05rem] text-muted">{s.label}</dt><dd className="font-display text-[2.2rem] font-medium leading-tight tracking-tight text-ink">{s.value}</dd></div>)}
+                {(home.stats || []).map((s) => <div key={s.label} className="flex flex-col-reverse justify-end"><dt className="text-[1.05rem] text-muted">{s.label}</dt><dd className="font-display text-[2.2rem] font-medium leading-tight tracking-tight text-ink">{s.value}</dd></div>)}
               </dl>
             </div>
           </section>

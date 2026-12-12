@@ -13,7 +13,7 @@ import AppCard from './AppCard';
 import { renderMarkdown } from '@/lib/markdown';
 import { cn, money, BILLING } from '@/lib/utils';
 
-const MONO = 'font-mono text-[0.74rem] uppercase tracking-[0.2em]';
+const MONO = 'text-[0.98rem] font-medium';
 const full = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
 
 /* "From $300 one time" from a service's lowest package. */
@@ -104,7 +104,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
   return (
     <article style={{ '--a': accent }}>
       {/* Top */}
-      <header className="relative overflow-hidden pb-16 pt-32 sm:pt-40">
+      <header data-theme="dark" className="relative overflow-hidden bg-base pb-20 pt-32 text-body sm:pt-40">
         <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_65%_70%_at_30%_0%,#000,transparent)]" />
         <div className="pointer-events-none absolute -left-32 top-0 h-[520px] w-[720px] rounded-full blur-[150px]" style={{ background: `${accent}3d` }} />
         <div className="pointer-events-none absolute -right-24 top-48 h-[320px] w-[320px] rounded-full blur-[120px]" style={{ background: `${accent}26` }} />

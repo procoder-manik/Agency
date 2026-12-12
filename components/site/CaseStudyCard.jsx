@@ -19,7 +19,7 @@ function Cover({ c, className }) {
     <div className={cn('relative overflow-hidden bg-raised', className)}>
       {(c.cover || c.scrollImage)
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={sized(c.cover || c.scrollImage, 1100)} alt="" loading="lazy" className="h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.05]" />
+        ? <img src={sized(c.cover || c.scrollImage, 1100)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.05]" />
         : <div className="grid-paper h-full w-full" />}
       <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/40 py-1.5 pl-1.5 pr-3 text-xs font-semibold text-white backdrop-blur">
         {c.clientLogo

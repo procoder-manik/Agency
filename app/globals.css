@@ -389,7 +389,7 @@ html:has(.lp[data-mode='dark'][data-palette='mono']) { color-scheme: dark; --bas
 /* ------------------------------------------------------------------
    Admin: deep navy menu (the same in light and dark), thin scrollbars.
    ------------------------------------------------------------------ */
-.admin-nav { background: radial-gradient(120% 60% at 0% 0%, rgb(37 99 235 / .22), transparent 60%), linear-gradient(180deg, #0f1b3d 0%, #0a1230 55%, #070c1e 100%); box-shadow: 1px 0 0 rgb(255 255 255 / .04); }
+.admin-nav { background: radial-gradient(120% 60% at 0% 0%, rgb(117 39 238 / .28), transparent 60%), linear-gradient(180deg, #221155 0%, #160a3e 55%, #110730 100%); box-shadow: 1px 0 0 rgb(255 255 255 / .04); }
 .admin-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--muted) / .35) transparent; }
 .admin-nav .admin-scroll { scrollbar-color: rgb(255 255 255 / .15) transparent; }
 .admin-scroll::-webkit-scrollbar { width: 6px; }

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { seoMeta } from '@/lib/seo';
 import { getServicePages, getSettings, getAllPages } from '@/lib/data';
 import RelatedServices from '@/components/site/RelatedServices';
@@ -28,14 +27,11 @@ export default async function ServicesPage() {
         crumbs([['Home', '/'], ['Services', '/services']]),
         { '@type': 'ItemList', name: 'Services', itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${siteUrl()}/services/${s.slug}`, name: s.name })) },
       ])} />
-      <header className="relative overflow-hidden pb-14 pt-32 sm:pt-40">
-        <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_70%_at_50%_0%,#000,transparent)]" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[820px] -translate-x-1/2 rounded-full bg-signal/20 blur-[150px]" />
-        <div className="shell relative max-w-4xl space-y-6">
-          <p className="font-mono text-[0.74rem] uppercase tracking-[0.2em] text-signal">Services</p>
-          <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ink">Websites that work, and the care that keeps them working</h1>
-          <p className="max-w-2xl text-lg text-muted sm:text-xl">Pick one service or hand over the whole thing. Every service has clear packages, a fixed price and a real person who answers.</p>
-          <div className="flex flex-wrap gap-3"><Link href="/pricing" className="btn-primary">See all prices <ArrowRight size={16} /></Link><Link href="/contact" className="btn-ghost">Ask a question</Link></div>
+      <header data-theme="dark" className="bg-base pb-20 pt-36 text-body sm:pt-44">
+        <div className="shell">
+          <h1 className="h-display max-w-[15ch]">Websites, search and automation from one team</h1>
+          <p className="mt-7 max-w-2xl text-xl leading-relaxed">Pick one service or hand over the whole thing. Every service has clear packages, so you know the price before you call.</p>
+          <div className="mt-9 flex flex-wrap gap-3"><Link href="/pricing" className="btn bg-white text-[#160A3E] hover:bg-[#E9E2FF]">See all prices</Link><Link href="/contact" className="btn-ghost">Ask a question</Link></div>
         </div>
       </header>
       <section className="section border-t border-line pt-16">
