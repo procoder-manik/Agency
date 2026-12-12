@@ -59,7 +59,7 @@ export default async function CaseStudyPage({ params }) {
           </div>
           <h1 className="mt-6 max-w-5xl font-display text-[clamp(2.3rem,5.2vw,4.4rem)] font-bold leading-[1.02] tracking-[-0.035em]">{c.title}</h1>
           <p className="mt-6 max-w-3xl text-lg text-muted sm:text-xl">{c.summary}</p>
-          <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
             {facts.map(([k, v]) => <div key={k} className="bg-surface/90 px-5 py-4 backdrop-blur"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 font-medium text-ink">{v}</dd></div>)}
           </dl>
         </div>
@@ -70,14 +70,14 @@ export default async function CaseStudyPage({ params }) {
           {c.scrollImage
             ? <ScrollShot src={c.scrollImage} alt={`${c.client} website`} url={c.liveUrl} accent={accent} aspect="aspect-[16/9]" speed={260} eager className="shadow-[0_60px_120px_-60px_var(--a)]" />
             // eslint-disable-next-line @next/next/no-img-element
-            : <img src={c.cover} alt="" className="aspect-[16/9] w-full rounded-[24px] border border-line object-cover" />}
+            : <img src={c.cover} alt="" className="aspect-[16/9] w-full rounded-2xl border border-line object-cover" />}
           {c.liveUrl && <div className="mt-4 flex justify-center"><a href={c.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">Visit {hostOf(c.liveUrl)} <ArrowUpRight size={14} /></a></div>}
         </section>
       )}
 
       {metrics.length > 0 && (
         <section className="shell mt-16">
-          <div className="relative overflow-hidden rounded-[28px] px-7 py-10 sm:px-12" style={{ background: accent }}>
+          <div className="relative overflow-hidden rounded-2xl px-7 py-10 sm:px-12" style={{ background: accent }}>
             <div className="grid-paper pointer-events-none absolute inset-0 opacity-50 [--grid:255_255_255]" />
             <p className="relative text-sm font-medium text-white/80">At a glance</p>
             <div className={`relative mt-6 grid gap-8 sm:grid-cols-2 ${metrics.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
@@ -152,7 +152,7 @@ export default async function CaseStudyPage({ params }) {
           )}
 
           {hasQuote && (
-            <figure className="relative overflow-hidden rounded-[28px] border border-line bg-surface p-8 sm:p-10">
+            <figure className="relative overflow-hidden rounded-2xl border border-line bg-surface p-8 sm:p-10">
               <Quote size={40} className="absolute right-6 top-6 opacity-20" style={{ color: accent }} />
               <blockquote className="font-display text-[1.45rem] leading-snug text-ink sm:text-[1.7rem]">{c.testimonial.quote}</blockquote>
               <figcaption className="mt-7 flex items-center gap-3">
@@ -192,7 +192,7 @@ export default async function CaseStudyPage({ params }) {
       )}
 
       <section className="px-3 pb-24 sm:px-5">
-        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] px-6 py-14 text-white sm:px-14" style={{ background: accent }}>
+        <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl px-6 py-14 text-white sm:px-14" style={{ background: accent }}>
           <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [--grid:255_255_255]" />
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <h2 className="h-section max-w-[18ch] text-white">Facing a similar problem?</h2>

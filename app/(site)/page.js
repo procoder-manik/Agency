@@ -1,31 +1,21 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Download, MapPin, MessageCircle, Clock3, Quote } from 'lucide-react';
 import { getAllSettings, getProjects, getPosts, getCategories, getServicesWithPackages, getApps, getCaseStudies, getPageSeo, getSystemPage, getServicePages } from '@/lib/data';
-import { ServiceGroups } from '@/components/site/ServiceView';
+import { fromPrice } from '@/components/site/ServiceView';
 import SystemSections from '@/components/site/SystemSections';
+import HeroN from '@/components/site/agency/HeroN';
+import ServicesExplorer from '@/components/site/agency/ServicesExplorer';
 import { layoutOf, partOn } from '@/lib/system-pages';
 import { seoMeta } from '@/lib/seo';
-import Cards from '@/components/site/cards/Cards';
-import TimelineAnim from '@/components/site/Timeline';
 import AppCard from '@/components/site/AppCard';
 import CaseStudyCard from '@/components/site/CaseStudyCard';
 import { caseStudiesOn } from '@/lib/features';
-import CountUp from '@/components/site/CountUp';
-import SkillBars from '@/components/site/SkillBars';
-import HeroShowcase from '@/components/site/HeroShowcase';
 import ProjectCard from '@/components/site/ProjectCard';
 import SectionHead from '@/components/site/SectionHead';
-import Marquee from '@/components/site/Marquee';
 import Faq from '@/components/site/Faq';
-import PostCard from '@/components/site/PostCard';
-import PricingTabs from '@/components/site/PricingTabs';
-import CardLayout from '@/components/site/cards/CardLayout';
-import Reveal from '@/components/site/Reveal';
-import SplitText from '@/components/site/SplitText';
 import JsonLd from '@/components/site/JsonLd';
 import { renderMarkdown } from '@/lib/markdown';
 import { buildGraph, faqNode } from '@/lib/schema';
-import { fmtDate, forPricing } from '@/lib/utils';
+import { cn, fmtDate, money } from '@/lib/utils';
 
 /* Home page SEO from Pages > Home (or the older Site and contact > Footer and SEO fields). */
 export const dynamic = 'force-static';
@@ -33,258 +23,208 @@ export const revalidate = 600;
 
 export async function generateMetadata() {
   const own = await getPageSeo('home');
-  const m = seoMeta(own, { path: '/' , ogKind: 'page' });
-  if (!String(own.seoTitle || '').trim()) delete m.title; // keeps the default title from the root layout
-  return m;
+  return { ...seoMeta(own, { path: '/', ogKind: 'page' }) };
+}
+
+/* Two projects per row, one wide and one narrow, swapping sides. The picture shapes keep both the same height. */
+const WIDE = { span: 'lg:col-span-7', aspect: 'aspect-[16/10]' };
+const SLIM = { span: 'lg:col-span-5', aspect: 'aspect-[16/10] lg:aspect-[8/7]' };
+const placed = (i) => ([0, 3].includes(i % 4) ? WIDE : SLIM);
+
+/* The three ways to hire the agency, with the lowest price in each taken from the packages. */
+function ways(services) {
+  const all = services.flatMap((s) => s.packages.map((p) => ({ ...p, service: s.slug })));
+  const low = (f) => all.filter(f).sort((a, b) => a.price - b.price)[0];
+  const build = low((p) => p.billing === 'one-time' && /web-/.test(p.service));
+  const grow = low((p) => p.billing === 'monthly' && p.service !== 'website-care');
+  const care = low((p) => p.billing === 'monthly' && p.service === 'website-care');
+  return [
+    build && { title: 'One project', price: `From ${money(build.price, build.currency)}`, text: 'A website, a store, a video or one automation. Fixed scope, fixed price, a date to finish.', points: ['Written quote before work starts', 'Paid in stages', 'Support window after launch'], href: '/pricing' },
+    grow && { title: 'Monthly growth', price: `From ${money(grow.price, grow.currency)} a month`, text: 'SEO, ads, social or video, run every month by the same people.', points: ['A clear monthly plan', 'Report you can read in five minutes', 'Change direction when the numbers say so'], href: '/pricing#seo' },
+    care && { title: 'Website care', price: `From ${money(care.price, care.currency)} a month`, text: 'We keep the site updated, backed up and quick, so you can forget about it.', points: ['Updates, backups and uptime checks', 'Security scans', 'Small changes on the Plus plan'], href: '/pricing#website-care' },
+  ].filter(Boolean);
 }
 
 export default async function Home() {
-  const [{ site, home }, featured, all, posts, updates, cats, services, sp] = await Promise.all([
-    getAllSettings(), getProjects({ featured: true }), getProjects({ limit: 8 }), getPosts({ kind: 'article', limit: home_count() }),
-    getPosts({ kind: 'update', limit: 4 }), getCategories(), getServicesWithPackages(), getSystemPage('home'),
+  const [{ site, home }, featured, all, posts, cats, services, sp] = await Promise.all([
+    getAllSettings(), getProjects({ featured: true }), getProjects({ limit: 8 }), getPosts({ kind: 'article', limit: 6 }),
+    getCategories(), getServicesWithPackages(), getSystemPage('home'),
   ]);
   // Which sections show and in what order: Admin > Pages > Home (the old "Visible sections" switches are the starting point).
   const layout = layoutOf('home', sp, home);
   const on = (id) => partOn(layout, id);
   const apps = on('apps') ? await getApps({ featured: true }) : [];
-  // Services with their own page show as cards that open it; without any, the cards typed under Home > Services show.
-  const svcCards = on('services') ? (await getServicePages()).filter((x) => x.showOnHome !== false) : [];
+  const svc = on('services') ? (await getServicePages()).filter((x) => x.showOnHome !== false).map((s) => ({ slug: s.slug, name: s.name, group: s.group, summary: s.summary, homePoints: s.homePoints, price: fromPrice(s.from) || 'Custom quote' })) : [];
   const cases = caseStudiesOn(site) && on('caseStudies') ? (await getCaseStudies({ featured: true })).slice(0, home.caseStudies?.count || 3) : [];
   const work = (featured.length ? featured : all).slice(0, home.work?.count || 6);
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
   const about = renderMarkdown(home.about?.body).html;
+  const plans = ways(services);
 
   return (
     <>
       <JsonLd builtin="home" data={buildGraph(site, [on('faq') && faqNode(home.faq?.items)])} />
-
       <SystemSections layout={layout} tops={['hero']} parts={{
         hero: () => (
-      <section className="relative overflow-hidden pb-16 pt-32 sm:pt-40">
-        <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_60%_30%,#000,transparent)]" />
-        <div className="orb-a parallax-slow pointer-events-none absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-signal/20 blur-[120px]" />
-        <div className="orb-b parallax-fast pointer-events-none absolute -bottom-40 left-[-10%] h-[420px] w-[420px] rounded-full bg-amber/10 blur-[120px]" />
-        <div className="shell relative grid items-center gap-16 lg:grid-cols-[1.15fr_1fr]">
-          <div className="hero-in">
-            {site.available && (
-              <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-sm text-body backdrop-blur">
-                <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" /><span className="relative h-2 w-2 rounded-full bg-good" /></span>
-                {site.availabilityText}
-              </p>
-            )}
-            <h1 className="h-display mt-7" data-split="now"><SplitText text={home.hero.headline} /></h1>
-            <p className="mt-7 max-w-xl text-lg text-muted sm:text-xl">{home.hero.intro}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn-primary">{home.hero.primaryLabel} <ArrowUpRight size={17} /></Link>
-              <Link href="#work" className="btn-ghost">{home.hero.secondaryLabel}</Link>
-            </div>
-            <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-8 sm:grid-cols-4">
-              {(home.stats || []).map((s) => (
-                <div key={s.label}><dt className="sr-only">{s.label}</dt>
-                  <dd><span className="block font-display text-3xl font-bold tracking-tight text-ink sm:text-[2.1rem]"><CountUp value={s.value} /></span><span className="mt-1 block text-sm leading-snug text-muted">{s.label}</span></dd></div>
-              ))}
-            </dl>
-          </div>
-          <HeroShowcase projects={work} />
-        </div>
-        {home.tools?.length > 0 && (
-          <div className="mt-20 border-y border-line py-5">
-            <Marquee>{home.tools.map((t) => <span key={t} className="whitespace-nowrap px-5 font-display text-lg font-medium text-muted">{t}</span>)}</Marquee>
-          </div>
-        )}
-      </section>
-      ),
-        about: () => (
-        <section id="about" className="section">
-          <div className="shell grid items-center gap-14 lg:grid-cols-[.9fr_1.1fr]">
-            <Reveal className="relative">
-              <div className="relative overflow-hidden rounded-[28px] border border-line bg-raised">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={home.about.image || site.avatar} alt={`${site.name}: websites, search and automation`} className="aspect-[4/5] w-full object-cover" loading="lazy" />
-              </div>
-              <div className="absolute -bottom-6 -right-2 rounded-2xl border border-line bg-surface/90 p-5 backdrop-blur sm:-right-6">
-                <p className="font-display text-4xl font-bold text-ink">{home.stats?.[0]?.value}</p>
-                <p className="text-sm text-muted">{home.stats?.[0]?.label}</p>
-              </div>
-            </Reveal>
-            <div>
-              <h2 className="h-section max-w-[18ch]" data-split=""><SplitText text={home.about.heading} /></h2>
-              <div className="prose-site mt-7" dangerouslySetInnerHTML={{ __html: about }} />
-              {home.about.quote && (
-                <blockquote className="mt-8 flex gap-4 rounded-2xl border border-line bg-surface p-6">
-                  <Quote className="shrink-0 text-signal" size={22} />
-                  <p className="font-display text-xl leading-snug text-ink">{home.about.quote}</p>
-                </blockquote>
-              )}
-              <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-[0.95rem]">
-                <span className="inline-flex items-center gap-2 text-body"><MapPin size={16} className="text-signal" />{site.location}</span>
-                <span className="inline-flex items-center gap-2 text-body"><Clock3 size={16} className="text-signal" />Replies {site.replyTime.toLowerCase()}</span>
-              </div>
-              <div className="mt-8 flex flex-wrap gap-3">
-                {site.cvFile && <a href={site.cvFile} download className="btn-ghost"><Download size={16} />Download CV</a>}
-                <Link href="/contact" className="btn-primary">Let&apos;s talk <ArrowRight size={16} /></Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      ),
-        services: () => (
-        <section id="services" className="section border-t border-line">
-          <div className="shell">
-            <SectionHead title={home.services.heading} intro={home.services.intro}>
-              {svcCards.length > 0 && <Link href="/services" className="btn-ghost">All services <ArrowRight size={16} /></Link>}
-            </SectionHead>
-            {svcCards.length > 0 ? <ServiceGroups services={svcCards} /> : (
-            <div className="space-y-14">
-              {(home.services.groups || []).map((g) => (
-                <div key={g.title}>
-                  {g.title && <p className="mb-6 font-mono text-[0.78rem] uppercase tracking-[0.2em] text-signal">{g.title}</p>}
-                  <Cards cfg={{ template: home.services.template || 'service', layout: home.services.layout || 'grid', columns: home.services.columns || '3', autoplay: home.services.autoplay, linkLabel: home.services.linkLabel || 'Learn more', html: home.services.html, css: home.services.css, items: (g.items || []).map((it) => ({ href: '/pricing', ...it, ...(home.services.showLinks === false ? { linkLabel: '-' } : {}) })) }} />
+          <section data-theme="dark" className="relative overflow-hidden bg-base text-body">
+            <div className="shell grid items-center gap-x-10 gap-y-14 pb-16 pt-32 lg:min-h-[min(100svh,960px)] lg:grid-cols-[1.08fr_1fr] lg:pb-20">
+              <div>
+                <h1 className="h-display">{home.hero.headline}</h1>
+                <p className="mt-8 max-w-[34rem] text-xl leading-relaxed">{home.hero.intro}</p>
+                <div className="mt-10 flex flex-wrap gap-3">
+                  <Link href="/contact" className="btn bg-white px-7 py-4 text-[1.05rem] text-[#160A3E] hover:bg-[#E9E2FF]">{home.hero.primaryLabel}</Link>
+                  <Link href="/portfolio" className="btn-ghost px-7 py-4 text-[1.05rem]">{home.hero.secondaryLabel}</Link>
                 </div>
-              ))}
-            </div>
-            )}
-          </div>
-        </section>
-      ),
-        work: (b) => (
-        <section id="work" className="section border-t border-line">
-          <div className="shell">
-            <SectionHead title={home.work.heading} intro={home.work.intro}>
-              <Link href="/portfolio" className="btn-ghost">View all projects <ArrowRight size={16} /></Link>
-            </SectionHead>
-            <CardLayout layout={home.work.layout || 'grid'} columns={home.work.columns || 3} autoplay={home.work.autoplay} interval={home.work.interval} label="Projects">
-              {work.map((p, i) => <ProjectCard key={p.slug} project={p} priority={i < 3} look={b.cardLook} />)}
-            </CardLayout>
-            <div className="mt-16 flex justify-center"><Link href="/portfolio" className="btn-primary">View more projects <ArrowRight size={16} /></Link></div>
-          </div>
-        </section>
-      ),
-        caseStudies: () => cases.length > 0 && (
-        <section id="case-studies" className="section border-t border-line bg-surface/30">
-          <div className="shell">
-            <SectionHead title={home.caseStudies?.heading} intro={home.caseStudies?.intro}>
-              <Link href="/case-studies" className="btn-ghost">All case studies <ArrowRight size={16} /></Link>
-            </SectionHead>
-            <div className="space-y-6">
-              <Reveal><CaseStudyCard c={cases[0]} variant="feature" /></Reveal>
-              {cases.length > 1 && <div className="grid gap-6 md:grid-cols-2">{cases.slice(1).map((c, i) => <Reveal key={c.slug} delay={i * .06}><CaseStudyCard c={c} /></Reveal>)}</div>}
-            </div>
-          </div>
-        </section>
-      ),
-        apps: () => apps.length > 0 && (
-        <section id="apps" className="section border-t border-line">
-          <div className="shell">
-            <SectionHead title={home.apps?.heading} intro={home.apps?.intro}>
-              <Link href="/apps" className="btn-ghost">All products <ArrowRight size={16} /></Link>
-            </SectionHead>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{apps.map((a, i) => <Reveal key={a.slug} delay={i * .06}><AppCard app={a} /></Reveal>)}</div>
-          </div>
-        </section>
-      ),
-        process: () => (
-        <section className="section border-t border-line bg-surface/40">
-          <div className="shell">
-            <SectionHead title={home.process.heading} />
-            <Cards cfg={{ template: home.process.template || 'numbered', layout: home.process.layout || 'grid', columns: home.process.columns || '3', items: (home.process.steps || []).map((x) => ({ ...x, meta: x.time })) }} />
-          </div>
-        </section>
-      ),
-        pricing: () => services.length > 0 && (
-        <section id="pricing" className="section border-t border-line bg-surface/40">
-          <div className="shell">
-            <SectionHead title={home.pricing.heading} intro={home.pricing.intro}>
-              <Link href="/pricing" className="btn-ghost">Full pricing <ArrowRight size={16} /></Link>
-            </SectionHead>
-            <PricingTabs services={forPricing(services)} compact lay={home.pricing || {}} />
-          </div>
-        </section>
-      ),
-        testimonials: () => (
-        <section className="section border-t border-line">
-          <div className="shell">
-            <SectionHead title={home.testimonials.heading} />
-            <CardLayout layout={home.testimonials.layout || 'grid'} columns={home.testimonials.columns || 3} autoplay={home.testimonials.autoplay} interval={home.testimonials.interval} label="Reviews">
-              {(home.testimonials.items || []).map((t, i) => (
-                <figure key={i} className="card flex h-full flex-col p-7">
-                    <Quote size={24} className="text-signal" />
-                    <blockquote className="mt-5 flex-1 text-[1.05rem] leading-relaxed text-ink">{t.quote}</blockquote>
-                    <figcaption className="mt-7 flex items-center gap-3 border-t border-line pt-5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {t.avatar && <img src={t.avatar} alt="" className="h-10 w-10 rounded-full" loading="lazy" />}
-                      <span><span className="block font-semibold text-ink">{t.name}</span><span className="text-sm text-muted">{t.source}</span></span>
-                    </figcaption>
-                </figure>
-              ))}
-            </CardLayout>
-            {home.testimonials.logos?.length > 0 && (
-              <Marquee className="mt-16">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {home.testimonials.logos.map((l) => <img key={l} src={l} alt="" className="h-12 w-auto opacity-70" loading="lazy" />)}
-              </Marquee>
-            )}
-          </div>
-        </section>
-      ),
-        blog: () => (
-        <section id="blog" className="section border-t border-line">
-          <div className="shell">
-            <SectionHead title={home.blog.heading} intro={home.blog.intro}>
-              <Link href="/blog" className="btn-ghost">All posts <ArrowRight size={16} /></Link>
-            </SectionHead>
-            <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
-              <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
-                {posts.slice(0, home.blog.count || 3).map((p, i) => <div key={p.slug} className={i === 0 ? 'sm:col-span-2' : ''}><PostCard post={p} cats={catMap} large={i === 0} /></div>)}
+                {site.available && <p className="mt-8 flex items-center gap-2.5 text-muted"><span className="h-2.5 w-2.5 rounded-[2px] bg-good" />{site.availabilityText}. Replies {String(site.replyTime || '').toLowerCase()}.</p>}
               </div>
-              {updates.length > 0 && (
-                <aside className="lg:border-l lg:border-line lg:pl-10">
-                  <h3 className="text-lg font-semibold">Daily updates</h3>
-                  <ol className="mt-6 space-y-7">
-                    {updates.map((u) => (
-                      <li key={u.slug} className="relative pl-6 before:absolute before:left-0 before:top-2 before:h-2 before:w-2 before:rounded-full before:bg-amber">
-                        <p className="text-sm text-muted">{fmtDate(u.publishedAt, { month: 'short', day: 'numeric' })}</p>
-                        <Link href={`/blog/${u.slug}`} className="mt-1 block font-medium text-ink hover:text-signal">{u.title}</Link>
-                      </li>
-                    ))}
-                  </ol>
-                </aside>
-              )}
+              <div className="mx-auto w-full max-w-[34rem] lg:max-w-none lg:pl-4"><HeroN projects={work} /></div>
             </div>
-          </div>
-        </section>
-      ),
+          </section>
+        ),
+        services: () => svc.length > 0 && (
+          <section id="services" className="section">
+            <div className="shell">
+              <SectionHead title={home.services.heading} intro={home.services.intro} />
+              <ServicesExplorer services={svc} />
+            </div>
+          </section>
+        ),
+        work: (b) => (
+          <section id="work" className="section bg-raised/60">
+            <div className="shell">
+              <SectionHead title={home.work.heading} intro={home.work.intro}><Link href="/portfolio" className="btn-primary">See all projects</Link></SectionHead>
+              <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
+                {work.map((p, i) => <div key={p.slug} className={placed(i).span}><ProjectCard project={p} priority={i < 2} look={b.cardLook} aspect={placed(i).aspect} /></div>)}
+              </div>
+            </div>
+          </section>
+        ),
+        about: () => (
+          <section id="about" className="section">
+            <div className="shell grid gap-x-16 gap-y-12 lg:grid-cols-[1.35fr_1fr]">
+              <div>
+                <h2 className="h-section">{home.about.heading}</h2>
+                <div className="mt-8 max-w-[42rem] space-y-5 text-[1.35rem] leading-relaxed text-body" dangerouslySetInnerHTML={{ __html: about }} />
+                <Link href="/about" className="btn-ghost mt-9">How we work with clients</Link>
+              </div>
+              <dl className="grid content-start gap-y-7 border-l-[12px] border-signal/15 pl-8 sm:grid-cols-2 lg:grid-cols-1">
+                {(home.stats || []).map((s) => <div key={s.label}><dt className="text-[1.05rem] text-muted">{s.label}</dt><dd className="font-display text-[2.2rem] font-medium leading-tight tracking-tight text-ink">{s.value}</dd></div>)}
+              </dl>
+            </div>
+          </section>
+        ),
+        process: () => (
+          <section data-theme="dark" className="section bg-base text-body">
+            <div className="shell">
+              <SectionHead title={home.process.heading} />
+              <ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+                {(home.process.steps || []).map((x, i) => (
+                  <li key={x.title}>
+                    {/* One more pixel of the mark per step, until the piece is whole */}
+                    <svg viewBox="0 0 68 68" className="mb-7 h-16 w-16" aria-hidden="true">{[[0, 36], [36, 36], [0, 0], [36, 0]].map(([px, py], k) => <rect key={k} x={px} y={py} width="32" height="32" rx="4" fill={k <= i ? ['#00CFFF', '#4B5BFF', '#8B45FF', '#E04BFF'][k] : 'rgb(var(--line))'} />)}</svg>
+                    <h3 className="text-[1.6rem] font-medium">{i + 1}. {x.title}</h3>
+                    <p className="mt-3 text-[1.05rem] leading-relaxed">{x.body}</p>
+                    {x.time && <p className="mt-4 text-muted">{x.time}</p>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        ),
+        pricing: () => plans.length > 0 && (
+          <section id="pricing" className="section">
+            <div className="shell">
+              <SectionHead title="Three ways to work with us" intro={home.pricing.intro}><Link href="/pricing" className="btn-primary">See every package</Link></SectionHead>
+              <div className="grid divide-y divide-line border-y border-line lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+                {plans.map((w) => (
+                  <div key={w.title} className="flex flex-col py-9 lg:px-9 lg:first:pl-0 lg:last:pr-0">
+                    <h3 className="text-[1.9rem] font-medium">{w.title}</h3>
+                    <p className="mt-2 text-[1.15rem] font-medium text-signal">{w.price}</p>
+                    <p className="mt-5 text-[1.05rem] leading-relaxed">{w.text}</p>
+                    <ul className="mb-8 mt-6 space-y-2.5">{w.points.map((x) => <li key={x} className="flex gap-3"><span className="mt-[.55em] h-2 w-2 shrink-0 rounded-[2px] bg-signal" />{x}</li>)}</ul>
+                    <Link href={w.href} className="btn-ghost mt-auto self-start">{w.title === 'One project' ? 'Project prices' : w.title === 'Website care' ? 'Care plans' : 'Monthly plans'}</Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ),
+        caseStudies: () => cases.length > 0 && (
+          <section id="case-studies" className="section bg-raised/60">
+            <div className="shell">
+              <SectionHead title={home.caseStudies?.heading} intro={home.caseStudies?.intro}><Link href="/case-studies" className="btn-ghost">All case studies</Link></SectionHead>
+              <div className="space-y-6">{cases.map((c) => <CaseStudyCard key={c.slug} c={c} variant="feature" />)}</div>
+            </div>
+          </section>
+        ),
+        testimonials: () => (home.testimonials.items || []).length > 0 && (
+          <section className="section">
+            <div className="shell">
+              <h2 className="h-section mb-14">{home.testimonials.heading}</h2>
+              <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
+                {home.testimonials.items.map((t, i) => (
+                  <figure key={i} className="flex flex-col">
+                    <blockquote className="font-display text-[1.55rem] font-normal leading-snug tracking-[-0.01em] text-ink sm:text-[1.8rem]">“{t.quote}”</blockquote>
+                    <figcaption className="mt-7 text-[1.05rem]"><span className="font-semibold text-ink">{t.name}</span>{t.source && <span className="text-muted">, {t.source}</span>}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        ),
+        apps: () => apps.length > 0 && (
+          <section id="apps" className="section">
+            <div className="shell">
+              <SectionHead title={home.apps?.heading} intro={home.apps?.intro}><Link href="/apps" className="btn-ghost">All products</Link></SectionHead>
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{apps.map((a) => <AppCard key={a.slug} app={a} />)}</div>
+            </div>
+          </section>
+        ),
+        blog: () => posts.length > 0 && (
+          <section id="blog" className="section border-t border-line">
+            <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.7fr]">
+              <div>
+                <h2 className="h-section">{home.blog.heading}</h2>
+                <p className="lede mt-5">{home.blog.intro}</p>
+                <Link href="/blog" className="btn-ghost mt-8">All articles</Link>
+              </div>
+              <ul className="divide-y divide-line border-y border-line">
+                {posts.slice(0, Math.max(4, home.blog.count || 3)).map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/blog/${p.slug}`} className="group grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[1fr_auto]">
+                      <span className="font-display text-[1.45rem] font-medium leading-snug text-ink transition-colors group-hover:text-signal">{p.title}</span>
+                      <span className="text-muted sm:pt-1.5 sm:text-right">{catMap[p.category]?.name}<span className="sm:hidden">, </span><span className="sm:block">{fmtDate(p.publishedAt, { month: 'short', day: 'numeric' })}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ),
         faq: () => (
-        <section id="faq" className="section border-t border-line">
-          <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr]">
-            <div>
-              <h2 className="h-section max-w-[12ch]" data-split=""><SplitText text={home.faq.heading} /></h2>
-              <Link href="/contact" className="btn-ghost mt-8">Ask something else</Link>
+          <section id="faq" className="section border-t border-line">
+            <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.7fr]">
+              <div><h2 className="h-section">{home.faq.heading}</h2><Link href="/contact" className="btn-ghost mt-8">Ask us something else</Link></div>
+              <Faq items={home.faq.items} />
             </div>
-            <Faq items={home.faq.items} />
-          </div>
-        </section>
-      ),
+          </section>
+        ),
         cta: () => (
-      <section id="contact" className="px-3 pb-24 sm:px-5">
-        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] tex tex-signal tex-lg px-6 py-16 text-white sm:px-14 sm:py-24">
-          <div className="grid-paper pointer-events-none absolute inset-0 opacity-30 [--grid:255_255_255]" />
-          <div className="relative grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
-            <div>
-              <h2 className="h-section max-w-[14ch] text-white" data-split=""><SplitText text={home.cta.heading} /></h2>
-              <p className="mt-5 max-w-lg text-lg text-white/80">{home.cta.body}</p>
+          <section id="contact" data-theme="dark" className="relative overflow-hidden bg-base text-body">
+            <div className="shell relative grid items-center gap-12 py-24 sm:py-32 lg:grid-cols-[1.4fr_1fr]">
+              <div>
+                <h2 className={cn('h-display max-w-[12ch]')}>{home.cta.heading}</h2>
+                <p className="mt-7 max-w-xl text-xl leading-relaxed">{home.cta.body}</p>
+              </div>
+              <div className="flex flex-col gap-3 sm:max-w-sm lg:justify-self-end lg:self-end">
+                <Link href="/contact" className="btn bg-white px-8 py-5 text-[1.1rem] text-[#160A3E] hover:bg-[#E9E2FF]">{home.hero.primaryLabel}</Link>
+                {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-ghost px-8 py-5 text-[1.1rem]">Message us on WhatsApp</a>}
+                {site.email && <a href={`mailto:${site.email}`} className="mt-2 text-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{site.email}</a>}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3 lg:justify-end">
-              <Link href="/contact" className="btn bg-white text-[#0C1526] hover:bg-white/90">Start a project <ArrowRight size={16} /></Link>
-              <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn border border-white/40 text-white hover:bg-white/10"><MessageCircle size={16} />WhatsApp</a>
-            </div>
-          </div>
-        </div>
-      </section>
-      ),
+          </section>
+        ),
       }} />
     </>
   );
 }
-
-function home_count() { return 6; }

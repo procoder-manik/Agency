@@ -34,7 +34,7 @@ export default function BlogIndex({ posts, updates, cats, active, title, intro, 
                 <ol className="mt-6 space-y-6 border-l border-line">
                   {updates.map((u) => (
                     <li key={u.slug} className="relative pl-5">
-                      <span className="absolute -left-[4.5px] top-2 h-2 w-2 rounded-full bg-amber" />
+                      <span className="absolute -left-[4.5px] top-2 h-2 w-2 rounded-lg bg-amber" />
                       <p className="text-xs text-muted">{fmtDate(u.publishedAt, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                       <Link href={`/blog/${u.slug}`} className="mt-1 block font-medium leading-snug text-ink hover:text-signal">{u.title}</Link>
                       {u.excerpt && <p className="mt-1 line-clamp-2 text-sm text-muted">{u.excerpt}</p>}
@@ -43,7 +43,7 @@ export default function BlogIndex({ posts, updates, cats, active, title, intro, 
                 </ol>
               </div>
             )}
-            <div className="rounded-[22px] border border-line bg-gradient-to-br from-signal/15 to-transparent p-6">
+            <div className="rounded-2xl border border-line bg-gradient-to-br from-signal/15 to-transparent p-6">
               <p className="font-display text-xl font-semibold text-ink">Need a hand with your site?</p>
               <p className="mt-2 text-sm text-muted">Most of these posts started as a client problem. Yours could be next.</p>
               <Link href="/contact" className="btn-primary btn-sm mt-5">Get in touch</Link>
@@ -57,8 +57,8 @@ export default function BlogIndex({ posts, updates, cats, active, title, intro, 
 
 function Pill({ href, on, color, children }) {
   return (
-    <Link href={href} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[0.92rem] font-medium transition ${on ? 'border-ink bg-ink text-base' : 'border-line text-body hover:border-ink/40 hover:text-ink'}`}>
-      {color && <span className="h-2 w-2 rounded-full" style={{ background: color }} />}{children}
+    <Link href={href} className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-[0.92rem] font-medium transition ${on ? 'border-ink bg-ink text-base' : 'border-line text-body hover:border-ink/40 hover:text-ink'}`}>
+      {color && <span className="h-2 w-2 rounded-lg" style={{ background: color }} />}{children}
     </Link>
   );
 }

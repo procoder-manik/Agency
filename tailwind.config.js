@@ -11,12 +11,12 @@ module.exports = {
         signal: v('signal'), signal2: v('signal-2'), amber: v('amber'), good: v('good'), bad: v('bad'),
       },
       fontFamily: {
-        display: ['var(--f-display, -apple-system)', 'BlinkMacSystemFont', '"SF Pro Display"', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        display: ['var(--f-display, var(--font-display))', 'system-ui', 'sans-serif'],
         mono: ['ui-monospace', '"SF Mono"', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
-        sans: ['var(--f-body, -apple-system)', 'BlinkMacSystemFont', '"SF Pro Text"', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['var(--f-body, var(--font-body))', 'system-ui', 'sans-serif'],
       },
-      maxWidth: { shell: '1240px' },
-      borderRadius: { '4xl': '2rem' },
+      maxWidth: { shell: '1360px' },
+      borderRadius: { xl: '8px', '2xl': '14px', '3xl': '18px', '4xl': '22px' },
       transitionTimingFunction: { out: 'cubic-bezier(.16,1,.3,1)' },
       keyframes: {
         marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },

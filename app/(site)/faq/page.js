@@ -42,7 +42,7 @@ export default async function FaqPage() {
         cta: (b) => (
           <section className="pb-24">
             <div className="shell max-w-4xl">
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-line bg-surface/60 p-7">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/60 p-7">
                 <div><p className="font-display text-xl font-semibold text-ink">{b.heading || 'Still have a question?'}</p><p className="mt-1 text-muted">We reply within one working day.</p></div>
                 <div className="flex flex-wrap gap-3"><Link href="/help" className="btn-ghost">Help center</Link><Link href={b.href || '/contact'} className="btn-primary">{b.label || 'Ask us'} <ArrowRight size={16} /></Link></div>
               </div>

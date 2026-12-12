@@ -50,7 +50,7 @@ export default async function AccountHome(props) {
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(([k, v, tip], i) => (
-          <div key={k} className={i === 0 ? 'tex tex-signal rounded-[24px] p-4 sm:p-5' : 'card tex-soft p-4 sm:p-5'}>
+          <div key={k} className={i === 0 ? 'tex tex-signal rounded-2xl p-4 sm:p-5' : 'card tex-soft p-4 sm:p-5'}>
             <dt className={`flex items-center gap-1.5 text-xs sm:text-sm ${i === 0 ? 'text-white/85' : 'text-muted'}`}>{k}<InfoTip text={tip} /></dt>
             <dd className={`mt-2 truncate font-display text-[1.6rem] font-bold sm:text-3xl ${i === 0 ? 'text-white' : 'text-ink'}`}>{v}</dd>
           </div>
@@ -75,7 +75,7 @@ export default async function AccountHome(props) {
       <section>
         <div className="flex items-end justify-between gap-4"><h2 className="flex items-center gap-2 text-xl font-semibold">Ongoing projects<InfoTip text="Paid projects in progress. Open one to see the progress bar, updates from our team, shared files and the expected delivery date." /></h2>{orders.length > 0 && <Link href="/account/orders" className="text-sm font-medium text-signal hover:underline">All orders</Link>}</div>
         {active.length ? <div className="mt-4 grid gap-4 md:grid-cols-2">{active.map((o) => <OrderCard key={o.number} o={o} />)}</div>
-          : <p className="mt-4 rounded-[24px] border border-dashed border-line p-6 text-muted">No project is running right now.{done.length ? ' Your finished projects are under Orders.' : ''}</p>}
+          : <p className="mt-4 rounded-2xl border border-dashed border-line p-6 text-muted">No project is running right now.{done.length ? ' Your finished projects are under Orders.' : ''}</p>}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
@@ -113,5 +113,5 @@ export default async function AccountHome(props) {
 }
 
 function Banner({ tone, icon: I, children }) {
-  return <p className={`flex items-center gap-3 rounded-[20px] border px-5 py-4 text-sm ${tone === 'good' ? 'border-good/30 bg-good/10 text-good' : 'border-bad/30 bg-bad/10 text-bad'}`}><I size={18} className="shrink-0" />{children}</p>;
+  return <p className={`flex items-center gap-3 rounded-2xl border px-5 py-4 text-sm ${tone === 'good' ? 'border-good/30 bg-good/10 text-good' : 'border-bad/30 bg-bad/10 text-bad'}`}><I size={18} className="shrink-0" />{children}</p>;
 }

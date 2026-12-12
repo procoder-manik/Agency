@@ -63,7 +63,7 @@ export default async function PostPage(props) {
       {p.cover && (
         <div className="shell max-w-5xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.cover} alt="" className="aspect-[16/8] w-full rounded-[24px] border border-line object-cover" />
+          <img src={p.cover} alt="" className="aspect-[16/8] w-full rounded-2xl border border-line object-cover" />
         </div>
       )}
       <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr]">
@@ -76,7 +76,7 @@ export default async function PostPage(props) {
             <p className="text-sm font-medium text-ink">Share this post</p>
             <ShareLinks url={url} title={p.title} />
           </div>
-          <div className="mt-10 flex gap-5 rounded-[22px] border border-line bg-surface p-6">
+          <div className="mt-10 flex gap-5 rounded-2xl border border-line bg-surface p-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img loading="lazy" decoding="async" src={site.avatar} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
             <div>

@@ -12,7 +12,7 @@ export default function VideoShowcase({ src, type, poster, title, label = 'nextg
     <div className="vshow relative mx-auto max-w-5xl">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-6 -z-10 sm:-inset-x-10 sm:-inset-y-8 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_45%,rgb(var(--signal)/.22),transparent_70%)] blur-2xl" />
       <div className="vframe">
-        <div className="overflow-hidden rounded-[22px] bg-surface">
+        <div className="overflow-hidden rounded-2xl bg-surface">
           <div className="flex items-center gap-2 border-b border-line/70 bg-raised/60 px-4 py-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
             <span className="mx-auto truncate rounded-full border border-line/70 bg-surface px-4 py-1 font-mono text-[11px] text-muted sm:min-w-[260px] sm:text-center">{label}</span>

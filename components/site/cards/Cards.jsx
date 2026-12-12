@@ -39,7 +39,7 @@ export function Card({ t, it, i = 0, link = 'Learn more' }) {
         </div>
       </div>);
     case 'stat': return i === 0 ? ( // the first number is the textured highlight card, the rest are white
-      <div className="tex tex-signal flex h-full flex-col rounded-[28px] p-8 text-center transition duration-500 hover:-translate-y-1">
+      <div className="tex tex-signal flex h-full flex-col rounded-2xl p-8 text-center transition duration-500 hover:-translate-y-1">
         <span className="font-display text-6xl font-bold tracking-tight">{it.value}</span>
         <h3 className="mt-4 font-display text-lg font-bold">{it.title}</h3>
         {it.body && <p className="mt-2 text-sm text-white/80">{it.body}</p>}
@@ -64,8 +64,8 @@ export function Card({ t, it, i = 0, link = 'Learn more' }) {
         <span><h3 className="font-display font-bold text-ink">{it.title}</h3><p className="mt-1 text-[0.92rem] leading-relaxed text-muted">{it.body}</p></span>
       </div>);
     case 'glass': return (
-      <div className="group relative h-full rounded-[28px] bg-gradient-to-br from-signal/50 via-line to-signal2/40 p-px transition duration-500 hover:-translate-y-1">
-        <div className="relative flex h-full flex-col overflow-hidden rounded-[27px] bg-base p-8">
+      <div className="group relative h-full rounded-2xl bg-gradient-to-br from-signal/50 via-line to-signal2/40 p-px transition duration-500 hover:-translate-y-1">
+        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-base p-8">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-signal/20 blur-3xl transition duration-700 group-hover:bg-signal/35" />
           <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-signal to-signal2 text-white shadow-[0_12px_30px_-10px_rgb(var(--signal))]"><Icon name={icon} size={22} /></span>
           <h3 className="relative mt-6 font-display text-xl font-bold text-ink">{it.title}</h3>
@@ -81,7 +81,7 @@ export function Card({ t, it, i = 0, link = 'Learn more' }) {
         <More it={it} label={link} />
       </div>);
     case 'price': return ( // a plan with a tag ("Popular") is the textured highlight card
-      <div className={cn('flex h-full flex-col p-8 transition duration-500 hover:-translate-y-1', it.tag ? 'tex tex-signal rounded-[28px]' : 'card tex-soft')}>
+      <div className={cn('flex h-full flex-col p-8 transition duration-500 hover:-translate-y-1', it.tag ? 'tex tex-signal rounded-2xl' : 'card tex-soft')}>
         {it.tag && <span className={cn('mb-4 w-fit rounded-full bg-white/95 px-3 py-1 text-signal', MONO)}>{it.tag}</span>}
         <h3 className={cn('font-display text-xl font-bold', it.tag ? 'text-white' : 'text-ink')}>{it.title}</h3>
         <p className="mt-3 flex items-baseline gap-2"><span className={cn('font-display text-5xl font-bold tracking-tight', it.tag ? 'text-white' : 'text-ink')}>{it.value}</span>{it.meta && <span className={cn('text-sm', it.tag ? 'text-white/80' : 'text-muted')}>{it.meta}</span>}</p>

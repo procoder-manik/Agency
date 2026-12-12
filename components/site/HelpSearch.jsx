@@ -29,7 +29,7 @@ export default function HelpSearch({ index = [], size = 'lg' }) {
         {q && <button type="button" aria-label="Clear search" onClick={() => { setQ(''); ref.current?.focus(); }} className="absolute right-4 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-raised hover:text-ink"><X size={16} /></button>}
       </label>
       {q.trim() && (
-        <div className="mt-3 overflow-hidden rounded-[22px] border border-line bg-surface" role="region" aria-live="polite" aria-label="Search results">
+        <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface" role="region" aria-live="polite" aria-label="Search results">
           {results.length ? (
             <ul className="divide-y divide-line">
               {results.map(({ a }) => (

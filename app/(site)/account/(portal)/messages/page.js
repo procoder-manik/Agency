@@ -42,7 +42,7 @@ export default async function Messages() {
               </li>
             ))}
           </ul>
-        ) : <p className="mt-4 rounded-[24px] border border-dashed border-line p-8 text-center text-muted">No conversations yet. Write to us below and our reply shows up here.</p>}
+        ) : <p className="mt-4 rounded-2xl border border-dashed border-line p-8 text-center text-muted">No conversations yet. Write to us below and our reply shows up here.</p>}
       </section>
     </div>
   );
@@ -52,7 +52,7 @@ export default async function Messages() {
 function Bubble({ who, at, text, mine }) {
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[88%] px-4 py-3 sm:max-w-[80%] ${mine ? 'tex tex-signal rounded-[20px] rounded-br-md' : 'rounded-[20px] rounded-bl-md border border-line bg-raised/60'}`}>
+      <div className={`max-w-[88%] px-4 py-3 sm:max-w-[80%] ${mine ? 'tex tex-signal rounded-2xl rounded-br-md' : 'rounded-2xl rounded-bl-md border border-line bg-raised/60'}`}>
         <p className={`text-xs ${mine ? 'text-white/80' : 'text-muted'}`}><span className={`font-semibold ${mine ? 'text-white' : 'text-ink'}`}>{who}</span> · {when(at)}</p>
         <p className={`mt-1.5 whitespace-pre-wrap break-words text-[0.95rem] ${mine ? 'text-white' : 'text-body'}`}>{text}</p>
       </div>

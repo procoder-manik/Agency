@@ -63,7 +63,7 @@ async function Block({ b, first, ctx }) {
             <div className={cn('mt-9 flex flex-wrap gap-3', c && 'justify-center')}><Btn b={b.primary} primary /><Btn b={b.secondary} /></div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {b.image && <img loading="lazy" decoding="async" src={b.image} alt="" className={cn('w-full rounded-[24px] border border-line object-cover', c && 'mx-auto mt-12 max-w-5xl')} />}
+          {b.image && <img loading="lazy" decoding="async" src={b.image} alt="" className={cn('w-full rounded-2xl border border-line object-cover', c && 'mx-auto mt-12 max-w-5xl')} />}
         </div>);
     }
     case 'richText':
@@ -72,7 +72,7 @@ async function Block({ b, first, ctx }) {
       return wrap(
         <div className="grid items-center gap-12 lg:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {b.image && <Reveal className={b.imageSide === 'left' ? '' : 'lg:order-2'}><img src={b.image} alt="" loading="lazy" className="w-full rounded-[24px] border border-line object-cover" /></Reveal>}
+          {b.image && <Reveal className={b.imageSide === 'left' ? '' : 'lg:order-2'}><img src={b.image} alt="" loading="lazy" className="w-full rounded-2xl border border-line object-cover" /></Reveal>}
           <div>
             {b.heading && <h2 className="h-section">{b.heading}</h2>}
             <div className="prose-site mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(b.body).html }} />
@@ -92,7 +92,7 @@ async function Block({ b, first, ctx }) {
     case 'stats':
       return wrap(<>
         <Head heading={b.heading} />
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-line bg-line md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
           {(b.items || []).map((s, k) => <div key={k} className="bg-base p-7"><dd className="font-display text-4xl font-bold tracking-tight text-ink">{s.value}</dd><dt className="mt-2 text-sm text-muted">{s.label}</dt></div>)}
         </dl></>);
     case 'projects': {
@@ -169,7 +169,7 @@ async function Block({ b, first, ctx }) {
     case 'cta':
       return (
         <section id={b.anchor || undefined} className="px-3 py-12 sm:px-5">
-          <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] tex tex-signal tex-lg px-6 py-16 text-white sm:px-14 sm:py-20">
+          <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl tex tex-signal tex-lg px-6 py-16 text-white sm:px-14 sm:py-20">
             <div className="grid-paper pointer-events-none absolute inset-0 opacity-30 [--grid:255_255_255]" />
             <div className="relative grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
               <div><h2 className="h-section max-w-[16ch] text-white">{b.heading}</h2>{b.body && <p className="mt-5 max-w-lg text-lg text-white/80">{b.body}</p>}</div>

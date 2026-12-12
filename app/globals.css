@@ -6,18 +6,18 @@
    --signal-2 is the second colour of every gradient (violet for the default tone, like the logo, the same colour for the other tones). */
 :root, [data-theme='dark'] {
   color-scheme: dark;
-  --base: 7 12 30; --surface: 14 22 48; --raised: 23 34 68; --line: 36 50 92;
-  --ink: 241 245 255; --body: 198 207 226; --muted: 140 153 182;
-  --signal: 64 132 255; --signal-2: 176 76 255; --amber: 251 191 36; --good: 52 211 153; --bad: 248 113 113;
+  --base: 22 10 62; --surface: 32 18 80; --raised: 45 28 104; --line: 70 50 138;
+  --ink: 250 248 255; --body: 215 207 240; --muted: 175 164 214;
+  --signal: 134 92 255; --signal-2: 214 75 255; --amber: 251 191 36; --good: 52 211 153; --bad: 248 113 113;
   --grid: 255 255 255; --on-signal: 255 255 255;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / .25), 0 14px 34px -18px rgb(0 0 0 / .6);
 }
 [data-theme='light'] {
   color-scheme: light;
-  --base: 243 246 251; --surface: 255 255 255; --raised: 236 241 249; --line: 228 234 243;
-  --ink: 15 27 61; --body: 71 85 105; --muted: 100 116 139;
-  --signal: 30 98 240; --signal-2: 150 40 240; --amber: 217 119 6; --good: 5 150 105; --bad: 220 38 38;
-  --grid: 15 27 61;
+  --base: 255 255 255; --surface: 255 255 255; --raised: 243 240 252; --line: 225 219 242;
+  --ink: 22 10 62; --body: 70 60 108; --muted: 103 93 140;
+  --signal: 98 40 238; --signal-2: 190 45 235; --amber: 217 119 6; --good: 5 150 105; --bad: 220 38 38;
+  --grid: 22 10 62;
   --shadow-soft: 0 1px 2px rgb(15 27 61 / .04), 0 10px 30px -14px rgb(var(--signal) / .2);
 }
 [data-tone]:not([data-tone='blue']) { --signal-2: var(--signal); }
@@ -509,3 +509,105 @@ html[data-appbar] [data-backtotop] { margin-bottom: calc(4.2rem + env(safe-area-
 html, body { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1 !important; transform: none !important; } }
+
+/* ==================================================================
+   NextGen Agency identity
+   Deep violet, white and the logo's ribbon gradient. Flat colour instead of light circles, squarer corners,
+   and the logo's pixels as the only ornament. Loaded last, so it sets the final look of the shared pieces.
+   ================================================================== */
+.h-display { font-size: clamp(2.7rem, 6.2vw, 5.9rem); font-weight: 500; line-height: .98; letter-spacing: -0.035em; }
+.h-section { font-size: clamp(2.1rem, 4.4vw, 3.9rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.03em; }
+.lede { font-size: 1.2rem; max-width: 38rem; }
+.btn { border-radius: 8px; padding: .85rem 1.35rem; font-size: 1rem; }
+.btn-sm { padding: .6rem .95rem; font-size: .94rem; }
+.btn-primary { background-image: none; box-shadow: none; }
+.btn-primary:hover { filter: none; background-color: color-mix(in srgb, rgb(var(--signal)) 84%, #000); }
+.btn-ghost { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1.5px rgb(var(--line)); }
+.btn-ghost:hover { background: rgb(var(--raised)); }
+.chip { border-radius: 6px; background: rgb(var(--raised)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.card, .pcard { border-radius: 14px; box-shadow: none; }
+.pcard { background-image: none; }
+.pcard::before { display: none; }
+.pcard:hover { transform: none; box-shadow: none; }
+.pframe { border-radius: 10px; }
+.pbtn { border-radius: 8px; background-image: none; background-color: color-mix(in srgb, var(--pc, rgb(var(--signal))) 82%, #000); box-shadow: none; text-shadow: none; }
+.field { border-radius: 8px; border-color: rgb(var(--line)); }
+/* Colour panels: the fold of the logo's ribbon */
+.tex { box-shadow: none; background-image: linear-gradient(132deg, transparent 58%, rgb(255 255 255 / .09) 58.1% 76%, transparent 76.1%), var(--tex); }
+.tex::before, .tex::after { display: none; }
+.tex-signal { --tex: linear-gradient(125deg, #3B46F0, #7527EE 60%, #B91FCB); }
+.tex-blue { --tex: linear-gradient(125deg, #3B46F0, #7527EE 70%, #B91FCB); }
+.tex-navy { --tex: linear-gradient(125deg, #160A3E, #2A1570); }
+.tex-soft::before { display: none; }
+/* Page headings sit on plain colour: no paper grid, no blurred lights */
+#main .grid-paper { background-image: none; }
+#main [class*='blur-['] { display: none; }
+.prose-site h2::before { width: 12px; height: 12px; top: -6px; border-radius: 2px; }
+:focus-visible { border-radius: 4px; }
+
+/* The big mark: the fold opens once, then only the client site inside it moves */
+@keyframes nIn { from { opacity: 0; transform: translate3d(-26px, -28px, 0); } to { opacity: 1; transform: none; } }
+@keyframes nUp { from { opacity: 0; transform: translate3d(0, 34px, 0); } to { opacity: 1; transform: none; } }
+@keyframes nPx { from { opacity: 0; transform: translate3d(-34px, 46px, 0) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes nScroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -380px, 0); } }
+.n-part { animation: nUp .9s cubic-bezier(.16,1,.3,1) both; }
+.n-1 { animation-name: nIn; animation-delay: .15s; } .n-2 { animation-delay: .3s; }
+.n-pixels rect { transform-box: fill-box; transform-origin: center; animation: nPx .8s cubic-bezier(.16,1,.3,1) both; }
+.n-pixels rect:nth-child(1) { animation-delay: .5s; } .n-pixels rect:nth-child(2) { animation-delay: .58s; } .n-pixels rect:nth-child(3) { animation-delay: .66s; } .n-pixels rect:nth-child(4) { animation-delay: .74s; } .n-pixels rect:nth-child(5) { animation-delay: .82s; }
+.n-site { animation: nScroll 16s linear both; }
+@media (prefers-reduced-motion: reduce) { .n-site { animation: none; } }
+
+/* Moving drawings on the services panel */
+.va * { transform-box: fill-box; }
+.va-draw { stroke-dasharray: 280; stroke-dashoffset: 280; }
+.va-long { stroke-dasharray: 560; stroke-dashoffset: 560; }
+.va-d2 { animation-delay: .25s !important; } .va-d3 { animation-delay: .5s !important; }
+.va-on .va-draw { animation: vaDraw 1.2s ease forwards; }
+.va-on .va-long { animation: vaDraw 1.8s ease forwards; }
+.va-line { transform-origin: left center; transform: scaleX(0); }
+.va-on .va-line { animation: vaGrow .9s cubic-bezier(.16,1,.3,1) forwards; }
+.va-bar { transform-origin: bottom center; transform: scaleY(0); }
+.va-on .va-bar { animation: vaRise .9s cubic-bezier(.16,1,.3,1) forwards; }
+.va-on .va-blink { animation: vaBlink 1s steps(2, jump-none) infinite; }
+.va-on .va-pulse, .va-on .va-node, .va-on .va-sw { animation: vaPulse 1.8s ease-in-out infinite; }
+.va-on .va-float { animation: vaFloat 2.6s ease-in-out infinite; }
+.va-on .va-scan { animation: vaScan 2.6s ease-in-out infinite alternate; }
+.va-on .va-wave { animation: vaWave 1.7s ease-out infinite; }
+.va-progress { stroke-dasharray: 192; stroke-dashoffset: 192; }
+.va-on .va-progress { animation: vaProg 3.2s linear infinite; }
+.va-on .va-head { animation: vaHead 3.2s linear infinite; }
+.va-link path { stroke-dasharray: 5 9; }
+.va-on .va-link path { animation: vaFlow 1.2s linear infinite; }
+.va-on .va-spark { animation: vaSpark 1.8s ease-in-out infinite; }
+.va-spin { transform-box: view-box; }
+.va-on .va-spin { animation: vaSpin 7s linear infinite; }
+.va-on .va-rev { animation-direction: reverse; animation-duration: 5s; }
+.va-on .va-run { animation: vaRun 2.4s ease-in-out infinite; }
+.va-drop { transform: translateY(-34px); opacity: 0; }
+.va-on .va-drop { animation: vaDrop 2.4s cubic-bezier(.34,1.4,.64,1) infinite; }
+.va-orbit { transform-box: view-box; transform-origin: 120px 80px; }
+.va-on .va-orbit { animation: vaSpin 3.6s linear infinite; }
+@keyframes vaDraw { to { stroke-dashoffset: 0; } }
+@keyframes vaGrow { to { transform: scaleX(1); } }
+@keyframes vaRise { to { transform: scaleY(1); } }
+@keyframes vaBlink { 50% { opacity: 0; } }
+@keyframes vaPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.14); opacity: .8; } }
+@keyframes vaFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes vaScan { from { transform: translateX(0); } to { transform: translateX(-70px); } }
+@keyframes vaWave { 0% { opacity: 0; transform: translateX(-6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(10px); } }
+@keyframes vaProg { to { stroke-dashoffset: 0; } }
+@keyframes vaHead { to { transform: translateX(192px); } }
+@keyframes vaFlow { to { stroke-dashoffset: -28; } }
+@keyframes vaSpark { 0%, 100% { transform: scale(.6) rotate(0); opacity: .6; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+@keyframes vaSpin { to { transform: rotate(360deg); } }
+@keyframes vaRun { 0% { transform: translate(0, 0); } 55% { transform: translate(60px, 0); } 100% { transform: translate(74px, -30px); } }
+@keyframes vaDrop { 0% { transform: translateY(-34px); opacity: 0; } 35%, 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .va-draw, .va-long { stroke-dashoffset: 0; } .va-line, .va-bar { transform: none; } .va-drop { transform: none; opacity: 1; } .va-progress { stroke-dashoffset: 0; }
+  .va, .va * { animation: none !important; }
+}
+
+/* Content is simply there: no fading in section by section. The opening mark is the one entrance. */
+[data-anim='wait'], [data-anim='wait'].lede, [data-anim='wait'].shot, [data-anim='wait'] .shot { opacity: 1; transform: none; filter: none; animation: none; }
+[data-anim='wait'][data-split=''] .sw > span { transform: none; animation: none; }
+.reveal { opacity: 1 !important; transform: none !important; }

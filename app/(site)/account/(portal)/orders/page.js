@@ -28,7 +28,7 @@ export default async function Orders(props) {
         })}
       </div>
       {list.length ? <div className="mt-6 grid gap-4 md:grid-cols-2">{list.map((o) => <OrderCard key={o.number} o={o} />)}</div>
-        : <p className="mt-6 rounded-[24px] border border-dashed border-line p-8 text-center text-muted">{all.length ? 'No orders in this group.' : 'No orders yet.'}</p>}
+        : <p className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center text-muted">{all.length ? 'No orders in this group.' : 'No orders yet.'}</p>}
       <section className="card mt-10 max-w-2xl p-5 sm:p-6">
         <h2 className="text-lg font-semibold">Add an order you placed earlier</h2>
         <p className="mb-4 mt-1 text-sm text-muted">{me.emailVerified ? 'Orders placed with your email are already here. For one placed with a different email, paste its order link.' : 'Confirm your email to bring in every past order automatically, or paste an order link from your confirmation email.'}</p>

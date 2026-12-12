@@ -48,7 +48,7 @@ export default async function HelpPage() {
                 <h2 className="mb-6 text-xl font-semibold text-ink">Browse by topic</h2>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {topics.map((t) => { const Ic = ICONS[t.icon] || HelpCircle; return (
-                    <Link key={t.slug} href={`/help/topic/${t.slug}`} className="group flex flex-col rounded-[22px] border border-line bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-signal hover:shadow-[0_30px_60px_-40px_rgb(var(--signal))]">
+                    <Link key={t.slug} href={`/help/topic/${t.slug}`} className="group flex flex-col rounded-2xl border border-line bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-signal hover:shadow-[0_30px_60px_-40px_rgb(var(--signal))]">
                       <span className="grid h-11 w-11 place-items-center rounded-xl bg-signal/15 text-signal"><Ic size={21} /></span>
                       <h3 className="mt-5 text-lg font-semibold text-ink">{t.name}</h3>
                       <p className="mt-1.5 flex-1 text-sm text-muted">{t.articles.slice(0, 2).map((a) => a.question).join(' · ')}</p>
@@ -59,7 +59,7 @@ export default async function HelpPage() {
 
                 {popular.length > 0 && (<>
                   <h2 className="mb-5 mt-16 text-xl font-semibold text-ink">Popular questions</h2>
-                  <ul className="divide-y divide-line overflow-hidden rounded-[22px] border border-line bg-surface/40">
+                  <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">
                     {popular.map((a) => <li key={a.slug}><Link href={`/help/${a.slug}`} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-raised/60"><span><span className="block text-xs text-signal">{a.topic}</span><span className="font-medium text-ink">{a.question}</span></span><ArrowRight size={16} className="shrink-0 text-muted" /></Link></li>)}
                   </ul>
                 </>)}
@@ -69,7 +69,7 @@ export default async function HelpPage() {
         cta: (b) => (
           <section className="pb-20">
             <div className="shell max-w-5xl">
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-line bg-surface/60 p-7">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/60 p-7">
                 <div><p className="font-display text-xl font-semibold text-ink">{b.heading || 'Did not find your answer?'}</p><p className="mt-1 text-muted">Ask the chat or send a message. We reply within one working day.</p></div>
                 <div className="flex flex-wrap gap-3"><Link href="/faq" className="btn-ghost">All FAQs</Link><Link href={b.href || '/contact'} className="btn-primary">{b.label || 'Ask us'} <ArrowRight size={16} /></Link></div>
               </div>

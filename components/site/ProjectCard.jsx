@@ -9,15 +9,15 @@ export function platformLabel(p) {
 }
 
 /* look: "plain" (picture with the text under it, no panel) or "card" (everything inside a panel). */
-export default function ProjectCard({ project: p, priority, look = 'plain' }) {
+export default function ProjectCard({ project: p, priority, look = 'plain', aspect }) {
   const card = look === 'card';
   const img = p.scrollImage || p.bannerImage;
   const tech = (p.technologies || []).slice(0, 4);
   const dur = projectDuration(p);
   return (
     <article className={card ? 'pcard group flex h-full flex-col p-2.5' : 'pplain group flex h-full flex-col'} style={/^#[0-9a-f]{6}$/i.test(p.accent || '') ? { '--ta': p.accent } : undefined}>
-      <Link href={`/portfolio/${p.slug}`} className="block rounded-[20px]" aria-label={`${p.title}: view project`}>
-        <ScrollShot src={img} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} eager={priority} />
+      <Link href={`/portfolio/${p.slug}`} className="block rounded-2xl" aria-label={`${p.title}: view project`}>
+        <ScrollShot src={img} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} eager={priority} aspect={aspect} />
       </Link>
       <div className={card ? 'flex flex-1 flex-col px-3.5 pb-3.5' : 'flex flex-1 flex-col px-1'}>
       <div className="mt-5 flex items-start justify-between gap-4">

@@ -33,7 +33,7 @@ export default async function Referrals() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-signal/20 via-surface to-surface p-7 sm:p-10">
+      <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-signal/20 via-surface to-surface p-7 sm:p-10">
         <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,#000,transparent_70%)]" />
         <div className="relative max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-signal/15 px-3 py-1 text-sm font-medium text-signal"><Gift size={15} />Refer a friend</span>

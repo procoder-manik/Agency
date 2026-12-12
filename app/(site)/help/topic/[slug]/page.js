@@ -34,7 +34,7 @@ export default async function HelpTopic(props) {
           <h1 className="h-section">{t.name}</h1>
           <p className="lede mt-4">{t.articles.length} answer{t.articles.length === 1 ? '' : 's'} in this topic.</p>
           <div className="mt-8"><HelpSearch index={index} size="sm" /></div>
-          <ul className="mt-10 divide-y divide-line overflow-hidden rounded-[22px] border border-line bg-surface/40">
+          <ul className="mt-10 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">
             {t.articles.map((a) => (
               <li key={a.slug}><Link href={`/help/${a.slug}`} className="group flex items-start gap-4 px-6 py-5 transition hover:bg-raised/60"><span className="min-w-0 flex-1"><span className="block font-semibold text-ink">{a.question}</span><span className="mt-1 block text-sm leading-relaxed text-muted">{snippet(a.answer, 170)}</span></span><ArrowRight size={16} className="mt-1.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-signal" /></Link></li>
             ))}

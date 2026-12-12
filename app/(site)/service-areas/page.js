@@ -66,7 +66,7 @@ export default async function ServiceAreasPage() {
         ),
         cta: (b) => (
           <section className="px-3 pb-24 sm:px-5">
-            <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] bg-signal px-6 py-14 text-white sm:px-14">
+            <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl bg-signal px-6 py-14 text-white sm:px-14">
               <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [--grid:255_255_255]" />
               <div className="relative flex flex-wrap items-center justify-between gap-6">
                 <h2 className="h-section max-w-[18ch] text-white">{b.heading || 'Not seeing your place or niche?'}</h2>

@@ -68,7 +68,7 @@ export default function InstallApp() {
     <>
       {card && (
         <div role="dialog" aria-label="Install the app" className="no-print fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[75] animate-[popIn_.35s_cubic-bezier(.16,1,.3,1)_both] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[390px]">
-          <div className="tex tex-signal rounded-[26px] p-4 shadow-[0_30px_70px_-26px_rgba(10,18,48,.7)]">
+          <div className="tex tex-signal rounded-2xl p-4 shadow-[0_30px_70px_-26px_rgba(10,18,48,.7)]">
             <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/15 ring-1 ring-white/25 hover:bg-white/25"><X size={16} /></button>
             <div className="flex items-center gap-3.5 pr-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -108,7 +108,7 @@ function InstallHelp({ onClose }) {
   useEffect(() => { const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#070c1e]/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="How to install" onClick={(e) => e.stopPropagation()} className="sheet-in w-full max-w-md rounded-t-[28px] border border-line bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[28px]">
+      <div role="dialog" aria-modal="true" aria-label="How to install" onClick={(e) => e.stopPropagation()} className="sheet-in w-full max-w-md rounded-t-[28px] border border-line bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between"><h2 className="font-display text-lg font-bold text-ink">Install the app</h2><button type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted hover:text-ink"><X size={17} /></button></div>
         <ol className="mt-4 space-y-3">{steps.map(([I, t], i) => <li key={i} className="flex items-center gap-3 text-[0.95rem] text-body"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal/10 text-signal"><I size={18} /></span>{t}</li>)}</ol>
         <p className="mt-4 text-xs text-muted">Chrome and Edge can install with one tap. Firefox on a computer cannot install websites as apps.</p>

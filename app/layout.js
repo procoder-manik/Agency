@@ -1,12 +1,13 @@
 import './globals.css';
-import { Inter } from 'next/font/google';
+import { Funnel_Display, Funnel_Sans } from 'next/font/google';
 import { getSettings } from '@/lib/data';
 import { siteUrl } from '@/lib/utils';
 
 export const revalidate = 600;
 
-/* SF Pro on Apple devices; Inter (served from this site, no extra request to Google) everywhere else. */
-const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
+/* Served from this site, no request to Google. The display cut has shifted strokes that echo the pixels in the logo. */
+const display = Funnel_Display({ subsets: ['latin'], display: 'swap', variable: '--font-display' });
+const text = Funnel_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-body' });
 
 export async function generateMetadata() {
   const [s, i, seo] = await Promise.all([getSettings('site'), getSettings('integrations'), getSettings('seo')]);
@@ -31,7 +32,7 @@ export async function generateMetadata() {
   };
 }
 
-export const viewport = { viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#0A1230' }, { media: '(prefers-color-scheme: light)', color: '#F3F6FB' }] };
+export const viewport = { viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#160A3E' }, { media: '(prefers-color-scheme: light)', color: '#FFFFFF' }] };
 
 /* Runs before the page paints. The visitor's choice (theme: system | light | dark, tone) is read from localStorage;
    with no choice yet it opens light (the visitor can switch to dark or to follow the device). data-theme is always the resolved light or dark. */
@@ -39,7 +40,7 @@ const themeScript = `(function(){var d=document.documentElement;try{var s=localS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light" data-mode="light" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="light" data-mode="light" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         {/* Browser extensions sometimes add attributes to this tag before React loads; this stops the harmless mismatch warning in development. */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeScript }} />

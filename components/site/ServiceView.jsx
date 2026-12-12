@@ -29,7 +29,7 @@ export function ServiceCard({ s, i = 0 }) {
   const tint = accent ? { '--sa': accent, '--ta': accent } : undefined;
   return (
     <Link href={`/services/${s.slug}`} style={tint}
-      className="tex-soft group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-line bg-surface p-7 shadow-[var(--shadow-soft)] transition duration-500 hover:-translate-y-1.5 hover:border-[color:var(--sa,rgb(var(--signal)))] hover:shadow-[0_28px_56px_-34px_var(--sa,rgb(var(--signal)))] sm:p-8">
+      className="tex-soft group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface p-7 shadow-[var(--shadow-soft)] transition duration-500 hover:-translate-y-1.5 hover:border-[color:var(--sa,rgb(var(--signal)))] hover:shadow-[0_28px_56px_-34px_var(--sa,rgb(var(--signal)))] sm:p-8">
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-0 blur-3xl transition duration-700 group-hover:opacity-40" style={{ background: accent || 'rgb(var(--signal))' }} />
       <div className="relative flex items-start justify-between gap-4">
         <span className="grid h-14 w-14 place-items-center rounded-2xl text-white shadow-[0_14px_30px_-12px_var(--sa,rgb(var(--signal)))] transition duration-500 group-hover:scale-105"
@@ -133,11 +133,11 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
             )}
           </div>
           {s.cover && (/* eslint-disable-next-line @next/next/no-img-element */
-            <img src={s.cover} alt="" className="aspect-[16/11] w-full rounded-[28px] border border-line object-cover shadow-[0_50px_100px_-50px_var(--a)]" />)}
+            <img src={s.cover} alt="" className="aspect-[16/11] w-full rounded-2xl border border-line object-cover shadow-[0_50px_100px_-50px_var(--a)]" />)}
         </div>
         {stats.length > 0 && (
           <div className="shell relative mt-14">
-            <dl className={cn('grid gap-px overflow-hidden rounded-[22px] border border-line bg-line', stats.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : stats.length === 3 ? 'sm:grid-cols-3' : 'grid-cols-2')}>
+            <dl className={cn('grid gap-px overflow-hidden rounded-2xl border border-line bg-line', stats.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : stats.length === 3 ? 'sm:grid-cols-3' : 'grid-cols-2')}>
               {stats.map((x) => <div key={x.label} className="bg-surface/90 px-6 py-6 backdrop-blur"><dd className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{x.value}</dd><dt className="mt-1.5 text-sm text-muted">{x.label}</dt></div>)}
             </dl>
           </div>
@@ -152,7 +152,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
             <div className={cn('grid gap-5 sm:grid-cols-2', pts.length % 3 === 0 || pts.length > 4 ? 'lg:grid-cols-3' : '')}>
               {pts.map((h, i) => (
                 <Reveal key={h.title} delay={(i % 3) * 0.07} className="h-full">
-                  <div className="group h-full rounded-[24px] border border-line bg-surface/60 p-7 transition duration-500 hover:-translate-y-1 hover:border-[color:var(--a)]">
+                  <div className="group h-full rounded-2xl border border-line bg-surface/60 p-7 transition duration-500 hover:-translate-y-1 hover:border-[color:var(--a)]">
                     <span className="grid h-12 w-12 place-items-center rounded-2xl border border-line bg-raised text-[color:var(--a)] transition duration-500 group-hover:border-transparent group-hover:bg-[color:var(--a)] group-hover:text-white"><Icon name={h.icon || 'Sparkles'} size={21} /></span>
                     <h3 className="mt-6 font-display text-xl font-bold text-ink">{h.title}</h3>
                     {h.body && <p className="mt-2.5 leading-relaxed text-muted">{h.body}</p>}
@@ -187,7 +187,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
                 <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[27px] before:top-6 before:w-px before:bg-line">
                   {steps.map((p, i) => (
                     <Reveal key={p.title} delay={i * 0.06}>
-                      <li className="relative flex gap-5 rounded-[22px] border border-line bg-base/60 p-5 backdrop-blur transition duration-500 hover:border-[color:var(--a)] sm:p-6">
+                      <li className="relative flex gap-5 rounded-2xl border border-line bg-base/60 p-5 backdrop-blur transition duration-500 hover:border-[color:var(--a)] sm:p-6">
                         <span className="relative z-[1] grid h-[54px] w-[54px] shrink-0 place-items-center rounded-2xl font-display text-lg font-bold text-white" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}>{String(i + 1).padStart(2, '0')}</span>
                         <span className="pt-1"><span className="block font-display text-lg font-bold text-ink">{p.title}</span>{p.body && <span className="mt-1.5 block leading-relaxed text-muted">{p.body}</span>}</span>
                       </li>
@@ -263,7 +263,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
             <SectionTitle eyebrow="More services" title="Often paired with this"><Link href="/services" className="btn-ghost btn-sm">All services <ArrowRight size={15} /></Link></SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {others.map((o) => (
-                <Link key={o.slug} href={`/services/${o.slug}`} className="group flex items-center gap-4 rounded-[20px] border border-line bg-surface/60 p-5 transition duration-500 hover:-translate-y-0.5 hover:border-signal/60">
+                <Link key={o.slug} href={`/services/${o.slug}`} className="group flex items-center gap-4 rounded-2xl border border-line bg-surface/60 p-5 transition duration-500 hover:-translate-y-0.5 hover:border-signal/60">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-signal/10 text-signal transition group-hover:bg-signal group-hover:text-white"><Icon name={o.icon || 'Layout'} size={19} /></span>
                   <span className="min-w-0 flex-1 font-display font-bold leading-snug text-ink">{o.name}</span>
                   <ArrowUpRight size={17} className="shrink-0 text-muted transition group-hover:text-signal" />
@@ -276,7 +276,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
 
       {/* Contact */}
       <section className="px-3 pb-20 pt-6 sm:px-5">
-        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] px-6 py-14 text-white sm:px-14" style={{ background: `linear-gradient(135deg, ${accent}, #0C1526 120%)` }}>
+        <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl px-6 py-14 text-white sm:px-14" style={{ background: `linear-gradient(135deg, ${accent}, #0C1526 120%)` }}>
           <div className="grid-paper pointer-events-none absolute inset-0 opacity-40 [--grid:255_255_255]" />
           <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div className="space-y-5">

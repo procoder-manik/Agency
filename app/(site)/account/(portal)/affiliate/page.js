@@ -19,7 +19,7 @@ export default async function Affiliate() {
   const a = r.affiliate; const rate = me.affiliate?.rate ?? a.rate;
 
   const Hero = ({ children }) => (
-    <section className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-amber/15 via-surface to-surface p-7 sm:p-10">
+    <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-amber/15 via-surface to-surface p-7 sm:p-10">
       <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,#000,transparent_70%)]" />
       <div className="relative">
         <span className="inline-flex items-center gap-2 rounded-full bg-amber/15 px-3 py-1 text-sm font-medium text-amber"><Handshake size={15} />Affiliate program</span>

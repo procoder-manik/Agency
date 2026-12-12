@@ -51,6 +51,10 @@ const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark'
 await run('home-dark', '/', { full: true });
 await run('home-light', '/', { theme: 'light' });
 await run('home-mobile', '/', { w: 390, h: 844, theme: 'light' });
+await run('home-mobile-full', '/', { w: 390, h: 844, theme: 'light', full: true });
+await run('home-full', '/', { w: 1440, h: 900, theme: 'light', full: true });
+await run('blog', '/blog', { theme: 'light', h: 1300 });
+await run('checkout', '/checkout/business-site', { theme: 'light', h: 1200 });
 await run('services', '/services', { theme: 'light', full: true });
 await run('service', '/services/web-development', { full: true });
 await run('portfolio', '/portfolio', { h: 1500 });

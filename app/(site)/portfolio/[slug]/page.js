@@ -124,7 +124,7 @@ export default async function ProjectPage(props) {
             )}
             {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-6 w-full">Open {hostOf(p.liveUrl)} <ArrowUpRight size={16} /></a>}
           </div>
-          <div className="mt-5 rounded-[22px] border border-line bg-gradient-to-br from-signal/15 to-transparent p-6">
+          <div className="mt-5 rounded-2xl border border-line bg-gradient-to-br from-signal/15 to-transparent p-6">
             <p className="font-display text-xl font-semibold text-ink">Want a site like this?</p>
             <p className="mt-2 text-[0.95rem] text-muted">Tell us about your project and get a scope and price within a day.</p>
             <Link href="/contact" className="btn-primary btn-sm mt-5">Start a project <ArrowRight size={15} /></Link>

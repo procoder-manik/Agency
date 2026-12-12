@@ -36,17 +36,17 @@ export default async function HelpArticle(props) {
         <div className="shell max-w-3xl">
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-muted"><Link href="/help" className="hover:text-ink">Help center</Link><ChevronRight size={14} /><Link href={`/help/topic/${a.topicSlug}`} className="hover:text-ink">{a.topic}</Link></nav>
           <h1 className="h-section">{a.question}</h1>
-          <div className="mt-8 rounded-[22px] border border-line bg-surface/60 p-6 sm:p-8">
+          <div className="mt-8 rounded-2xl border border-line bg-surface/60 p-6 sm:p-8">
             {a.answer.split(/\n{2,}/).map((p, i) => <p key={i} className="text-[1.08rem] leading-[1.75] text-body first:mt-0 [&:not(:first-child)]:mt-4">{p}</p>)}
           </div>
           {body && <div className="prose-site prose-lg mt-10" dangerouslySetInnerHTML={{ __html: body }} />}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-line bg-surface/40 p-6">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/40 p-6">
             <div><p className="font-semibold text-ink">Still not sure?</p><p className="mt-0.5 text-sm text-muted">Tell us about your project. We reply within one working day.</p></div>
             <Link href="/contact" className="btn-primary">Ask us <ArrowRight size={16} /></Link>
           </div>
           {related.length > 0 && (<>
             <h2 className="mb-4 mt-14 text-lg font-semibold text-ink">More in {a.topic}</h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-[22px] border border-line bg-surface/40">{related.map((r) => <li key={r.slug}><Link href={`/help/${r.slug}`} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-raised/60"><span className="font-medium text-ink">{r.question}</span><ArrowRight size={15} className="shrink-0 text-muted" /></Link></li>)}</ul>
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">{related.map((r) => <li key={r.slug}><Link href={`/help/${r.slug}`} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-raised/60"><span className="font-medium text-ink">{r.question}</span><ArrowRight size={15} className="shrink-0 text-muted" /></Link></li>)}</ul>
           </>)}
           <div className="mt-12"><p className="mb-3 text-sm font-medium text-ink">Search the Help center</p><HelpSearch index={index} size="sm" /></div>
         </div>

@@ -29,7 +29,7 @@ export default async function InvoicePage(props) {
           <p className="text-sm text-muted">Use Print and choose &ldquo;Save as PDF&rdquo; to download.</p>
           <div className="flex gap-2"><a href={`/order/${o.number}?t=${o.token}`} className="btn-ghost btn-sm">Order page</a><PrintButton label="Download PDF" /></div>
         </div>
-        <article className="overflow-hidden rounded-[24px] border border-[#DCE2EC] bg-white text-[#33405A] shadow-[0_40px_100px_-50px_rgba(0,0,0,.6)] print:rounded-none print:border-0 print:shadow-none">
+        <article className="overflow-hidden rounded-2xl border border-[#DCE2EC] bg-white text-[#33405A] shadow-[0_40px_100px_-50px_rgba(0,0,0,.6)] print:rounded-none print:border-0 print:shadow-none">
           <header className="relative bg-[#0C1526] px-8 py-9 text-white sm:px-12" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)', backgroundSize: '32px 32px', printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
             <div className="flex flex-wrap items-start justify-between gap-6">
               <div className="flex items-center gap-3">

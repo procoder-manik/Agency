@@ -69,7 +69,7 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
   const panel = (
           <motion.div key="chat" initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: .97 }} transition={{ duration: .3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`flex flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ${phone ? 'w-full max-w-[420px]' : 'mb-3 h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))]'}`}
+            className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ${phone ? 'w-full max-w-[420px]' : 'mb-3 h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))]'}`}
             style={phone ? { height: Math.min(560, (view?.h || window.innerHeight) - 24) } : undefined} role="dialog" aria-modal={phone || undefined} aria-label={cfg.title}>
             <div className="tex tex-signal flex items-center gap-3 px-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}

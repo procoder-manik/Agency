@@ -19,7 +19,7 @@ export const PlaceName = ({ area }) => <>{area?.flag ? `${area.flag} ` : ''}{are
 export function ServiceAreaCard({ sa, area, design = 'aurora', showArea = true }) {
   const accent = sa.accent || '#6391FF';
   return (
-    <Link href={href(sa.slug)} className={cn('group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-[color:var(--a)]', design === 'minimal' && 'rounded-xl bg-transparent')} style={{ '--a': accent }}>
+    <Link href={href(sa.slug)} className={cn('group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-[color:var(--a)]', design === 'minimal' && 'rounded-xl bg-transparent')} style={{ '--a': accent }}>
       <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-3xl transition duration-500 group-hover:opacity-100" style={{ background: `${accent}55` }} />
       <div className="relative flex flex-wrap items-center gap-2 text-xs">
         {showArea && area && <span className="chip"><MapPin size={12} /> <PlaceName area={area} /></span>}
@@ -36,7 +36,7 @@ export function ServiceAreaCard({ sa, area, design = 'aurora', showArea = true }
 export function AreaCard({ area, pages = [], children = [] }) {
   const accent = area.accent || '#6391FF';
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-surface/60 p-7" style={{ '--a': accent }}>
+    <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/60 p-7" style={{ '--a': accent }}>
       <span className="pointer-events-none absolute -left-12 -top-16 h-40 w-40 rounded-full blur-3xl" style={{ background: `${accent}30` }} />
       <div className="relative flex items-start justify-between gap-3">
         <div>
@@ -85,7 +85,7 @@ function Stats({ stats, light, className }) {
   const list = (stats || []).filter((s) => s.value && s.label);
   if (!list.length) return null;
   return (
-    <dl className={cn('grid gap-px overflow-hidden rounded-[22px]', light ? 'bg-white/20' : 'border border-line bg-line', list.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2', className)}>
+    <dl className={cn('grid gap-px overflow-hidden rounded-2xl', light ? 'bg-white/20' : 'border border-line bg-line', list.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2', className)}>
       {list.slice(0, 4).map((s, i) => <div key={i} className={cn('px-6 py-5', light ? 'bg-black/15 backdrop-blur' : 'bg-surface/90 backdrop-blur')}><dd className={cn('font-display text-3xl font-bold tracking-tight', light ? 'text-white' : 'text-ink')}>{s.value}</dd><dt className={cn('mt-1 text-sm', light ? 'text-white/75' : 'text-muted')}>{s.label}</dt></div>)}
     </dl>
   );
@@ -121,9 +121,9 @@ function Hero({ sa, area, service, crumbs }) {
           <div className="relative">
             {sa.cover
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={sa.cover} alt="" className="aspect-[16/10] w-full rounded-[28px] border border-line object-cover shadow-[0_50px_100px_-50px_var(--a)]" />
+              ? <img src={sa.cover} alt="" className="aspect-[16/10] w-full rounded-2xl border border-line object-cover shadow-[0_50px_100px_-50px_var(--a)]" />
               : (
-                <div className="relative overflow-hidden rounded-[28px] border border-line bg-surface/70 p-7 shadow-[0_50px_100px_-50px_var(--a)] backdrop-blur">
+                <div className="relative overflow-hidden rounded-2xl border border-line bg-surface/70 p-7 shadow-[0_50px_100px_-50px_var(--a)] backdrop-blur">
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">Why {sa.niche ? sa.niche.toLowerCase() : 'businesses'} {area ? `in ${area.name} ` : ''}work with us</p>
                   <ul className="mt-5 space-y-4">
                     {(pts.length ? pts : [{ title: 'Built to bring in customers' }, { title: 'Fast on every phone' }, { title: 'Clear pricing, no surprises' }]).map((p) => (
@@ -215,7 +215,7 @@ export default function ServiceAreaView({ sa, area, service, siblings = [], area
           <div className={cn('grid gap-5', pts.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : pts.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
             {pts.slice(0, 4).map((h, i) => (
               <Reveal key={i} delay={i * 0.07}>
-                <div className={cn('h-full rounded-[22px] border border-line p-6', design === 'minimal' ? 'bg-transparent' : 'bg-surface/60')}>
+                <div className={cn('h-full rounded-2xl border border-line p-6', design === 'minimal' ? 'bg-transparent' : 'bg-surface/60')}>
                   <span className="grid h-11 w-11 place-items-center rounded-2xl text-white" style={{ background: accent }}><Icon name={h.icon || 'Sparkles'} size={20} /></span>
                   <h3 className="mt-4 font-display text-lg font-semibold text-ink">{h.title}</h3>
                   {h.body && <p className="mt-2 text-sm text-muted">{h.body}</p>}
@@ -259,7 +259,7 @@ export default function ServiceAreaView({ sa, area, service, siblings = [], area
       )}
 
       <section className="px-3 pb-20 pt-6 sm:px-5">
-        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] px-6 py-14 text-white sm:px-14" style={{ background: `linear-gradient(135deg, ${accent}, #0C1526 120%)` }}>
+        <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl px-6 py-14 text-white sm:px-14" style={{ background: `linear-gradient(135deg, ${accent}, #0C1526 120%)` }}>
           <div className="grid-paper pointer-events-none absolute inset-0 opacity-40 [--grid:255_255_255]" />
           <div className={cn('relative grid gap-10', sa.showForm !== false && 'lg:grid-cols-[1fr_1.1fr] lg:items-center')}>
             <div className="space-y-5">
@@ -324,7 +324,7 @@ export function AreaView({ area, pages = [], children = [], childPages = {}, par
       <Blocks blocks={area.blocks || []} atTop={false} />
 
       <section className="px-3 pb-20 sm:px-5">
-        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] px-6 py-12 text-white sm:px-14" style={{ background: `linear-gradient(135deg, ${accent}, #0C1526 120%)` }}>
+        <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl px-6 py-12 text-white sm:px-14" style={{ background: `linear-gradient(135deg, ${accent}, #0C1526 120%)` }}>
           <div className="grid-paper pointer-events-none absolute inset-0 opacity-40 [--grid:255_255_255]" />
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <h2 className="h-section max-w-[20ch] text-white">Need a site for your business in {area.name}?</h2>

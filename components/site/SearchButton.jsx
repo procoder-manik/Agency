@@ -51,31 +51,31 @@ export default function SearchButton() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="Search the site" title="Search (Ctrl+K)"
-        className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink transition hover:bg-raised">
+        className="grid h-10 w-10 place-items-center rounded-lg border border-line text-ink transition hover:bg-raised">
         <Search size={17} />
       </button>
       {open && createPortal(
         <div className="fixed inset-0 z-[2147483003] flex items-start justify-center bg-[#080e22]/55 px-3 pt-[max(12px,10vh)] backdrop-blur-[3px]" onClick={() => setOpen(false)} role="presentation">
           <div role="dialog" aria-modal="true" aria-label="Search" onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[min(640px,80dvh)] w-full max-w-xl flex-col overflow-hidden rounded-[24px] border border-line bg-surface shadow-[0_40px_100px_-30px_rgba(0,0,0,.7)]">
+            className="flex max-h-[min(640px,80dvh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_100px_-30px_rgba(0,0,0,.7)]">
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               {busy ? <Loader2 size={18} className="shrink-0 animate-spin text-muted" /> : <Search size={18} className="shrink-0 text-muted" />}
               <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} type="text" enterKeyHint="search" autoComplete="off" maxLength={120} placeholder="Search projects, services, case studies…" aria-label="Search the site"
                 className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink outline-none placeholder:text-muted" />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="grid h-8 w-8 place-items-center rounded-full bg-raised text-muted hover:text-ink"><X size={16} /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="grid h-8 w-8 place-items-center rounded-lg bg-raised text-muted hover:text-ink"><X size={16} /></button>
             </div>
             <div className="overflow-y-auto p-2">
               {q.trim().length < 2 && (
                 <div className="p-3">
                   <p className="text-xs font-medium uppercase tracking-wider text-muted">Try</p>
-                  <div className="mt-3 flex flex-wrap gap-2">{HINTS.map((h) => <button key={h} type="button" onClick={() => setQ(h)} className="rounded-full border border-line px-3 py-1.5 text-sm text-body hover:border-signal hover:text-ink">{h}</button>)}</div>
+                  <div className="mt-3 flex flex-wrap gap-2">{HINTS.map((h) => <button key={h} type="button" onClick={() => setQ(h)} className="rounded-lg border border-line px-3 py-1.5 text-sm text-body hover:border-signal hover:text-ink">{h}</button>)}</div>
                 </div>
               )}
               {q.trim().length >= 2 && !busy && !res.length && <p className="p-5 text-center text-sm text-muted">Nothing matched. Try a shorter word, or <Link href="/contact" onClick={() => setOpen(false)} className="font-medium text-signal">ask us directly</Link>.</p>}
               {res.map((r, i) => (
                 <button key={r.url + r.title} type="button" onMouseEnter={() => setSel(i)} onClick={() => go(r.url)}
                   className={`flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left ${sel === i ? 'bg-raised' : ''}`}>
-                  <span className="mt-0.5 shrink-0 rounded-full bg-signal/10 px-2 py-0.5 text-[11px] font-semibold text-signal">{r.type}</span>
+                  <span className="mt-0.5 shrink-0 rounded-lg bg-signal/10 px-2 py-0.5 text-[11px] font-semibold text-signal">{r.type}</span>
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{r.title}</span>{r.text && <span className="mt-0.5 block truncate text-sm text-muted">{r.text}</span>}</span>
                   <ArrowUpRight size={15} className="mt-1 shrink-0 text-muted" />
                 </button>

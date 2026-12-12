@@ -42,7 +42,7 @@ export function ThemeToggle({ className, cfg, up = false }) {
   const tones = [...TONES.filter(([id]) => (c.tones || []).includes(id) || id === 'blue'), ...(c.custom || []).map((t) => [t.id, t.name, t.color])];
   return (
     <div className="relative" ref={box}>
-      <button onClick={() => setOpen(!open)} aria-haspopup="true" aria-expanded={open} aria-label="Appearance: mode and colour" className={cn('grid h-10 w-10 place-items-center rounded-full border border-line text-ink transition hover:bg-raised', className)}>
+      <button onClick={() => setOpen(!open)} aria-haspopup="true" aria-expanded={open} aria-label="Appearance: mode and colour" className={cn('grid h-10 w-10 place-items-center rounded-lg border border-line text-ink transition hover:bg-raised', className)}>
         {mode === 'system' ? <Monitor size={17} /> : dark ? <Moon size={17} /> : <Sun size={17} />}
       </button>
       {open && pos && typeof document !== 'undefined' && createPortal(
@@ -57,8 +57,8 @@ export function ThemeToggle({ className, cfg, up = false }) {
             <p className="px-1 pb-2 pt-4 text-xs font-medium uppercase tracking-wider text-muted">Colour</p>
             <div className="flex flex-wrap gap-2 px-1">
               {tones.map(([id, label, col]) => (
-                <button key={id} onClick={() => pickTone(id)} title={label} aria-label={`${label} colour`} aria-pressed={tone === id} className={cn('grid h-8 w-8 place-items-center rounded-full border-2 transition', tone === id ? 'border-ink' : 'border-transparent hover:border-line')}>
-                  <span className="h-5 w-5 rounded-full" style={{ background: col }} />
+                <button key={id} onClick={() => pickTone(id)} title={label} aria-label={`${label} colour`} aria-pressed={tone === id} className={cn('grid h-8 w-8 place-items-center rounded-lg border-2 transition', tone === id ? 'border-ink' : 'border-transparent hover:border-line')}>
+                  <span className="h-5 w-5 rounded-lg" style={{ background: col }} />
                 </button>
               ))}
             </div>
@@ -110,13 +110,15 @@ export default function Header({ site, links = [], cta = {}, account = false, th
     return () => { io.disconnect(); window.removeEventListener('scroll', top); };
   }, [home]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // At the top of the home page the bar is see-through over the dark opening section.
+  const clear = home && !scrolled && !open && !mega;
   const hrefFor = (n) => (home && n.hash ? `#${n.hash}` : n.href);
   const isActive = (n) => (home ? Boolean(n.hash) && active === n.hash : !n.hash && n.href !== '/' && !/^https?:/.test(n.href || '') && path.startsWith(n.href));
 
   return (
-    <header style={{ top: 'var(--bar-h, 0px)' }} className={cn('no-print header-enter fixed inset-x-0 z-50 px-3 pt-3 sm:px-5', hidden && !open && 'header-hidden')}>
-      <div onMouseLeave={laterClose} className={cn('relative mx-auto flex max-w-shell items-center justify-between gap-4 rounded-full px-3 py-2 transition-all duration-500 ease-out sm:px-4',
-        scrolled || open || mega ? 'border border-line bg-base/80 shadow-[0_20px_50px_-30px_rgba(0,0,0,.6)] backdrop-blur-xl' : 'border border-transparent')}>
+    <header style={{ top: 'var(--bar-h, 0px)' }} data-theme={clear ? 'dark' : undefined}
+      className={cn('no-print header-enter fixed inset-x-0 z-50 border-b transition-colors duration-300', clear ? 'border-transparent' : 'border-line bg-base', hidden && !open && 'header-hidden')}>
+      <div onMouseLeave={laterClose} className="relative mx-auto flex h-[72px] max-w-shell items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="group flex items-center gap-2.5" aria-label={`${site.name}, home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/icon-96.png" alt="" width="36" height="36" className="h-9 w-9 object-contain transition-transform duration-500 group-hover:rotate-[-8deg]" />
           <span className="hidden font-display text-[17px] font-semibold tracking-tight text-ink sm:block">{site.name}</span>
@@ -124,20 +126,20 @@ export default function Header({ site, links = [], cta = {}, account = false, th
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {NAV.map((n) => {
             const k = n.label + n.href;
-            const cls = cn('relative rounded-full px-3.5 py-2 text-[0.94rem] font-medium transition', isActive(n) || mega === k ? 'text-ink' : 'text-muted hover:text-ink');
+            const cls = cn('relative rounded-lg px-3.5 py-2 text-[0.94rem] font-medium transition', isActive(n) || mega === k ? 'text-ink' : 'text-muted hover:text-ink');
             if (!n.mega) return (
               <Link key={k} href={hrefFor(n)} target={/^https?:/.test(n.href || '') ? '_blank' : undefined} onMouseEnter={laterClose} className={cls}>
-                {isActive(n) && <span className="absolute inset-0 -z-10 rounded-full bg-raised" />}
+                {isActive(n) && <span className="absolute inset-0 -z-10 rounded-lg bg-raised" />}
                 {n.label}
               </Link>
             );
             return (
               <div key={k} onMouseEnter={() => openMega(k)} className="relative flex items-center">
                 <Link href={n.href && n.href !== '#' ? hrefFor(n) : '#'} onFocus={() => openMega(k)} onClick={(e) => { if (!n.href || n.href === '#') { e.preventDefault(); setMega(mega === k ? '' : k); } }} className={cn(cls, 'pr-1.5')}>
-                  {(isActive(n) || mega === k) && <span className="absolute inset-0 -z-10 rounded-full bg-raised" />}
+                  {(isActive(n) || mega === k) && <span className="absolute inset-0 -z-10 rounded-lg bg-raised" />}
                   {n.label}
                 </Link>
-                <button type="button" aria-label={`${mega === k ? 'Close' : 'Open'} ${n.label} menu`} aria-expanded={mega === k} onClick={() => setMega(mega === k ? '' : k)} className="-ml-1 grid h-8 w-6 place-items-center rounded-full text-muted transition hover:text-ink"><ChevronDown size={15} className={cn('transition', mega === k && 'rotate-180')} /></button>
+                <button type="button" aria-label={`${mega === k ? 'Close' : 'Open'} ${n.label} menu`} aria-expanded={mega === k} onClick={() => setMega(mega === k ? '' : k)} className="-ml-1 grid h-8 w-6 place-items-center rounded-lg text-muted transition hover:text-ink"><ChevronDown size={15} className={cn('transition', mega === k && 'rotate-180')} /></button>
               </div>
             );
           })}
@@ -150,14 +152,14 @@ export default function Header({ site, links = [], cta = {}, account = false, th
         <div className="flex items-center gap-2">
           <SearchButton />
           <ThemeToggle cfg={theme} />
-          {account && <Link href="/account" aria-label="My account" title="My account" className={cn('grid h-10 w-10 place-items-center rounded-full border text-ink transition hover:bg-raised', path.startsWith('/account') ? 'border-signal bg-signal/10' : 'border-line')}><UserRound size={17} /></Link>}
+          {account && <Link href="/account" aria-label="My account" title="My account" className={cn('grid h-10 w-10 place-items-center rounded-lg border text-ink transition hover:bg-raised', path.startsWith('/account') ? 'border-signal bg-signal/10' : 'border-line')}><UserRound size={17} /></Link>}
           {cta.show !== false && <Link href={cta.href || '/contact'} className="btn-primary btn-sm hidden sm:inline-flex">{cta.label || 'Hire us'} <ArrowUpRight size={16} /></Link>}
-          <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink lg:hidden" aria-expanded={open} aria-label="Menu">
+          <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-lg border border-line text-ink lg:hidden" aria-expanded={open} aria-label="Menu">
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
-      <div className={cn('mx-auto mt-2 max-w-shell overflow-hidden rounded-3xl border border-line bg-base/95 backdrop-blur-xl transition-all duration-500 ease-out lg:hidden', open ? 'max-h-[85vh] overflow-y-auto opacity-100' : 'pointer-events-none max-h-0 border-transparent opacity-0')}>
+      <div className={cn('mx-auto max-w-shell overflow-hidden bg-base transition-all duration-500 ease-out lg:hidden', open ? 'max-h-[85vh] overflow-y-auto opacity-100' : 'pointer-events-none max-h-0 border-transparent opacity-0')}>
         <nav className="flex flex-col p-3" aria-label="Mobile">
           {[...NAV, ...(account ? [{ label: 'My account', href: '/account' }] : []), ...(cta.show !== false ? [{ label: cta.label || 'Contact', href: cta.href || '/contact' }] : [])].map((n) => (n.mega
             ? <MegaMobile key={n.label + n.href} n={n} open={mobMega === n.label + n.href} onToggle={() => setMobMega(mobMega === n.label + n.href ? '' : n.label + n.href)} onGo={() => setOpen(false)} />

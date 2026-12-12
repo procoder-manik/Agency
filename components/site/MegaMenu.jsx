@@ -83,7 +83,7 @@ export function MegaPanel({ mega, onGo }) {
   const w = (layout === 'icons' ? WIDTH.icons[cols > 2 ? 1 : 0] : WIDTH[layout][0]);
   const side = layout !== 'icons' && featured;
   return (
-    <div style={{ width: `min(${w}px, calc(100vw - 2.5rem))` }} className="overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_44px_100px_-34px_rgba(0,0,0,.6)]">
+    <div style={{ width: `min(${w}px, calc(100vw - 2.5rem))` }} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_44px_100px_-34px_rgba(0,0,0,.6)]">
       <div className={cn('grid gap-2 p-3', side ? 'grid-cols-[1fr_minmax(0,17.5rem)]' : 'grid-cols-1')}>
         <div className="grid gap-x-2 gap-y-4 p-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {columns.map((c, i) => (

@@ -71,7 +71,7 @@ export function PackageCard({ p, period = 'monthly' }) {
   const pop = !!p.popular;
   const soft = pop ? 'text-white/80' : 'text-muted';
   return (
-    <div className={cn('relative flex h-full flex-col rounded-[24px] p-6 transition duration-500 hover:-translate-y-1',
+    <div className={cn('relative flex h-full flex-col rounded-2xl p-6 transition duration-500 hover:-translate-y-1',
       pop ? 'tex tex-signal' : 'tex-soft border border-line bg-surface shadow-[var(--shadow-soft)] hover:border-signal/40')}>
       {pop && <span className="mb-4 w-fit rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-signal shadow-sm">Most popular</span>}
       <h3 className={cn('text-xl font-semibold', pop && 'text-white')}>{p.name}</h3>

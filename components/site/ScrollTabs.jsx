@@ -49,15 +49,15 @@ export default function ScrollTabs({ items, active, onChange, label = 'Filter', 
         style={{ scrollbarWidth: 'none', WebkitMaskImage: fade, maskImage: fade }}>
         {items.map(({ key, name, n }) => (
           <button key={key} type="button" role="tab" aria-selected={active === key} onClick={() => onChange(key)}
-            className={cn('relative isolate shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[0.92rem] font-medium transition-colors duration-300', active === key ? 'border-transparent text-white' : 'border-line text-body hover:border-ink/30 hover:text-ink')}>
-            {active === key && <motion.span layoutId={pillId} className="absolute inset-0 -z-10 rounded-full bg-signal" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
+            className={cn('relative isolate shrink-0 whitespace-nowrap rounded-lg border px-4 py-2 text-[0.92rem] font-medium transition-colors duration-300', active === key ? 'border-transparent text-white' : 'border-line text-body hover:border-ink/30 hover:text-ink')}>
+            {active === key && <motion.span layoutId={pillId} className="absolute inset-0 -z-10 rounded-lg bg-signal" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
             {name}{n != null && <span className={cn('ml-1.5', active === key ? 'text-white/70' : 'text-muted')}>{n}</span>}
           </button>
         ))}
       </motion.div>
       {[[-1, edge.left, 'left-0', ChevronLeft, 'Earlier filters'], [1, edge.right, 'right-0', ChevronRight, 'More filters']].map(([dir, on, pos, Icon, aria]) => (
         <button key={dir} type="button" aria-label={aria} tabIndex={-1} onClick={() => nudge(dir)}
-          className={cn('absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink shadow-sm transition duration-300 hover:border-signal hover:text-signal sm:grid', pos, on ? 'opacity-100' : 'pointer-events-none opacity-0')}>
+          className={cn('absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-lg border border-line bg-surface text-ink shadow-sm transition duration-300 hover:border-signal hover:text-signal sm:grid', pos, on ? 'opacity-100' : 'pointer-events-none opacity-0')}>
           <Icon size={16} />
         </button>
       ))}
