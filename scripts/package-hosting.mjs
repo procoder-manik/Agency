@@ -25,6 +25,8 @@ cpSync(join(root, 'public'), join(out, 'public'), { recursive: true });
 cpSync(join(root, '.env.example'), join(out, 'env.example'));
 for (const f of ['start.js', 'load-env.js', 'README-HOSTING.md']) cpSync(join(root, 'hosting', f), join(out, f));
 for (const f of ['.env', '.env.local', '.env.production', 'storage']) rmSync(join(out, f), { recursive: true, force: true }); // never ship local secrets or uploads
+// Images are served unoptimized (next.config images.unoptimized), so the ~16 MB sharp image library is never used.
+for (const d of ['sharp', '@img']) rmSync(join(out, 'node_modules', d), { recursive: true, force: true });
 mkdirSync(join(out, 'storage', 'uploads'), { recursive: true });
 writeFileSync(join(out, 'storage', 'uploads', '.gitkeep'), '');
 

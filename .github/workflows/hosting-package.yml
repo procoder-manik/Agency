@@ -3,7 +3,7 @@ name: Hosting package
 on:
   workflow_dispatch:
   push:
-    branches: [main, design/agency-identity]
+    branches: [main, design/agency-identity, 'claude/**']
 permissions:
   contents: write
 concurrency:
