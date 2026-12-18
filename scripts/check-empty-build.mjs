@@ -18,7 +18,10 @@ await db.collection('pages').insertOne({ title: 'Home', slug: 'home', builtin: '
 const login = await fetch(`${base}/api/admin/auth`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD }) });
 const cookie = (login.headers.getSetCookie() || []).map((c) => c.split(';')[0]).join('; '); check(login.ok, 'admin sign-in');
 const api = async (p, method = 'GET') => (await fetch(base + p, { method, headers: { cookie } })).json();
-await api('/api/admin/seed', 'POST'); await api('/api/admin/posts');
+await api('/api/admin/seed', 'POST');
+await db.collection('posts').updateOne({ slug: 'contact-form-people-finish' }, { $set: { cover: '' } });
+const health = await api('/api/health'); check(health.content === 'up to date', `content brought up to date without opening the admin (${health.content})`);
+const pic = await db.collection('posts').findOne({ slug: 'contact-form-people-finish' }); check(pic.cover === '/blog/contact-form-people-finish.png', 'the article got its own picture');
 
 const copied = await db.collection('posts').findOne({ slug: 'woocommerce-or-shopify' }); check(copied.trashedAt && copied.published === false, 'the copied article is in the Trash');
 const edited = await db.collection('posts').findOne({ slug: 'wordpress-speed-checklist' }); check(!edited.trashedAt && edited.content === 'My own words', 'an edited article is untouched');
@@ -34,6 +37,8 @@ for (const x of (await slugs('projects')).slice(0, 12)) paths.push(`/portfolio/$
 for (const x of await slugs('serviceareas')) paths.push(`/service-areas/${x.slug}`);
 const wrong = [];
 for (const p of paths) for (let i = 0; i < 2; i += 1) { const r = await fetch(base + p); if (r.status !== 200) wrong.push(`${r.status} ${p}`); }
+const front = await (await fetch(`${base}/blog`)).text(); check(front.includes('/blog/contact-form-people-finish.png') && !front.includes('woocommerce-or-shopify'), 'the blog list shows the new articles with pictures');
+check((await (await fetch(base)).text()).includes('wall-plane'), 'the home page shows the new sections');
 check(!wrong.length, `${paths.length} pages open after an empty-database build ${wrong.join(', ')}`);
 check(paths.filter((p) => p.endsWith('/bn')).length >= 6, 'articles have Bangla pages');
 for (const p of ['/blog/not-there', '/blog/wordpress-speed-checklist/bn', '/blog/woocommerce-or-shopify']) { const r = await fetch(base + p); check(r.status === 404, `${r.status} ${p}`); }
