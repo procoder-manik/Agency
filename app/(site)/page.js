@@ -10,9 +10,19 @@ import Journey from '@/components/site/agency/Journey';
 import BuildScene from '@/components/site/agency/BuildScene';
 import PriceFinder from '@/components/site/agency/PriceFinder';
 import ClosingBand from '@/components/site/agency/ClosingBand';
+import BeforeAfter from '@/components/site/agency/BeforeAfter';
+import SiteCheck from '@/components/site/agency/SiteCheck';
+import AssistantDemo from '@/components/site/agency/AssistantDemo';
+import ConceptGallery from '@/components/site/agency/ConceptGallery';
+import ClientMap from '@/components/site/agency/ClientMap';
+import StyleStudio from '@/components/site/agency/StyleStudio';
+import MissedCalls from '@/components/site/agency/MissedCalls';
+import { project, onMap } from '@/lib/client-map';
+import { findPlace, readPoint } from '@/lib/places';
+import { cropped } from '@/lib/img';
 import PostCard from '@/components/site/PostCard';
 import { priceNeeds } from '@/lib/price-needs';
-import { layoutOf, partOn } from '@/lib/system-pages';
+import { layoutOf, partOn, partDef } from '@/lib/system-pages';
 import { seoMeta } from '@/lib/seo';
 import AppCard from '@/components/site/AppCard';
 import CaseStudyCard from '@/components/site/CaseStudyCard';
@@ -36,6 +46,22 @@ export async function generateMetadata() {
 /* Two projects per row, one wide and one narrow, swapping sides. The picture shapes keep both the same height. */
 const WIDE = { span: 'lg:col-span-7', aspect: 'aspect-[16/10]' };
 const SLIM = { span: 'lg:col-span-5', aspect: 'aspect-[16/10] lg:aspect-[8/7]' };
+/* Projects with a city: pins on the map, and the ones outside North America as a list. */
+function mapOf(projects) {
+  const pins = []; const away = [];
+  for (const p of projects) {
+    if (!p.location) continue;
+    const at = readPoint(p.mapPoint) || findPlace(p.location); const xy = at && project(...at);
+    const one = { slug: p.slug, title: p.title, city: p.location };
+    if (xy && onMap(xy)) pins.push({ ...one, x: Math.round(xy[0]), y: Math.round(xy[1]), img: /^https:\/\/res\.cloudinary/.test(p.scrollImage || '') ? cropped(p.scrollImage, 448, 280) : '' });
+    else away.push(one);
+  }
+  // Clients in one city stand next to each other instead of on top of each other.
+  pins.forEach((p, i) => { for (let n = 0; n < 8 && pins.slice(0, i).some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 15); n++) { p.x += n % 2 ? 0 : 16; p.y += n % 2 ? 16 : 0; } });
+  return { pins, away };
+}
+/* Heading and intro of a section: what is typed in Pages > Home, or the built-in text. */
+const Head = ({ b }) => { const d = partDef('home', b.part).fields; return <SectionHead title={b.heading || d[0].placeholder} intro={b.text || d[1].placeholder} />; };
 const placed = (i) => ([0, 3].includes(i % 4) ? WIDE : SLIM);
 
 export default async function Home() {
@@ -53,6 +79,8 @@ export default async function Home() {
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
   const about = renderMarkdown(home.about?.body).html;
   const needs = priceNeeds(services);
+  const map = on('clientMap') ? mapOf(all) : { pins: [] };
+  const pairs = all.filter((p) => p.beforeImage && p.scrollImage).map(({ slug, title, scrollImage, beforeImage, beforeNote }) => ({ slug, title, scrollImage, beforeImage, beforeNote }));
 
   return (
     <>
@@ -78,6 +106,13 @@ export default async function Home() {
         wall: () => (
           <section data-theme="dark" className="bg-base text-body" aria-label="Sites we have built"><WorkWall projects={all} max={home.wall?.count} count={all.length} /></section>
         ),
+        beforeAfter: (b) => <section id="before-after" className="section"><div className="shell"><Head b={b} /><BeforeAfter projects={pairs} /></div></section>,
+        siteCheck: (b) => <section id="website-check" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><SiteCheck /></div></section>,
+        assistant: (b) => <section id="assistant" className="section"><div className="shell"><Head b={b} /><AssistantDemo /></div></section>,
+        concepts: (b) => <section id="concepts" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><ConceptGallery /></div></section>,
+        clientMap: (b) => map.pins.length > 4 && <section id="clients" className="section bg-raised/60"><div className="shell"><Head b={b} /><ClientMap {...map} /></div></section>,
+        styleStudio: (b) => <section id="your-style" className="section"><div className="shell"><Head b={b} /><StyleStudio /></div></section>,
+        missedCalls: (b) => <section id="missed-calls" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><MissedCalls /></div></section>,
         journey: () => <Journey heading={home.journey?.heading} intro={home.journey?.intro} />,
         services: () => svc.length > 0 && (
           <section id="services" className="section">
@@ -117,7 +152,7 @@ export default async function Home() {
           </section>
         ),
         pricing: () => needs.length > 0 && (
-          <section id="pricing" className="section">
+          <section id="pricing" className="section border-t border-line">
             <div className="shell">
               <SectionHead title={home.pricing.heading} intro={home.pricing.intro}><Link href="/pricing" className="btn-ghost">See every package</Link></SectionHead>
               <PriceFinder needs={needs} />
