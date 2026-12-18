@@ -63,11 +63,11 @@ export default function List({ resource }) {
   };
   const canDup = DUPLICABLE.includes(resource) && !ro;
   const titleKey = conf.slugFrom;
-  const openQe = (x) => setQe({ id: x._id, title: x[titleKey] || '', slug: x.slug || '', live: status ? (status.invert ? !x[status.field] : x[status.field] !== false) : true, noindex: !!x.seoNoindex });
+  const openQe = (x) => setQe({ id: x._id, title: x[titleKey] || '', slug: x.slug || '', live: status ? (status.invert ? !x[status.field] : x[status.field] !== false) : true, noindex: !!x.seoNoindex, onWall: x.onWall !== false });
   const saveQe = async () => {
     setQeBusy(true);
     try {
-      await api(`/api/admin/${resource}/${qe.id}`, { method: 'PATCH', body: { action: 'quick', ...(titleKey ? { title: qe.title } : {}), ...(titleKey && resource !== 'popups' ? { slug: qe.slug } : {}), ...(status ? { live: qe.live } : {}), ...(NOINDEXABLE.includes(resource) ? { noindex: qe.noindex } : {}) } });
+      await api(`/api/admin/${resource}/${qe.id}`, { method: 'PATCH', body: { action: 'quick', ...(titleKey ? { title: qe.title } : {}), ...(titleKey && resource !== 'popups' ? { slug: qe.slug } : {}), ...(status ? { live: qe.live } : {}), ...(NOINDEXABLE.includes(resource) ? { noindex: qe.noindex } : {}), ...(resource === 'projects' ? { onWall: qe.onWall } : {}) } });
       setQe(null); say('Saved'); load();
     } catch (e) { setErr(e.message); } finally { setQeBusy(false); }
   };
@@ -91,6 +91,7 @@ export default function List({ resource }) {
         {titleKey && resource !== 'popups' && !x.builtin && <label className="text-xs font-medium text-muted md:col-span-2">Slug (URL)<input value={qe.slug} onChange={(e) => setQe({ ...qe, slug: e.target.value })} className="field mt-1 w-full font-mono" /></label>}
         {status && x.builtin !== 'home' && <label className="text-xs font-medium text-muted">Status<select value={qe.live ? 'live' : 'draft'} onChange={(e) => setQe({ ...qe, live: e.target.value === 'live' })} className="field mt-1 w-full"><option value="live">{labels.live === 'Published' ? 'Published' : 'On'}</option><option value="draft">{labels.live === 'Published' ? 'Draft' : 'Off'}</option></select></label>}
         {NOINDEXABLE.includes(resource) && <label className="text-xs font-medium text-muted">Search engines<select value={qe.noindex ? 'no' : 'yes'} onChange={(e) => setQe({ ...qe, noindex: e.target.value === 'no' })} className="field mt-1 w-full"><option value="yes">Index (show in Google)</option><option value="no">Noindex (hide from Google)</option></select></label>}
+        {resource === 'projects' && <label className="text-xs font-medium text-muted">Home slider<select value={qe.onWall ? 'yes' : 'no'} onChange={(e) => setQe({ ...qe, onWall: e.target.value === 'yes' })} className="field mt-1 w-full"><option value="yes">Show in the slider</option><option value="no">Leave out</option></select></label>}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button disabled={qeBusy} onClick={saveQe} className="btn-primary btn-sm">{qeBusy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}Update</button>

@@ -53,8 +53,6 @@ export default async function Home() {
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
   const about = renderMarkdown(home.about?.body).html;
   const needs = priceNeeds(services);
-  const shown = new Set(work.slice(0, 3).map((p) => p.slug));
-  const wall = all.filter((p) => !shown.has(p.slug));
 
   return (
     <>
@@ -78,7 +76,7 @@ export default async function Home() {
           </section>
         ),
         wall: () => (
-          <section data-theme="dark" className="bg-base text-body" aria-label="Sites we have built"><WorkWall projects={wall} count={all.length} /></section>
+          <section data-theme="dark" className="bg-base text-body" aria-label="Sites we have built"><WorkWall projects={all} max={home.wall?.count} count={all.length} /></section>
         ),
         journey: () => <Journey heading={home.journey?.heading} intro={home.journey?.intro} />,
         services: () => svc.length > 0 && (

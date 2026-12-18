@@ -33,6 +33,18 @@ for (const p of pages) {
 }
 for (const [from, to] of [['/work', '/portfolio'], ['/privacy', '/privacy-policy'], ['/resume', '/about']]) { const r = await fetch(base + from, { redirect: 'manual' }); check(r.status === 308 && (r.headers.get('location') || '').endsWith(to), `${from} moved to ${to}`); }
 
+// A new project joins the home page slider by itself, and its switch takes it out again.
+const inSlider = async (name, want) => { for (let i = 0; i < 8; i++) { const t = await (await fetch(base + '/')).text(); if (t.includes(`wall-name">${name}<`) === want) return true; await new Promise((r) => setTimeout(r, 1000)); } return false; };
+check(await inSlider('Status Salon', true), 'slider shows the saved projects');
+check(await inSlider('Pioneer Therapy', false), 'Pioneer Therapy is not in the slider');
+const fresh = await api('/api/admin/projects', 'POST', { title: 'Slider Check Cafe', scrollImage: '/brand/og.png', published: true });
+check(fresh.status < 300 && await inSlider('Slider Check Cafe', true), `a new project joins the slider (${fresh.status}) ${fresh.json.error || ''}`);
+if (fresh.json.item) {
+  const off = await api(`/api/admin/projects/${fresh.json.item._id}`, 'PATCH', { action: 'quick', onWall: false });
+  check(off.status === 200 && await inSlider('Slider Check Cafe', false), 'the slider switch takes it out');
+  await api(`/api/admin/projects/${fresh.json.item._id}?mode=permanent`, 'DELETE');
+}
+
 const browser = await chromium.launch();
 const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800, to = '' } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
@@ -81,6 +93,7 @@ await run('contact', '/contact', { h: 1300, theme: 'light', wait: 6000 });
 await run('pitch', '/check-plumbing');
 await run('admin', '/admin', { auth: true, h: 1100, theme: 'light', wait: 3500 });
 await run('admin-pitch', '/admin/pitch-sites', { auth: true, theme: 'light', wait: 3000 });
+await run('admin-projects', '/admin/projects', { auth: true, theme: 'light', wait: 3000 });
 await run('admin-login', '/admin/login', { theme: 'light' });
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll checks passed.');

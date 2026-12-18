@@ -147,6 +147,7 @@ export const PATCH = adminRoute(async (req, { params }) => {
     if (M.schema.path('slug') && typeof body.slug === 'string' && body.slug.trim()) set.slug = slugify(body.slug);
     if (st && typeof body.live === 'boolean') set[st.field] = st.invert ? !body.live : body.live;
     if (NOINDEXABLE.includes(params.resource) && typeof body.noindex === 'boolean') set.seoNoindex = body.noindex;
+    if (params.resource === 'projects' && typeof body.onWall === 'boolean') set.onWall = body.onWall;
     if (!Object.keys(set).length) throw new Error('Nothing to save.');
     const item = await M.findByIdAndUpdate(params.id, set, { new: true, runValidators: true }).lean();
     if (PUBLIC_PATH[params.resource] && doc.slug && item.slug && doc.slug !== item.slug && doc.published !== false) await autoRedirect(params.resource, doc.slug, item.slug);
