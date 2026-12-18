@@ -38,6 +38,10 @@ const nextConfig = {
     return ['/support', '/help-center', '/helpcenter', '/knowledge-base'].map((source) => ({ source, destination: '/help', permanent: true }))
       .concat(Object.entries(MOVED).map(([source, destination]) => ({ source, destination, permanent: true })));
   },
+  // A client screenshot missing on this server (see scripts/get-shots.mjs) comes from the copy on Vercel. Local files win.
+  async rewrites() {
+    return process.env.VERCEL ? [] : { beforeFiles: [], afterFiles: [], fallback: [{ source: '/work-shots/:file', destination: 'https://agency-pink-nine.vercel.app/work-shots/:file' }] };
+  },
   async headers() {
     return [
       { source: '/:path*', headers: security },

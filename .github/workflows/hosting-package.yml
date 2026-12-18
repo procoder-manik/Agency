@@ -28,7 +28,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: set -o pipefail; npm run build 2>&1 | tee build.txt
+      # Built like the small upload zip: without the client screenshots, which the build fetches itself.
+      - run: |
+          set -o pipefail; rm -rf public/work-shots
+          npm run build 2>&1 | tee build.txt
+          N=$(git ls-files public/work-shots | wc -l); M=$(ls public/work-shots | wc -l); echo "$M of $N screenshots"; [ "$M" -ge 178 ]
+        env: { SHOTS_REF: '${{ github.sha }}' }
       - run: |
           (npm start > server.log 2>&1 &)
           node scripts/check-empty-build.mjs > empty-build.txt 2>&1; code=$?
