@@ -75,7 +75,7 @@ const ACTS = {
   'before-after': null,
   'website-check': async (p) => { await p.getByLabel('Your website address').fill('example.com'); await p.getByRole('button', { name: 'Check my site' }).click(); await p.locator('.sc-result').waitFor({ timeout: 20000 }); },
   assistant: async (p) => { for (const t of ['How much is a colour?', 'Yes, show me', '13:00']) { await p.locator('#assistant').getByRole('button', { name: t, exact: true }).click(); await p.waitForTimeout(1300); } check(await p.locator('#assistant').getByText('New customer, booked 10:41 pm').isVisible(), 'the demo booking appears in the owner calendar'); },
-  concepts: async (p) => { await p.getByRole('button', { name: /Ironclock/ }).hover(); },
+  concepts: async (p) => { await p.getByRole('button', { name: /Ironclock/ }).hover(); await p.waitForTimeout(300); check(await p.getByLabel('Open the Ironclock concept in a new tab').isVisible(), 'pointing at a concept shows it'); },
   clients: async (p) => { await p.locator('#clients .cm-list a').nth(6).hover(); },
   'your-style': async (p) => { await p.getByLabel('Business name').fill('Rahman Dental'); await p.getByRole('button', { name: 'Clinic', exact: true }).click(); await p.getByRole('button', { name: 'Friendly', exact: true }).click(); await p.getByRole('button', { name: 'Forest', exact: true }).click(); },
   'missed-calls': async (p) => { await p.locator('#mc-0').fill('12'); },

@@ -19,7 +19,7 @@ export default function ConceptGallery() {
       <ul className="border-t border-line">
         {CONCEPTS.map((c, i) => (
           <li key={c.slug} className="border-b border-line">
-            <button type="button" aria-pressed={i === k} onClick={() => setK(i)} onMouseEnter={() => window.matchMedia('(hover: hover)').matches && setK(i)} className={cn('flex w-full flex-wrap items-baseline justify-between gap-x-4 py-4 text-left transition-colors duration-200', i === k ? 'text-signal2' : 'text-ink')}>
+            <button type="button" aria-pressed={i === k} onClick={() => setK(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setK(i)} className={cn('flex w-full flex-wrap items-baseline justify-between gap-x-4 py-4 text-left transition-colors duration-200', i === k ? 'text-signal2' : 'text-ink')}>
               <span className="font-display text-[1.55rem] font-medium leading-tight tracking-[-0.02em]">{c.name}</span><span className="text-[0.98rem] text-body">{c.kind}</span>
             </button>
           </li>
