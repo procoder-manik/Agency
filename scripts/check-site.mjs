@@ -47,11 +47,18 @@ if (fresh.json.item) {
 
 const front = await (await fetch(base + '/')).text();
 check(!front.includes('hello@manikhossain.in') && front.includes('hello@nextgenagency.co'), 'the home page shows the new email address');
-for (const id of ['before-after', 'website-check', 'assistant', 'concepts', 'clients', 'your-style', 'missed-calls']) check(front.includes(`id="${id}"`), `home has the section ${id}`);
+{ // The client sites: real pictures only, the right categories, every picture present.
+  const all = (await api('/api/admin/projects?limit=300')).json; const rows = (Array.isArray(all) ? all : all.items || all.rows || []);
+  check(rows.length >= 90, `${rows.length} projects saved`);
+  const fake = rows.filter((p) => p.published && /^\/seed\//.test(p.scrollImage || '')); check(!fake.length, `no drawn screenshots left ${fake.map((p) => p.slug)}`);
+  const own = rows.filter((p) => /^\/work\//.test(p.scrollImage || '')); const bad = [];
+  await Promise.all(own.flatMap((p) => [p.scrollImage, p.scrollImage.replace('.webp', '-top.webp')]).map(async (u) => { const r = await fetch(base + u, { method: 'HEAD' }); if (r.status !== 200) bad.push(u); }));
+  check(own.length >= 85 && !bad.length, `${own.length} projects use our own screenshots ${bad}`);
+  for (const [slug, text] of [['fino-for-men', 'Shopify'], ['reset-counselling', 'Duda'], ['uk-home-detox', 'WordPress'], ['developer-portfolio', 'manikhossain.in']]) { const r = await fetch(`${base}/portfolio/${slug}`); const t = await r.text(); check(r.status === 200 && t.includes(text), `/portfolio/${slug} shows ${text}`); }
+}
+for (const id of ['before-after', 'website-check', 'assistant']) check(!front.includes(`id="${id}"`), `the section ${id} is gone`);
+for (const id of ['concepts', 'clients', 'your-style', 'missed-calls']) check(front.includes(`id="${id}"`), `home has the section ${id}`);
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) for (const x of ['html', 'webp']) { const r = await fetch(`${base}/concepts/${s}.${x}`); check(r.status === 200, `${r.status} /concepts/${s}.${x}`); }
-const look = async (url) => { const r = await fetch(`${base}/api/site-check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) }); return { status: r.status, ...(await r.json()) }; };
-const seen = await look('example.com'); check(seen.status === 200 && seen.checks?.length === 12, `website check answers (${seen.status}) ${seen.error || ''}`);
-for (const u of ['127.0.0.1', 'http://localhost', 'http://169.254.169.254/latest', 'example.com:8080', 'not a site']) { const r = await look(u); check(r.status >= 400 && !r.checks, `website check refuses ${u} (${r.status})`); }
 
 const browser = await chromium.launch();
 const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800, to = '', act } = {}) => {
@@ -72,15 +79,12 @@ const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark'
 await run('home-dark', '/', { full: true });
 for (const [n, at] of [['wall', '.wall'], ['journey', '.jr'], ['process', '#process'], ['finder', '#pricing'], ['posts', '#blog'], ['closing', '#contact']]) await run(`home-${n}`, '/', { h: 900, w: 1440, theme: 'light', to: at });
 const ACTS = {
-  'before-after': null,
-  'website-check': async (p) => { await p.getByLabel('Your website address').fill('example.com'); await p.getByRole('button', { name: 'Check my site' }).click(); await p.locator('.sc-result').waitFor({ timeout: 20000 }); },
-  assistant: async (p) => { for (const t of ['How much is a colour?', 'Yes, show me', '13:00']) { await p.locator('#assistant').getByRole('button', { name: t, exact: true }).click(); await p.waitForTimeout(1300); } check(await p.locator('#assistant').getByText('New customer, booked 10:41 pm').isVisible(), 'the demo booking appears in the owner calendar'); },
   concepts: async (p) => { await p.getByRole('button', { name: /Ironclock/ }).hover(); await p.waitForTimeout(300); check(await p.getByLabel('Open the Ironclock concept in a new tab').isVisible(), 'pointing at a concept shows it'); },
   clients: async (p) => { await p.locator('#clients .cm-list a').nth(6).hover(); },
   'your-style': async (p) => { await p.getByLabel('Business name').fill('Rahman Dental'); await p.getByRole('button', { name: 'Clinic', exact: true }).click(); await p.getByRole('button', { name: 'Friendly', exact: true }).click(); await p.getByRole('button', { name: 'Forest', exact: true }).click(); },
   'missed-calls': async (p) => { await p.locator('#mc-0').fill('12'); },
 };
-for (const [id, act] of Object.entries(ACTS)) { const to = `#${id}`; await run(`new-${id}`, '/', { h: 1000, w: 1440, theme: 'light', to, act }); await run(`new-${id}-mobile`, '/', { h: 1500, w: 390, theme: 'light', to, act: id === 'website-check' || id === 'clients' || id === 'concepts' ? undefined : act }); }
+for (const [id, act] of Object.entries(ACTS)) { const to = `#${id}`; await run(`new-${id}`, '/', { h: 1000, w: 1440, theme: 'light', to, act }); await run(`new-${id}-mobile`, '/', { h: 1500, w: 390, theme: 'light', to, act: id === 'clients' || id === 'concepts' ? undefined : act }); }
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) await run(`concept-${s}-mobile`, `/concepts/${s}.html`, { h: 1300, w: 390, wait: 1200 });
 await run('home-journey-mid', '/', { h: 900, w: 1440, theme: 'light', to: '.jr-step:nth-child(4)' });
 await run('home-process-mid', '/', { h: 900, w: 1440, theme: 'light', to: '#process li:nth-child(2)' });

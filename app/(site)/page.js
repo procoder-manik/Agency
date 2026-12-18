@@ -10,9 +10,6 @@ import Journey from '@/components/site/agency/Journey';
 import BuildScene from '@/components/site/agency/BuildScene';
 import PriceFinder from '@/components/site/agency/PriceFinder';
 import ClosingBand from '@/components/site/agency/ClosingBand';
-import BeforeAfter from '@/components/site/agency/BeforeAfter';
-import SiteCheck from '@/components/site/agency/SiteCheck';
-import AssistantDemo from '@/components/site/agency/AssistantDemo';
 import ConceptGallery from '@/components/site/agency/ConceptGallery';
 import ClientMap from '@/components/site/agency/ClientMap';
 import StyleStudio from '@/components/site/agency/StyleStudio';
@@ -53,11 +50,13 @@ function mapOf(projects) {
     if (!p.location) continue;
     const at = readPoint(p.mapPoint) || findPlace(p.location); const xy = at && project(...at);
     const one = { slug: p.slug, title: p.title, city: p.location };
-    if (xy && onMap(xy)) pins.push({ ...one, x: Math.round(xy[0]), y: Math.round(xy[1]), img: /^https:\/\/res\.cloudinary/.test(p.scrollImage || '') ? cropped(p.scrollImage, 448, 280) : '' });
+    if (xy && onMap(xy)) pins.push({ ...one, x: Math.round(xy[0]), y: Math.round(xy[1]), img: /^(https:\/\/res\.cloudinary|\/work\/)/.test(p.scrollImage || '') ? cropped(p.scrollImage, 448, 280) : '' });
     else away.push(one);
   }
   // Clients in one city stand next to each other instead of on top of each other.
-  pins.forEach((p, i) => { for (let n = 0; n < 8 && pins.slice(0, i).some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 15); n++) { p.x += n % 2 ? 0 : 16; p.y += n % 2 ? 16 : 0; } });
+  const steps = []; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) steps.push([a * 16, b * 16]);
+  steps.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  pins.forEach((p, i) => { const free = steps.find(([a, b]) => !pins.slice(0, i).some((q) => Math.abs(q.x - p.x - a) < 15.5 && Math.abs(q.y - p.y - b) < 15.5)); if (free) { p.x += free[0]; p.y += free[1]; } });
   return { pins, away };
 }
 /* Heading and intro of a section: what is typed in Pages > Home, or the built-in text. */
@@ -80,7 +79,6 @@ export default async function Home() {
   const about = renderMarkdown(home.about?.body).html;
   const needs = priceNeeds(services);
   const map = on('clientMap') ? mapOf(all) : { pins: [] };
-  const pairs = all.filter((p) => p.beforeImage && p.scrollImage).map(({ slug, title, scrollImage, beforeImage, beforeNote }) => ({ slug, title, scrollImage, beforeImage, beforeNote }));
 
   return (
     <>
@@ -106,9 +104,6 @@ export default async function Home() {
         wall: () => (
           <section data-theme="dark" className="bg-base text-body" aria-label="Sites we have built"><WorkWall projects={all} max={home.wall?.count} count={all.length} /></section>
         ),
-        beforeAfter: (b) => <section id="before-after" className="section"><div className="shell"><Head b={b} /><BeforeAfter projects={pairs} /></div></section>,
-        siteCheck: (b) => <section id="website-check" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><SiteCheck /></div></section>,
-        assistant: (b) => <section id="assistant" className="section"><div className="shell"><Head b={b} /><AssistantDemo /></div></section>,
         concepts: (b) => <section id="concepts" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><ConceptGallery /></div></section>,
         clientMap: (b) => map.pins.length > 4 && <section id="clients" className="section bg-raised/60"><div className="shell"><Head b={b} /><ClientMap {...map} /></div></section>,
         styleStudio: (b) => <section id="your-style" className="section"><div className="shell"><Head b={b} /><StyleStudio /></div></section>,

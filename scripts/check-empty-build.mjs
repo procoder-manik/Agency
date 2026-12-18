@@ -28,7 +28,7 @@ const pic = await db.collection('posts').findOne({ slug: 'contact-form-people-fi
 const copied = await db.collection('posts').findOne({ slug: 'woocommerce-or-shopify' }); check(copied.trashedAt && copied.published === false, 'the copied article is in the Trash');
 const edited = await db.collection('posts').findOne({ slug: 'wordpress-speed-checklist' }); check(!edited.trashedAt && edited.content === 'My own words', 'an edited article is untouched');
 const home = await db.collection('settings').findOne({ key: 'home' }); check(home.data.pricing.heading !== 'Simple packages' && home.data.pricing.intro === 'My own intro', `home texts: unedited swapped, edited kept (${home.data.pricing.heading})`);
-const page = await db.collection('pages').findOne({ builtin: 'home' }); check(page.blocks.map((b) => b.part).join() === 'hero,wall,beforeAfter,siteCheck,services,journey,assistant,work,concepts,clientMap,process,styleStudio,missedCalls,platforms,cta', `new home sections joined the saved layout (${page.blocks.map((b) => b.part)})`);
+const page = await db.collection('pages').findOne({ builtin: 'home' }); check(page.blocks.map((b) => b.part).join() === 'hero,wall,services,journey,work,concepts,clientMap,process,styleStudio,missedCalls,platforms,cta', `new home sections joined the saved layout (${page.blocks.map((b) => b.part)})`);
 
 const site = await db.collection('settings').findOne({ key: 'site' }); const old = await db.collection('pages').findOne({ slug: 'old-mail' });
 check(site.data.email === 'hello@nextgenagency.co' && site.data.phone === '123' && !JSON.stringify(old).includes('hello@manikhossain.in') && JSON.stringify(old).split('hello@nextgenagency.co').length === 3, 'the saved email address is the new one');

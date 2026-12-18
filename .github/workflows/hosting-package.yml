@@ -61,9 +61,15 @@ jobs:
           ADMIN_PASSWORD: ci-only-password
           PORT: '3000'
         run: |
+          set -o pipefail
           npm i --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
           (cd hosting-package && node start.js > ../server.log 2>&1 &)
+          export OLD=mongodb://127.0.0.1:27017/old
+          MONGODB_URI=$OLD node scripts/check-update.mjs prepare
+          (cd hosting-package && MONGODB_URI=$OLD PORT=3001 node start.js > ../server-old.log 2>&1 &)
+          mkdir -p check-shots
+          MONGODB_URI=$OLD CHECK_URL=http://127.0.0.1:3001 node scripts/check-update.mjs check | tee check-shots/update.txt || { tail -40 server-old.log; exit 1; }
           node scripts/check-site.mjs || { tail -60 server.log; exit 1; }
           tail -20 server.log
       - name: Keep the screenshots

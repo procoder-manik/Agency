@@ -7,7 +7,7 @@ import { LAND, MAP } from '@/lib/client-map';
 /* Where the clients are. Pins and names point at each other. A project joins by itself once its City field is filled. */
 export default function ClientMap({ pins = [], away = [] }) {
   const [on, setOn] = useState(null);
-  const names = useMemo(() => [...pins].sort((a, b) => a.city.localeCompare(b.city)), [pins]);
+  const names = useMemo(() => [...pins, ...away].sort((a, b) => a.city.localeCompare(b.city)), [pins, away]);
   const now = pins.find((p) => p.slug === on);
   return (
     <div className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1.65fr_1fr]">
@@ -37,7 +37,6 @@ export default function ClientMap({ pins = [], away = [] }) {
             </li>
           ))}
         </ul>
-        {away.length > 0 && <p className="mt-5">Further away: {away.map((p, i) => <span key={p.slug}>{i > 0 && ', '}<Link href={`/portfolio/${p.slug}`} className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{p.city}</Link></span>)}.</p>}
       </div>
     </div>
   );
