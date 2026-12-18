@@ -8,6 +8,7 @@ import { buildGraph, crumbs, faqNode } from '@/lib/schema';
 import { caseStudiesOn } from '@/lib/features';
 import { siteUrl } from '@/lib/utils';
 
+export const dynamic = 'force-static'; // the 404 page reads headers(); without this a build with an empty database makes every page here answer 500
 export const revalidate = 600;
 export async function generateStaticParams() {
   return (await getServicePages()).map((s) => ({ slug: s.slug }));

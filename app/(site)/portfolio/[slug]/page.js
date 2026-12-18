@@ -15,6 +15,7 @@ import { buildGraph, crumbs, projectNode } from '@/lib/schema';
 import { fmtDate, projectDuration, videoEmbed, hostOf } from '@/lib/utils';
 import { statusLabel } from '@/lib/project-ai-options';
 
+export const dynamic = 'force-static'; // the 404 page reads headers(); without this a build with an empty database makes every page here answer 500
 export const revalidate = 600;
 export const dynamicParams = true;
 export async function generateStaticParams() { return (await getProjects()).map((x) => ({ slug: x.slug })); }

@@ -44,7 +44,10 @@ export async function GET() {
   const svcPages = await getServicePages();
   if (svcPages.length) { push('/services', {}, { priority: 0.8 }); svcPages.filter((x) => !skip(x)).forEach((x) => push(`/services/${x.slug}`, x, { priority: 0.8, images: [x.cover, x.seoImage] })); }
   projects.filter((x) => !skip(x)).forEach((p) => push(`/portfolio/${p.slug}`, p, { priority: 0.7, images: [p.scrollImage, p.bannerImage, p.seoImage] }));
-  posts.filter((x) => !skip(x)).forEach((p) => push(`/blog/${p.slug}`, p, { lastmod: p.updatedAt || p.publishedAt, priority: 0.6, images: [p.cover, p.seoImage] }));
+  posts.filter((x) => !skip(x)).forEach((p) => {
+    push(`/blog/${p.slug}`, p, { lastmod: p.updatedAt || p.publishedAt, priority: 0.6, images: [p.cover, p.seoImage] });
+    if (p.bn?.title && p.bn?.content) push(`/blog/${p.slug}/bn`, p, { lastmod: p.updatedAt || p.publishedAt, priority: 0.6 });
+  });
   cats.filter((x) => !skip(x) && !seo.defaults?.noindexCategories).forEach((c) => push(`/blog/category/${c.slug}`, c, { priority: 0.4 }));
   cases.filter((x) => !skip(x)).forEach((c) => push(`/case-studies/${c.slug}`, c, { priority: 0.7, images: [c.cover, c.scrollImage, c.seoImage] }));
   pages.filter((x) => !skip(x)).forEach((p) => push(`/${p.slug}`, p, { priority: 0.5 }));

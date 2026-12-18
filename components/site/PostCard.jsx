@@ -2,26 +2,28 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { fmtDate, readingTime } from '@/lib/utils';
 import { sized } from '@/lib/img';
+import PostCover from './agency/PostCover';
 
 export default function PostCard({ post: p, cats = {}, large }) {
   const c = cats[p.category];
   return (
-    <article className={`pcard group flex flex-col ${large ? 'self-start' : 'h-full'}`} style={/^#[0-9a-f]{6}$/i.test(c?.color || '') ? { '--ta': c.color } : undefined}>
-      <Link href={`/blog/${p.slug}`} aria-label={p.title} className={`pframe block ${large ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
+    <article className={`pcard group ${large ? 'grid lg:grid-cols-[1.35fr_1fr]' : 'flex h-full flex-col'}`} style={/^#[0-9a-f]{6}$/i.test(c?.color || '') ? { '--ta': c.color } : undefined}>
+      <Link href={`/blog/${p.slug}`} aria-label={p.title} className={`pframe block ${large ? 'aspect-[16/9] lg:mb-2.5 lg:mr-0 lg:aspect-auto lg:min-h-[25rem]' : 'aspect-[16/10]'}`}>
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={sized(p.cover, large ? 1400 : 800)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />
         ) : (
-          <div className="grid-paper grid h-full place-items-center p-8"><span className="font-display text-2xl font-semibold text-ink/80">{p.title}</span></div>
+          <PostCover post={p} title={false} />
         )}
       </Link>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className={`flex flex-1 flex-col ${large ? 'p-6 sm:p-10' : 'p-5 sm:p-6'}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         {c && <Link href={`/blog/category/${c.slug}`} className="relative z-10 inline-flex items-center gap-1.5 font-medium text-ink hover:text-signal"><span className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.name}</Link>}
         <span>{fmtDate(p.publishedAt, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
         <span>{readingTime(p.content)} min read</span>
+        {p.bn?.title && p.bn?.content && <Link href={`/blog/${p.slug}/bn`} lang="bn" hrefLang="bn" className="relative z-10 font-medium text-signal hover:underline">বাংলা</Link>}
       </div>
-      <h3 className={`mt-2 font-semibold ${large ? 'text-[1.9rem] sm:text-[2.3rem]' : 'text-[1.3rem]'}`}>
+      <h3 className={`mt-2 font-semibold ${large ? '!mt-4 text-[1.9rem] sm:text-[2.4rem]' : 'text-[1.3rem]'}`}>
         <Link href={`/blog/${p.slug}`} className="transition group-hover:text-signal">{p.title}</Link>
       </h3>
       {p.excerpt && <p className="mt-2 line-clamp-3 text-muted">{p.excerpt}</p>}

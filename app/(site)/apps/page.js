@@ -8,6 +8,8 @@ import AppCard from '@/components/site/AppCard';
 import AppsGrid from '@/components/site/AppsGrid';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs } from '@/lib/schema';
+import PageHead from '@/components/site/agency/PageHead';
+import ClosingBand from '@/components/site/agency/ClosingBand';
 
 export const dynamic = 'force-static';
 export const revalidate = 600;
@@ -23,18 +25,14 @@ export default async function AppsPage() {
     <>
       <JsonLd builtin="apps" data={buildGraph(site, [crumbs([['Home', '/'], ['Products', '/apps']]), ...apps.map((a) => ({ '@type': 'SoftwareApplication', name: a.name, description: a.tagline, url: a.landing ? `${process.env.NEXT_PUBLIC_SITE_URL || ''}/${a.landing}` : a.url || undefined, applicationCategory: a.category || 'BusinessApplication', operatingSystem: 'Web', author: { '@id': `${process.env.NEXT_PUBLIC_SITE_URL || ''}/#person` } }))])} />
       <SystemSections layout={layoutOf('apps', sp)} tops={['intro']} parts={{
-        intro: (b) => (
-          <section className="relative overflow-hidden pb-10 pt-36 sm:pt-44">
-            <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_20%_0%,#000,transparent)]" />
-            <div className="shell relative"><h1 className="h-display max-w-[12ch]">{b.heading || home.apps?.heading || 'Products'}</h1><p className="lede mt-6">{b.text || home.apps?.intro}</p></div>
-          </section>
-        ),
+        intro: (b) => <PageHead title={b.heading || home.apps?.heading || 'Products'} intro={b.text || home.apps?.intro} />,
         list: () => (
-          <section className="pb-28"><div className="shell">
+          <section className="pb-28 pt-16"><div className="shell">
             {apps.length ? <AppsGrid apps={apps.map(({ slug, category }) => ({ slug, category }))} cards={apps.map((a) => <AppCard key={a.slug} app={a} />)} />
               : <p className="rounded-2xl border border-dashed border-line p-12 text-center text-muted">New products are on the way.</p>}
           </div></section>
         ),
+        cta: (b) => <ClosingBand heading={b.heading || 'Have a product in mind? We build those too'} label={b.label || 'Tell us the idea'} href={b.href || '/contact'} second={{ label: 'See the prices', href: '/pricing' }} />,
       }} />
     </>
   );

@@ -12,6 +12,19 @@ import Icon from '@/components/site/Icon';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs, catalogNode, faqNode } from '@/lib/schema';
 import { PAYMENT_METHODS } from '@/lib/options';
+import PageHead from '@/components/site/agency/PageHead';
+import PriceFinder from '@/components/site/agency/PriceFinder';
+import SectionHead from '@/components/site/SectionHead';
+import { priceNeeds } from '@/lib/price-needs';
+
+const INCLUDED = [
+  ['A written quote first', 'You see the scope, the price and the date before any work starts.'],
+  ['Payment in stages', 'You pay as parts of the work are finished, not all at once.'],
+  ['A private link to watch', 'Follow the build while it happens and comment on it.'],
+  ['Everything in your name', 'The site, the domain, the code and the accounts belong to you.'],
+  ['Set up for search', 'Titles, speed and structure are done during the build.'],
+  ['A reply in one working day', 'From the people who do the work.'],
+];
 
 export const dynamic = 'force-static';
 export const revalidate = 600;
@@ -29,26 +42,32 @@ export default async function PricingPage() {
       <JsonLd builtin="pricing" data={buildGraph(site, [crumbs([['Home', '/'], ['Pricing', '/pricing']]), catalogNode(services), faqNode(home.faq?.items)])} />
       <SystemSections layout={layoutOf('pricing', sp)} tops={['intro']} parts={{
         intro: (b) => (
-            <section className="relative overflow-hidden pb-10 pt-36 sm:pt-44">
-              <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_20%_0%,#000,transparent)]" />
-              <div className="shell relative grid items-end gap-10 lg:grid-cols-[1.4fr_1fr]">
-                <div>
-                  <h1 className="h-display max-w-[13ch]">{b.heading || 'Packages and pricing'}</h1>
-                  <p className="lede mt-6">{b.text || home.pricing?.intro}</p>
-                </div>
-                <div className="lg:text-right">
-                  <p className="text-sm text-muted">Pay with</p>
-                  <div className="mt-3 flex flex-wrap gap-2 lg:justify-end">
-                    {methods.map((m) => <span key={m.id} className="chip"><span className="h-2 w-2 rounded-full" style={{ background: m.color }} />{m.name}</span>)}
-                  </div>
-                </div>
-              </div>
-              <nav className="shell relative mt-10 flex flex-wrap gap-2" aria-label="Jump to service">
-                {services.map((s) => <a key={s.slug} href={`#${s.slug}`} className="chip px-3.5 py-2 text-sm hover:border-signal hover:text-ink">{s.name}</a>)}
-              </nav>
-            </section>
+          <PageHead title={b.heading || 'Packages and pricing'} intro={b.text || home.pricing?.intro} aside={methods.length > 0 && (
+            <div className="lg:justify-self-end lg:text-right">
+              <p>Pay with</p>
+              <div className="mt-3 flex flex-wrap gap-2 lg:justify-end">{methods.map((m) => <span key={m.id} className="chip"><span className="h-2 w-2 rounded-[2px]" style={{ background: m.color }} />{m.name}</span>)}</div>
+            </div>
+          )} />
+        ),
+        finder: (b) => (
+          <section className="section">
+            <div className="shell"><SectionHead title={b.heading || 'Start with what you need'} intro={b.text || 'Pick the sentence that sounds like you.'} /><PriceFinder needs={priceNeeds(services)} /></div>
+          </section>
+        ),
+        included: (b) => (
+          <section data-theme="dark" className="section bg-base text-body">
+            <div className="shell">
+              <h2 className="h-section max-w-[14ch]">{b.heading || 'In every price, big or small'}</h2>
+              {b.text && <p className="lede mt-5">{b.text}</p>}
+              <dl className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{INCLUDED.map(([t, d]) => <div key={t}><dt className="font-display text-[1.5rem] font-medium leading-tight text-ink">{t}</dt><dd className="mt-2.5 max-w-[34ch] text-[1.05rem] leading-relaxed">{d}</dd></div>)}</dl>
+            </div>
+          </section>
         ),
         packages: () => (<>
+            <nav className="shell border-t border-line pb-14 pt-16" aria-label="Jump to service">
+              <h2 className="h-section">Every package</h2>
+              <div className="mt-8 flex flex-wrap gap-2">{services.map((s) => <a key={s.slug} href={`#${s.slug}`} className="chip px-3.5 py-2 text-[0.95rem] hover:text-signal">{s.name}</a>)}</div>
+            </nav>
             {services.map((s) => (
               <section key={s.slug} id={s.slug} className="border-t border-line py-20">
                 <div className="shell">

@@ -9,6 +9,7 @@ import ContactTabs from '@/components/site/ContactTabs';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs } from '@/lib/schema';
 import { siteUrl } from '@/lib/utils';
+import PageHead from '@/components/site/agency/PageHead';
 
 export async function generateMetadata() {
   return seoMeta(await getPageSeo('contact'), { title: 'Contact', description: 'Tell us about your website project. We reply within one working day.', path: '/contact' , ogKind: 'page' });
@@ -28,13 +29,9 @@ export default async function ContactPage(props) {
       <JsonLd builtin="contact" data={buildGraph(site, [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', url: `${siteUrl()}/contact`, about: { '@id': `${siteUrl()}/#business` } }])} />
       <SystemSections layout={layoutOf('contact', sp)} tops={['main']} parts={{
         main: (b) => (
-            <section className="relative overflow-hidden pb-24 pt-36 sm:pt-44">
-              <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_20%_0%,#000,transparent)]" />
-              <div className="shell relative">
-                <div className="mx-auto max-w-3xl text-center">
-                  <h1 className="h-display">{b.heading || "Let's talk about your website"}</h1>
-                  <p className="lede mx-auto mt-6">{b.text || 'Pick a time for a free call, or send us a message.'}</p>
-                </div>
+            <><PageHead title={b.heading || "Let's talk about your website"} intro={b.text || 'Pick a time for a free call, or send us a message.'} />
+            <section className="pb-24">
+              <div className="shell">
                 <div className="mx-auto mt-12 max-w-6xl">
                   <ContactTabs calendly={site.calendly || ''} services={list} defaultService={searchParams?.service || ''} />
                   <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -53,7 +50,7 @@ export default async function ContactPage(props) {
                   </div>
                 </div>
               </div>
-            </section>
+            </section></>
         ),
       }} />
     </>

@@ -24,7 +24,7 @@ check(pitch.status < 300, `pitch website created (${pitch.status}) ${pitch.json.
 const svc = (await api('/api/admin/services')).json; const list = (Array.isArray(svc) ? svc : svc.items || svc.rows || []).map((x) => `/services/${x.slug}`);
 for (const p of [...list, ...list, '/portfolio/jslaw', '/portfolio/jslaw', '/portfolio/nuevo-dental', '/case-studies/js-law-consultations-around-the-clock', '/checkout/business-site']) { const r = await fetch(base + p); check(r.status === 200, `${r.status} ${p}`); }
 
-const pages = ['/', '/services', '/services/web-development', '/services/ai-automation', '/portfolio', '/portfolio/storeganise', '/case-studies', '/pricing', '/blog', '/blog/what-drives-website-cost', '/about', '/platforms', '/nextjs-development', '/local-seo', '/faq', '/help', '/contact', '/service-areas', '/privacy-policy', '/check-plumbing', '/sitemap.xml', '/robots.txt', '/llms.txt', '/og'];
+const pages = ['/', '/services', '/services/web-development', '/services/ai-automation', '/portfolio', '/portfolio/storeganise', '/case-studies', '/pricing', '/blog', '/blog/who-owns-your-domain-and-logins', '/blog/who-owns-your-domain-and-logins/bn', '/blog/category/seo', '/apps', '/about', '/platforms', '/nextjs-development', '/local-seo', '/faq', '/help', '/contact', '/service-areas', '/privacy-policy', '/check-plumbing', '/sitemap.xml', '/robots.txt', '/llms.txt', '/og'];
 for (const p of pages) {
   const r = await fetch(base + p); const t = await r.text();
   check(r.status === 200, `${r.status} ${p}`);
@@ -49,15 +49,28 @@ const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark'
   await ctx.close();
 };
 await run('home-dark', '/', { full: true });
+for (const [n, at] of [['wall', '.wall'], ['journey', '.jr'], ['process', '#process'], ['finder', '#pricing'], ['posts', '#blog'], ['closing', '#contact']]) await run(`home-${n}`, '/', { h: 900, w: 1440, theme: 'light', to: at });
+await run('home-journey-mid', '/', { h: 900, w: 1440, theme: 'light', to: '.jr-step:nth-child(4)' });
+await run('home-process-mid', '/', { h: 900, w: 1440, theme: 'light', to: '#process li:nth-child(2)' });
+await run('home-journey-mobile', '/', { w: 390, h: 844, theme: 'light', to: '.jr-step:nth-child(2)' });
+await run('home-process-mobile', '/', { w: 390, h: 844, theme: 'light', to: '#process li:nth-child(3)' });
+await run('post', '/blog/who-owns-your-domain-and-logins', { theme: 'light', full: true });
+await run('post-bn', '/blog/who-owns-your-domain-and-logins/bn', { theme: 'light', h: 1700 });
+await run('post-bn-mobile', '/blog/who-owns-your-domain-and-logins/bn', { w: 390, h: 844, theme: 'light' });
+await run('faq', '/faq', { theme: 'light', h: 1200 });
+await run('help', '/help', { theme: 'light', h: 1300 });
+await run('apps', '/apps', { theme: 'light', full: true });
+await run('pricing-full', '/pricing', { theme: 'light', w: 1440, full: true });
+await run('admin-post', '/admin/posts', { auth: true, theme: 'light', wait: 3000 });
 await run('home-light', '/', { theme: 'light' });
 await run('home-mobile', '/', { w: 390, h: 844, theme: 'light' });
 await run('home-mobile-full', '/', { w: 390, h: 844, theme: 'light', full: true });
 await run('home-full', '/', { w: 1440, h: 900, theme: 'light', full: true });
-await run('blog', '/blog', { theme: 'light', h: 1300 });
+await run('blog', '/blog', { theme: 'light', full: true });
 await run('checkout', '/checkout/business-site', { theme: 'light', h: 1200 });
 await run('services', '/services', { theme: 'light', full: true });
 await run('service', '/services/web-development', { full: true });
-await run('portfolio', '/portfolio', { h: 1500 });
+await run('portfolio', '/portfolio', { theme: 'light', full: true });
 await run('project', '/portfolio/storeganise', { h: 1300 });
 await run('cases', '/case-studies', { h: 1500 });
 await run('home-cases', '/', { h: 1500, to: '#case-studies' });

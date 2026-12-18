@@ -20,6 +20,7 @@ import { CARD_TEMPLATES, SAMPLE } from '@/lib/card-templates';
 import { BannerBox } from './ProjectAi';
 import { AiFieldButton, SeoAiPanel, BlockAiButton, aiable } from './AiAssist';
 import CoverPrompts from './CoverPrompts';
+import TranslateBn from './TranslateBn';
 import { PitchLink, PitchStats } from './PitchFields';
 import PitchDesigns from './PitchDesigns';
 import ThemePreview from './ThemePreview';
@@ -74,6 +75,7 @@ export function Field({ f, value, onChange, doc, slugFrom, setDoc }) {
   if (T === 'pitchLink') return <PitchLink doc={doc || {}} />;
   if (T === 'pitchStats') return <PitchStats doc={doc || {}} />;
   if (T === 'pitchDesigns') return <PitchDesigns f={f} doc={doc || {}} setDoc={setDoc} />;
+  if (T === 'translateBn') return <TranslateBn doc={doc || {}} setDoc={setDoc} />;
   if (T === 'aiCover') return <CoverPrompts f={f} doc={doc || {}} setDoc={setDoc} />;
   if (T === 'aiSeo') return <SeoAiPanel f={f} doc={doc || {}} setDoc={setDoc} />;
   if (T === 'builtinNote') return <BuiltinNote doc={doc || {}} />;

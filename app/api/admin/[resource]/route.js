@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { translateNewPost } from '@/lib/translate-post';
 import { refreshContent } from '@/lib/revalidate';
 import { dbConnect, hasDB } from '@/lib/db';
 import { MODELS } from '@/lib/models';
@@ -83,6 +84,7 @@ export const POST = adminRoute(async (req, { params }, admin) => {
   if (params.resource === 'pitch-sites') ['log', 'views', 'clicks', 'firstViewAt', 'lastViewAt', 'lastAlertAt'].forEach((k) => delete body[k]);
   if (params.resource === 'pitches') { delete body.log; delete body.views; if (!validCode(body.code) || await M.exists({ code: body.code })) body.code = await newPitchCode(body.name); }
   const doc = await M.create(body);
+  if (params.resource === 'posts') after(async () => { if (await translateNewPost(M, doc.toObject())) refreshContent(); });
   refreshContent();
   pingIndexNow(params.resource, doc).catch(() => {});
   return NextResponse.json({ item: serialize(doc) });

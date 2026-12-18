@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { translateNewPost } from '@/lib/translate-post';
 import { refreshContent } from '@/lib/revalidate';
 import { sendOrderEmail } from '@/lib/notifications';
 import { touchContact } from '@/lib/crm';
@@ -79,6 +80,9 @@ export const PUT = adminRoute(async (req, { params }, admin) => {
     else if (!ps.status || ps.status === 'none') body['subscription.status'] = 'pending';
   }
   let item = await M.findByIdAndUpdate(params.id, body, { new: true, runValidators: true }).lean();
+
+  // First time live: add the Bangla version.
+  if (params.resource === 'posts' && item.published && !prev.published) after(async () => { if (await translateNewPost(M, item)) refreshContent(); });
 
   // Slug changed on a published item: send the old address to the new one (Rank Math style).
   if (PUBLIC_PATH[params.resource] && prev.slug && item.slug && prev.slug !== item.slug && prev.published !== false) await autoRedirect(params.resource, prev.slug, item.slug);

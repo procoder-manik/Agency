@@ -611,3 +611,72 @@ html, body { overflow-x: clip; }
 [data-anim='wait'], [data-anim='wait'].lede, [data-anim='wait'].shot, [data-anim='wait'] .shot { opacity: 1; transform: none; filter: none; animation: none; }
 [data-anim='wait'][data-split=''] .sw > span { transform: none; animation: none; }
 .reveal { opacity: 1 !important; transform: none !important; }
+
+/* ==================================================================
+   Agency set pieces: pixel field, work wall, the enquiry story, the build scene, price finder, article covers
+   ================================================================== */
+.pxf-corner { -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 75%); mask-image: linear-gradient(100deg, transparent 30%, #000 75%); }
+
+.wall { height: clamp(26rem, 58vw, 46rem); }
+.wall::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(var(--base)) 0, transparent 22%, transparent 60%, rgb(var(--base)) 98%); }
+.wall > .shell { z-index: 1; }
+.wall-plane { position: absolute; left: -12%; right: -12%; top: 50%; display: grid; gap: 1.1rem; transform: translateY(-52%) rotate(-7deg); }
+.wall-row { display: flex; width: max-content; animation: wallMove var(--t) linear infinite; }
+.wall:hover .wall-row, .wall:focus-within .wall-row { animation-play-state: paused; }
+.wall-set { display: flex; gap: 1.1rem; padding-right: 1.1rem; }
+.wall-tile { position: relative; display: block; flex: none; width: clamp(13rem, 23vw, 21rem); overflow: hidden; border-radius: 10px; background: rgb(var(--raised)); transition: transform .5s cubic-bezier(.16,1,.3,1); }
+.wall-tile img { display: block; width: 100%; height: auto; aspect-ratio: 14 / 9; object-fit: cover; }
+.wall-tile:hover, .wall-tile:focus-visible { transform: scale(1.06); z-index: 2; }
+.wall-name { position: absolute; left: 0; bottom: 0; padding: .5rem .85rem; background: #fff; color: #160A3E; font-weight: 600; font-size: .95rem; border-top-right-radius: 8px; transform: translateY(101%); transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.wall-tile:hover .wall-name, .wall-tile:focus-visible .wall-name { transform: none; }
+@keyframes wallMove { to { transform: translate3d(-50%, 0, 0); } }
+
+/* Platform names, set large and moving */
+.plat { display: flex; width: max-content; animation: wallMove 70s linear infinite; }
+.plat:hover { animation-play-state: paused; }
+.plat span { display: inline-flex; align-items: center; gap: 2.6rem; padding-right: 2.6rem; font-family: var(--f-display, var(--font-display)); font-size: clamp(2.4rem, 5.4vw, 5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; color: rgb(var(--ink)); white-space: nowrap; }
+.plat span::after { content: ''; width: .28em; height: .28em; border-radius: 3px; background: var(--c); }
+
+/* The phone in the enquiry story. The whole section turns from night to morning. */
+.jr { transition: background-color 1.1s ease, color 1.1s ease; }
+.jr-phone { display: flex; flex-direction: column; width: 100%; max-width: 340px; height: 620px; margin-inline: auto; overflow: hidden; border-radius: 40px; background: #fff; color: #160A3E; box-shadow: 0 0 0 9px #3A2A78, 0 40px 80px -40px rgb(98 40 238 / .55); }
+.jr-phone p, .jr-phone li { color: inherit; } .jr-phone .text-white p, .jr-phone p.text-white { color: #fff; }
+.jr-screen { position: absolute; inset: 0; opacity: 0; transform: translate3d(0, 9%, 0); transition: opacity .45s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+.jr-screen.is-on { opacity: 1; transform: none; } .jr-screen.is-past { transform: translate3d(0, -9%, 0); }
+.jr-map { height: 118px; border-radius: 12px; background: radial-gradient(circle at 46% 46%, #6228EE 0 7px, #fff 7px 10px, transparent 10.5px), radial-gradient(circle at 76% 70%, #B9AEDD 0 5px, transparent 5.5px), radial-gradient(circle at 20% 72%, #B9AEDD 0 5px, transparent 5.5px), linear-gradient(64deg, transparent 47%, #fff 47% 51%, transparent 51%), linear-gradient(154deg, transparent 40%, #fff 40% 45%, transparent 45%), linear-gradient(0deg, transparent 66%, #fff 66% 69%, transparent 69%), #E4DDF8; }
+.is-on .jr-press { animation: jrPress 2.6s .9s ease-in-out infinite; }
+.is-on .jr-msg { animation: jrMsg .6s cubic-bezier(.16,1,.3,1) both; } .is-on .jr-m2 { animation-delay: .7s; } .is-on .jr-m3 { animation-delay: 1.4s; }
+@keyframes jrPress { 0%, 60%, 100% { transform: none; } 72% { transform: scale(.95); } }
+@keyframes jrMsg { from { opacity: 0; transform: translateY(16px); } }
+
+/* A website coming together */
+.bs-frame { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px rgb(var(--line)); }
+.bs-layer { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+.bs-layer.is-on { opacity: 1; }
+.bs-note { width: fit-content; max-width: 78%; margin: 0 0 3.4% calc(var(--i) * 5%); padding: 2.2% 3.4%; border-radius: 8px; background: #EEE8FF; color: #160A3E; font-weight: 500; font-size: clamp(.82rem, 1.5vw, 1.2rem); line-height: 1.3; opacity: 0; transform: translateY(14px); }
+.is-on .bs-note { opacity: 1; transform: none; transition: opacity .5s, transform .6s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i) * 140ms); }
+.bs-wire { display: grid; grid-template: 9% 24% 1fr 1fr / repeat(6, 1fr); gap: 2.6%; padding: 4%; }
+.bs-wire span { border-radius: 6px; background: #E4DDF8; transform: scale(.7); opacity: 0; }
+.bs-wire.is-on span { transform: none; opacity: 1; transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .4s; transition-delay: calc(var(--i) * 70ms); }
+.bs-wire span:nth-child(1) { grid-column: 1 / 2; background: #6228EE; } .bs-wire span:nth-child(2) { grid-column: 4 / 7; }
+.bs-wire span:nth-child(3) { grid-column: 1 / 5; background: #C9BCF3; } .bs-wire span:nth-child(4) { grid-column: 5 / 7; background: #8B45FF; }
+.bs-wire span:nth-child(5), .bs-wire span:nth-child(6), .bs-wire span:nth-child(7) { grid-column: span 2; }
+.bs-wire span:nth-child(8) { grid-column: 1 / 4; } .bs-wire span:nth-child(9) { grid-column: 4 / 6; } .bs-wire span:nth-child(10) { background: #160A3E; }
+.bs-live { clip-path: inset(0 100% 0 0); transition: opacity .2s, clip-path 1s cubic-bezier(.7,0,.2,1); } .bs-live.is-on { clip-path: inset(0); }
+.bs-care { width: fit-content; transform: translateY(24px); transition: transform .7s cubic-bezier(.16,1,.3,1); } .is-on .bs-care { transform: none; } .bs-care p { color: #fff; }
+
+/* Case studies pile up as you scroll */
+@media (min-width: 1024px) { .pile > * { position: sticky; top: calc(6rem + var(--i) * 1.1rem); } }
+
+.pf-row { animation: pfIn .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes pfIn { from { opacity: 0; transform: translateY(14px); } }
+
+/* Article covers: the drawing takes a step when its card is pointed at */
+.pc-art rect { transition: transform .5s cubic-bezier(.16,1,.3,1); transform-box: fill-box; transform-origin: center; }
+.group:hover .pc-art rect { transform: scale(.72); } .group:hover .pc-art rect:nth-child(3n) { transform: scale(1.12); }
+
+/* Bangla articles */
+.bn-text, .bn-text .prose-site { font-family: var(--font-bn), 'Noto Sans Bengali', 'Nirmala UI', sans-serif; line-height: 1.85; }
+.bn-text :is(h1, h2, h3, h4) { font-family: var(--font-bn), 'Noto Sans Bengali', 'Nirmala UI', sans-serif; letter-spacing: 0; line-height: 1.35; }
+
+@media (prefers-reduced-motion: reduce) { .wall-row, .plat, .jr-press, .jr-msg, .pf-row { animation: none !important; } }

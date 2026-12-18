@@ -11,6 +11,8 @@ import { buildHelp, snippet } from '@/lib/help';
 import { siteUrl } from '@/lib/utils';
 import JsonLd from '@/components/site/JsonLd';
 import HelpSearch from '@/components/site/HelpSearch';
+import PageHead from '@/components/site/agency/PageHead';
+import ClosingBand from '@/components/site/agency/ClosingBand';
 
 const ICONS = { Search, Globe, Workflow, Wrench, Gauge, ShieldCheck, CreditCard, User, Server, HelpCircle };
 
@@ -33,14 +35,10 @@ export default async function HelpPage() {
       <JsonLd builtin="help" data={buildGraph(site, [crumbs([['Home', '/'], ['Help center', '/help']]), { '@type': 'CollectionPage', name: 'Help center', url: `${siteUrl()}/help`, about: { '@id': `${siteUrl()}/#business` } }])} />
       <SystemSections layout={layoutOf('help', sp)} tops={['search']} parts={{
         search: (b) => (
-            <section className="relative overflow-hidden pb-16 pt-36 sm:pt-44">
-              <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_50%_0%,#000,transparent)]" />
-              <div className="shell relative max-w-3xl text-center">
-                <h1 className="h-display">{b.heading || 'How can we help?'}</h1>
-                <p className="lede mx-auto mt-6 max-w-xl">{fill(b.text || 'Answers about every service, from price and timelines to billing and support. {count} answers and counting.', { count: articles.length })}</p>
-                <div className="mt-10 text-left"><HelpSearch index={index} /></div>
-              </div>
-            </section>
+          <>
+            <PageHead title={b.heading || 'How can we help?'} intro={fill(b.text || 'Answers about every service, from price and timelines to billing and support. {count} answers and counting.', { count: articles.length })} />
+            <section className="relative z-10 pb-14 pt-12"><div className="shell max-w-5xl"><HelpSearch index={index} /></div></section>
+          </>
         ),
         topics: () => (
             <section className="pb-20">
@@ -66,16 +64,7 @@ export default async function HelpPage() {
               </div>
             </section>
         ),
-        cta: (b) => (
-          <section className="pb-20">
-            <div className="shell max-w-5xl">
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/60 p-7">
-                <div><p className="font-display text-xl font-semibold text-ink">{b.heading || 'Did not find your answer?'}</p><p className="mt-1 text-muted">Ask the chat or send a message. We reply within one working day.</p></div>
-                <div className="flex flex-wrap gap-3"><Link href="/faq" className="btn-ghost">All FAQs</Link><Link href={b.href || '/contact'} className="btn-primary">{b.label || 'Ask us'} <ArrowRight size={16} /></Link></div>
-              </div>
-            </div>
-          </section>
-        ),
+        cta: (b) => <ClosingBand heading={b.heading || 'Did not find your answer?'} text="Ask the chat or send a message. We reply within one working day." label={b.label || 'Ask us'} href={b.href || '/contact'} second={{ label: 'All FAQs', href: '/faq' }} />,
       }} />
     </>
   );

@@ -1,7 +1,5 @@
 import { seoMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { getAreas, getServiceAreas, getSettings, getPageSeo, getSystemPage, getServicePages } from '@/lib/data';
 import RelatedServices from '@/components/site/RelatedServices';
 import SystemSections from '@/components/site/SystemSections';
@@ -10,6 +8,8 @@ import { AreaCard } from '@/components/site/ServiceAreaViews';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs } from '@/lib/schema';
 import { siteUrl } from '@/lib/utils';
+import PageHead from '@/components/site/agency/PageHead';
+import ClosingBand from '@/components/site/agency/ClosingBand';
 
 export const dynamic = 'force-static';
 
@@ -37,19 +37,10 @@ export default async function ServiceAreasPage() {
         mainEntity: { '@type': 'ItemList', itemListElement: pages.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${siteUrl()}/service-areas/${c.slug}`, name: c.title })) },
       }])} />
       <SystemSections layout={layoutOf('serviceAreas', sp)} tops={['intro']} parts={{
-        intro: (b) => (
-          <section className="relative overflow-hidden pb-12 pt-36 sm:pt-44">
-            <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_20%_0%,#000,transparent)]" />
-            <div className="pointer-events-none absolute -right-40 -top-32 h-[460px] w-[460px] rounded-full bg-signal/15 blur-[120px]" />
-            <div className="shell relative grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
-              <h1 className="h-display max-w-[11ch]">{b.heading || 'Where we work'}</h1>
-              <p className="lede lg:ml-auto lg:text-right">{b.text || 'Pick a place to see the services we offer there and the sites we have built for businesses in that area.'}</p>
-            </div>
-          </section>
-        ),
+        intro: (b) => <PageHead title={b.heading || 'Where we work'} intro={b.text || 'Pick a place to see the services we offer there and the sites we have built for businesses in that area.'} />,
         areas: () => (
           <>
-          <section className="pb-16">
+          <section className="pb-16 pt-16">
             <div className="shell">
               {ordered.length
                 ? <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{ordered.map((a) => <AreaCard key={a.slug} area={a} pages={allOf(a)} children={kids(a.slug)} />)}</div>
@@ -64,17 +55,7 @@ export default async function ServiceAreasPage() {
           <div className="pb-16"><RelatedServices title="Popular services" links={[...pages.slice(0, 6).map((p) => ({ href: `/service-areas/${p.slug}`, label: p.title })), ...services.slice(0, 8).map((s) => ({ href: `/services/${s.slug}`, label: s.name }))]} /></div>
           </>
         ),
-        cta: (b) => (
-          <section className="px-3 pb-24 sm:px-5">
-            <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl bg-signal px-6 py-14 text-white sm:px-14">
-              <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [--grid:255_255_255]" />
-              <div className="relative flex flex-wrap items-center justify-between gap-6">
-                <h2 className="h-section max-w-[18ch] text-white">{b.heading || 'Not seeing your place or niche?'}</h2>
-                <Link href={b.href || '/contact'} className="btn bg-white text-[#0C1526] hover:bg-white/90">{b.label || 'Tell us about your business'} <ArrowRight size={16} /></Link>
-              </div>
-            </div>
-          </section>
-        ),
+        cta: (b) => <ClosingBand heading={b.heading || 'Not seeing your place or niche?'} label={b.label || 'Tell us about your business'} href={b.href || '/contact'} second={{ label: 'See the prices', href: '/pricing' }} />,
       }} />
     </>
   );
