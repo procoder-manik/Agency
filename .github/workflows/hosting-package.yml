@@ -69,9 +69,10 @@ jobs:
           MONGODB_URI=$OLD node scripts/check-update.mjs prepare
           (cd hosting-package && MONGODB_URI=$OLD PORT=3001 node start.js > ../server-old.log 2>&1 &)
           mkdir -p check-shots
-          MONGODB_URI=$OLD CHECK_URL=http://127.0.0.1:3001 node scripts/check-update.mjs check | tee check-shots/update.txt || { tail -40 server-old.log; exit 1; }
-          node scripts/check-site.mjs || { tail -60 server.log; exit 1; }
-          tail -20 server.log
+          MONGODB_URI=$OLD CHECK_URL=http://127.0.0.1:3001 node scripts/check-update.mjs check > check-shots/update.txt 2>&1 & UPDATE=$!
+          BAD=0; node scripts/check-site.mjs || { tail -60 server.log; BAD=1; }
+          wait $UPDATE || BAD=1
+          cat check-shots/update.txt; tail -20 server-old.log; tail -20 server.log; exit $BAD
       - name: Keep the screenshots
         if: always()
         run: if [ -d check-shots ]; then cp server.log check-shots/ || true; (cd check-shots && zip -qr ../check-shots.zip .); fi

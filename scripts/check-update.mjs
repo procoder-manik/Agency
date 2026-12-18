@@ -14,6 +14,7 @@ if (process.argv[2] === 'prepare') {
   old.push({ slug: 'my-nima', title: 'My Nima', scrollImage: mine, published: true, trashedAt: null, liveUrl: 'https://www.nimanow.com' });
   await db.collection('projects').insertMany(old);
   await db.collection('settings').insertMany([{ key: 'migrations', data: Object.fromEntries(['ownWordsV6', 'postCoversV7', 'answersV5', 'sliderV8', 'ownEmailV9', 'sectionsV9'].map((k) => [k, 'done'])) }, { key: 'home', data: { wall: { count: 24 } } }]);
+  await db.collection('users').insertOne({ email: 'old@example.com', name: 'Old', role: 'admin' }); // without an admin the site counts as not set up yet
   await db.collection('pages').insertOne({ builtin: 'home', slug: '__home', title: 'Home', trashedAt: null, blocks: ['hero', 'wall', 'beforeAfter', 'services', 'siteCheck', 'assistant', 'cta'].map((part) => ({ type: 'core', part })) });
 } else {
   let health = {}; for (let i = 0; i < 40; i++) { try { health = await (await fetch(`${process.env.CHECK_URL}/api/health`)).json(); if (health.database) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
