@@ -20,8 +20,8 @@ export const hasBangla = (p) => Boolean(p?.bn?.title?.trim() && p?.bn?.content?.
 export const postLanguages = (p) => (hasBangla(p) ? { en: `/blog/${p.slug}`, bn: `/blog/${p.slug}/bn`, 'x-default': `/blog/${p.slug}` } : undefined);
 
 const WORDS = {
-  en: { all: 'All posts', read: (n) => `${n} min read`, share: 'Share this post', by: (n) => `Written by ${n}`, work: 'Work with us', more: 'Keep reading', ctaHead: 'Want this done for you?', ctaText: 'Tell us where your site stands today. We reply within one working day.', ctaLabel: 'Book a free call', prices: 'See the prices' },
-  bn: { all: 'সব লেখা', read: (n) => `পড়তে ${n.toLocaleString('bn-BD')} মিনিট`, share: 'লেখাটি শেয়ার করুন', by: (n) => `লিখেছে ${n}`, work: 'আমাদের সাথে কাজ করুন', more: 'আরও পড়ুন', ctaHead: 'কাজটা আমরা করে দিই?', ctaText: 'আপনার সাইট এখন কী অবস্থায় আছে জানান। এক কর্মদিবসের মধ্যে উত্তর পাবেন।', ctaLabel: 'ফ্রি কল বুক করুন', prices: 'দাম দেখুন' },
+  en: { toc: 'On this page', all: 'All posts', read: (n) => `${n} min read`, share: 'Share this post', by: (n) => `Written by ${n}`, work: 'Work with us', more: 'Keep reading', ctaHead: 'Want this done for you?', ctaText: 'Tell us where your site stands today. We reply within one working day.', ctaLabel: 'Book a free call', prices: 'See the prices' },
+  bn: { toc: 'এই লেখায় আছে', all: 'সব লেখা', read: (n) => `পড়তে ${n.toLocaleString('bn-BD')} মিনিট`, share: 'লেখাটি শেয়ার করুন', by: (n) => `লিখেছে ${n}`, work: 'আমাদের সাথে কাজ করুন', more: 'আরও পড়ুন', ctaHead: 'কাজটা আমরা করে দিই?', ctaText: 'আপনার সাইট এখন কী অবস্থায় আছে জানান। এক কর্মদিবসের মধ্যে উত্তর পাবেন।', ctaLabel: 'ফ্রি কল বুক করুন', prices: 'দাম দেখুন' },
 };
 
 /* One article. lang "bn" shows the Bangla version at /blog/<slug>/bn. */
@@ -70,9 +70,9 @@ export default async function PostView({ slug, lang = 'en' }) {
         </div>
       )}
       <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr]">
-        <aside className="hidden lg:block"><DesktopToc items={toc} /></aside>
+        <aside className="hidden lg:block"><DesktopToc label={t.toc} items={toc} /></aside>
         <div className="min-w-0 max-w-[70ch]">
-          <MobileToc items={toc} />
+          <MobileToc label={t.toc} items={toc} />
           <div className="prose-site prose-lg" dangerouslySetInnerHTML={{ __html: html }} />
           {p.tags?.length > 0 && <div className="mt-12 flex flex-wrap gap-2">{p.tags.map((t) => <span key={t} className="chip">#{t}</span>)}</div>}
           <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">

@@ -50,7 +50,7 @@ function Item({ t, on, onGo }) {
 }
 
 /* Desktop: sticky list beside the article. The list scrolls itself so the active item is always visible. */
-export function DesktopToc({ items }) {
+export function DesktopToc({ label = 'On this page', items }) {
   const active = useActive(items); const box = useRef(null);
   useEffect(() => {
     const box_ = box.current; const el = box_?.querySelector(`[data-toc-id="${active}"]`); if (!box_ || !el) return;
@@ -59,7 +59,7 @@ export function DesktopToc({ items }) {
   if (items.length < 2) return null;
   return (
     <nav className="sticky top-28" aria-label="On this page">
-      <p className="flex items-center gap-2 text-sm font-semibold text-ink"><ListTree size={15} className="text-signal" />On this page</p>
+      <p className="flex items-center gap-2 text-sm font-semibold text-ink"><ListTree size={15} className="text-signal" />{label}</p>
       <div ref={box} className="no-scrollbar relative mt-4 max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain pr-1">
         <ul className="space-y-0.5 border-l border-line text-sm">{items.map((t) => <Item key={t.id} t={t} on={active === t.id} />)}</ul>
       </div>
@@ -68,7 +68,7 @@ export function DesktopToc({ items }) {
 }
 
 /* Phones and tablets: a card above the article. Closed, it shows the section you are reading. */
-export function MobileToc({ items }) {
+export function MobileToc({ label = 'On this page', items }) {
   const active = useActive(items); const [open, setOpen] = useState(false);
   if (items.length < 2) return null;
   const cur = items.find((t) => t.id === active);

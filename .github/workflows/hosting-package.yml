@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
+      - run: set -o pipefail; npm run build 2>&1 | tee build.txt
       - run: |
           (npm start > server.log 2>&1 &)
           node scripts/check-empty-build.mjs > empty-build.txt 2>&1; code=$?
@@ -38,7 +38,7 @@ jobs:
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          [ -f empty-build.txt ] || echo "the build failed" > empty-build.txt
+          [ -f empty-build.txt ] || { echo "the build failed"; tail -120 build.txt; } > empty-build.txt
           gh release upload hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }} empty-build.txt --clobber || true
   package:
     runs-on: ubuntu-latest
