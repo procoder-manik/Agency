@@ -50,7 +50,7 @@ function mapOf(projects) {
     if (!p.location) continue;
     const at = readPoint(p.mapPoint) || findPlace(p.location); const xy = at && project(...at);
     const one = { slug: p.slug, title: p.title, city: p.location };
-    if (xy && onMap(xy)) pins.push({ ...one, x: Math.round(xy[0]), y: Math.round(xy[1]), img: /^(https:\/\/res\.cloudinary|\/work\/)/.test(p.scrollImage || '') ? cropped(p.scrollImage, 448, 280) : '' });
+    if (xy && onMap(xy)) pins.push({ ...one, x: Math.round(xy[0]), y: Math.round(xy[1]), img: /^(https:\/\/res\.cloudinary|\/work-shots\/)/.test(p.scrollImage || '') ? cropped(p.scrollImage, 448, 280) : '' });
     else away.push(one);
   }
   // Clients in one city stand next to each other instead of on top of each other.

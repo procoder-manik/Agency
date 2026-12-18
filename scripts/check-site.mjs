@@ -51,7 +51,7 @@ check(!front.includes('hello@manikhossain.in') && front.includes('hello@nextgena
   const all = (await api('/api/admin/projects?limit=300')).json; const rows = (Array.isArray(all) ? all : all.items || all.rows || []);
   check(rows.length >= 90, `${rows.length} projects saved`);
   const fake = rows.filter((p) => p.published && /^\/seed\//.test(p.scrollImage || '')); check(!fake.length, `no drawn screenshots left ${fake.map((p) => p.slug)}`);
-  const own = rows.filter((p) => /^\/work\//.test(p.scrollImage || '')); const bad = [];
+  const own = rows.filter((p) => /^\/work-shots\//.test(p.scrollImage || '')); const bad = [];
   await Promise.all(own.flatMap((p) => [p.scrollImage, p.scrollImage.replace('.webp', '-top.webp')]).map(async (u) => { const r = await fetch(base + u, { method: 'HEAD' }); if (r.status !== 200) bad.push(u); }));
   check(own.length >= 85 && !bad.length, `${own.length} projects use our own screenshots ${bad}`);
   for (const [slug, text] of [['fino-for-men', 'Shopify'], ['reset-counselling', 'Duda'], ['uk-home-detox', 'WordPress'], ['developer-portfolio', 'manikhossain.in']]) { const r = await fetch(`${base}/portfolio/${slug}`); const t = await r.text(); check(r.status === 200 && t.includes(text), `/portfolio/${slug} shows ${text}`); }

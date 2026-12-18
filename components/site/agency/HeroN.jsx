@@ -8,7 +8,7 @@ const BAND = 'M66 173 A57 57 0 0 1 150 96 L408 381 A58 58 0 0 1 323 460Z';
 /* The agency mark at full size. Its folded band is a window: real client sites scroll slowly inside it, one after another.
    Pauses while the pointer is on it; with reduced motion the first site stays still. */
 export default function HeroN({ projects = [] }) {
-  const list = projects.filter((p) => /^(https?:|\/work\/)/.test(p.scrollImage || '')).slice(0, 5);
+  const list = projects.filter((p) => /^(https?:|\/work-shots\/)/.test(p.scrollImage || '')).slice(0, 5);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false); // later sites load after the first one, so the page opens quickly
