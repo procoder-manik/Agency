@@ -181,8 +181,8 @@ export default async function Home() {
         ),
         cta: () => (
           <ClosingBand big heading={home.cta.heading} text={home.cta.body} label={home.hero.primaryLabel}>
-            {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-ghost bg-base px-8 py-5 text-[1.1rem]">Message us on WhatsApp</a>}
-            {site.email && <a href={`mailto:${site.email}`} className="mt-2 text-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{site.email}</a>}
+            {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-ghost !bg-base !px-8 !py-5 !text-[1.1rem] hover:!bg-raised">Message us on WhatsApp</a>}
+            {site.email && <a href={`mailto:${site.email}`} className="mt-2 self-center bg-base px-3 py-1 text-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{site.email}</a>}
           </ClosingBand>
         ),
       }} />

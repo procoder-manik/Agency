@@ -13,7 +13,8 @@ const seed = (s) => [...String(s)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >
 export default function PostCover({ post: p, className = '', title = true }) {
   const art = ART[p.category] || ART.guides; const n = seed(p.slug);
   const W = 32; const H = 18; const w = art[0].length; const x0 = W - w - 3; const y0 = Math.floor((H - art.length) / 2) - 1;
-  const dust = Array.from({ length: 26 }, (_, i) => { const r = (n * (i + 3) * 2654435761) >>> 0; return { x: 8 + (r % (W - 8)), y: (r >>> 9) % H, o: 0.1 + ((r >>> 17) % 30) / 100 }; });
+  let r = n || 1; const next = () => { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r; };
+  const dust = Array.from({ length: 30 }, () => ({ x: 4 + (next() % (W - 4)), y: next() % H, o: 0.15 + (next() % 40) / 100 }));
   return (
     <div className={`relative h-full w-full overflow-hidden bg-[#160A3E] ${className}`}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">

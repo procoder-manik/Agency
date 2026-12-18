@@ -21,11 +21,11 @@ function Cover({ c, className }) {
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={sized(c.cover || c.scrollImage, 1100)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.05]" />
         : <div className="grid-paper h-full w-full" />}
-      <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/40 py-1.5 pl-1.5 pr-3 text-xs font-semibold text-white backdrop-blur">
+      <div className="absolute left-4 top-4 flex items-center gap-2 rounded-md bg-white py-1.5 pl-1.5 pr-3 text-sm font-semibold text-[#160A3E]">
         {c.clientLogo
           // eslint-disable-next-line @next/next/no-img-element
           ? <img loading="lazy" decoding="async" src={c.clientLogo} alt="" className="h-6 w-6 rounded-full bg-white object-contain p-0.5" />
-          : <span className="grid h-6 w-6 place-items-center rounded-full text-[11px]" style={{ background: c.accent }}>{c.client?.[0]}</span>}
+          : <span className="grid h-6 w-6 place-items-center rounded-[4px] text-[11px] text-white" style={{ background: c.accent }}>{c.client?.[0]}</span>}
         {c.client}
       </div>
     </div>
@@ -55,7 +55,7 @@ export default function CaseStudyCard({ c, variant }) {
     <Link href={href} className="pcard group flex h-full flex-col overflow-hidden" style={{ '--ta': c.accent || '#2563EB' }}>
       <Cover c={c} className="m-2.5 mb-0 aspect-[16/10] rounded-2xl" />
       <div className="flex flex-1 flex-col p-6">
-        <p className="text-sm text-muted">{c.industry}{c.duration ? ` · ${c.duration}` : ''}</p>
+        <p className="text-sm text-muted">{c.industry}{c.duration ? `, ${c.duration}` : ''}</p>
         <h3 className="mt-2 text-xl font-semibold leading-snug">{c.title}</h3>
         {metrics[0] && <div className="tex tex-accent mt-5 rounded-2xl p-4"><Metric m={metrics[0]} light /></div>}
         <span className="mt-auto pt-6"><span className="pbtn" style={btnInk(c.accent)}>Read case study <ArrowUpRight size={15} /></span></span>

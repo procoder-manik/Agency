@@ -10,7 +10,6 @@ import ShareLinks from './ShareLinks';
 import { DesktopToc, MobileToc } from './PostToc';
 import JsonLd from './JsonLd';
 import PixelField from './agency/PixelField';
-import PostCover from './agency/PostCover';
 import ClosingBand from './agency/ClosingBand';
 import { buildGraph, crumbs, postNode, faqNode, faqFromMarkdown } from '@/lib/schema';
 import { fmtDate, readingTime, siteUrl } from '@/lib/utils';
@@ -64,15 +63,12 @@ export default async function PostView({ slug, lang = 'en' }) {
           </div>
         </div>
       </header>
-      <div data-theme="dark" className="bg-base">
-        <div className="shell max-w-5xl pb-2">
-          <div className="aspect-[16/8] overflow-hidden rounded-2xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {p.cover ? <img src={p.cover} alt="" className="h-full w-full object-cover" /> : <PostCover post={p} title={false} />}
-          </div>
+      {p.cover && (
+        <div data-theme="dark" className="bg-base pb-14">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <div className="shell max-w-5xl"><img src={p.cover} alt="" className="aspect-[16/8] w-full rounded-2xl object-cover" /></div>
         </div>
-        <div className="h-14" />
-      </div>
+      )}
       <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr]">
         <aside className="hidden lg:block"><DesktopToc items={toc} /></aside>
         <div className="min-w-0 max-w-[70ch]">

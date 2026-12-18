@@ -42,7 +42,7 @@ export default async function PricingPage() {
       <JsonLd builtin="pricing" data={buildGraph(site, [crumbs([['Home', '/'], ['Pricing', '/pricing']]), catalogNode(services), faqNode(home.faq?.items)])} />
       <SystemSections layout={layoutOf('pricing', sp)} tops={['intro']} parts={{
         intro: (b) => (
-          <PageHead title={b.heading || 'Packages and pricing'} intro={b.text || home.pricing?.intro} aside={methods.length > 0 && (
+          <PageHead title={b.heading || 'Packages and pricing'} intro={b.text || 'Every package with its starting price. You get a written quote before any work begins.'} aside={methods.length > 0 && (
             <div className="lg:justify-self-end lg:text-right">
               <p>Pay with</p>
               <div className="mt-3 flex flex-wrap gap-2 lg:justify-end">{methods.map((m) => <span key={m.id} className="chip"><span className="h-2 w-2 rounded-[2px]" style={{ background: m.color }} />{m.name}</span>)}</div>

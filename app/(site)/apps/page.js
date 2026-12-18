@@ -1,4 +1,7 @@
-import { getApps, getSettings, getPageSeo, getSystemPage } from '@/lib/data';
+import Link from 'next/link';
+import { getApps, getSettings, getPageSeo, getSystemPage, getService } from '@/lib/data';
+import { PackageGrid } from '@/components/site/PricingTabs';
+import SectionHead from '@/components/site/SectionHead';
 import { notFound } from 'next/navigation';
 import SystemSections from '@/components/site/SystemSections';
 import { layoutOf, pageLive } from '@/lib/system-pages';
@@ -19,18 +22,24 @@ export async function generateMetadata() {
 }
 
 export default async function AppsPage() {
-  const [apps, site, home, sp] = await Promise.all([getApps(), getSettings('site'), getSettings('home'), getSystemPage('apps')]);
+  const [apps, site, home, sp, build] = await Promise.all([getApps(), getSettings('site'), getSettings('home'), getSystemPage('apps'), getService('custom-software-development')]);
   if (!pageLive(sp)) notFound();
   return (
     <>
       <JsonLd builtin="apps" data={buildGraph(site, [crumbs([['Home', '/'], ['Products', '/apps']]), ...apps.map((a) => ({ '@type': 'SoftwareApplication', name: a.name, description: a.tagline, url: a.landing ? `${process.env.NEXT_PUBLIC_SITE_URL || ''}/${a.landing}` : a.url || undefined, applicationCategory: a.category || 'BusinessApplication', operatingSystem: 'Web', author: { '@id': `${process.env.NEXT_PUBLIC_SITE_URL || ''}/#person` } }))])} />
       <SystemSections layout={layoutOf('apps', sp)} tops={['intro']} parts={{
         intro: (b) => <PageHead title={b.heading || home.apps?.heading || 'Products'} intro={b.text || home.apps?.intro} />,
-        list: () => (
+        list: () => (<>
           <section className="pb-28 pt-16"><div className="shell">
             {apps.length ? <AppsGrid apps={apps.map(({ slug, category }) => ({ slug, category }))} cards={apps.map((a) => <AppCard key={a.slug} app={a} />)} />
-              : <p className="rounded-2xl border border-dashed border-line p-12 text-center text-muted">New products are on the way.</p>}
+              : <p className="max-w-3xl font-display text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight text-ink">Our first products are still in the workshop. The same team builds software for clients today.</p>}
           </div></section>
+          {build?.packages?.length > 0 && (
+            <section className="section bg-raised/60"><div className="shell">
+              <SectionHead title="Software built for your business" intro={build.summary}><Link href="/services/custom-software-development" className="btn-ghost">How it works</Link></SectionHead>
+              <PackageGrid packages={build.packages} />
+            </div></section>
+          )}</>
         ),
         cta: (b) => <ClosingBand heading={b.heading || 'Have a product in mind? We build those too'} label={b.label || 'Tell us the idea'} href={b.href || '/contact'} second={{ label: 'See the prices', href: '/pricing' }} />,
       }} />

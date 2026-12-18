@@ -26,7 +26,7 @@ export default function PriceFinder({ needs = [] }) {
                 <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.98rem]">{p.features.map((f) => <li key={f} className="flex items-center gap-1.5"><Check size={15} className="text-signal" />{f}</li>)}</ul>
               </div>
               <div className="flex items-end justify-between gap-4 sm:flex-col sm:items-end sm:justify-start">
-                <p className="font-display text-[2rem] font-medium leading-none text-ink">{p.from && <span className="block pb-1 text-right font-sans text-[0.92rem] font-normal text-muted">from</span>}{money(p.price, p.currency)}<span className="block pt-1.5 text-right font-sans text-[0.92rem] font-normal text-muted">{p.billing === 'monthly' ? 'a month' : p.days ? `about ${p.days} days` : 'one time'}</span></p>
+                <p className="text-left font-display text-[2rem] sm:text-right font-medium leading-none text-ink">{p.from && <span className="block pb-1 font-sans text-[0.92rem] font-normal text-muted">from</span>}{money(p.price, p.currency)}<span className="block pt-1.5 font-sans text-[0.92rem] font-normal text-muted">{p.billing === 'monthly' ? 'a month' : p.days ? `about ${p.days} days` : 'one time'}</span></p>
                 <Link href={`/checkout/${p.slug}`} className="btn-ghost btn-sm sm:mt-auto">Choose {p.name}</Link>
               </div>
             </li>
