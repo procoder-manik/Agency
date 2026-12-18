@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: npm run package:hosting
+      - run: set -o pipefail; npm run package:hosting 2>&1 | tee package-build.txt
       - name: Check the packaged site
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017/ci
@@ -75,4 +75,4 @@ jobs:
         run: |
           TAG=hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }}
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Hosting zip ($TAG)" --notes "Built automatically. Download nextgen-site-hosting.zip and follow README-HOSTING.md inside."
-          for f in nextgen-site-hosting.zip check-shots.zip; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber || true; done
+          for f in nextgen-site-hosting.zip check-shots.zip package-build.txt; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber || true; done
