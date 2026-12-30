@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: hosting-${{ github.ref }}
+  group: site-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   # Hostinger builds from source while the database is connected, sometimes still empty.
