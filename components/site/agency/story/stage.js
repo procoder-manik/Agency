@@ -173,6 +173,6 @@ export async function createStage({ canvas, names, font, shots = [], still = fal
     follow(fn) { where = fn; },
     play(yes) { if (yes === on) return; on = yes; cancelAnimationFrame(raf); if (on) { last = performance.now(); dirty = true; raf = requestAnimationFrame(frame); } },
     pointer(x, y, yes) { mouse.tx = x; mouse.ty = y; if (yes && !mouse.ton && mouse.on < 0.02) { mouse.x = x; mouse.y = y; } mouse.ton = yes ? 1 : 0; },
-    destroy() { on = false; cancelAnimationFrame(raf); pics.forEach((x) => x.t.dispose()); tex.dispose(); blank.dispose(); geo.dispose(); mesh.material.dispose(); gl.dispose(); },
+    destroy() { on = false; cancelAnimationFrame(raf); pics.forEach((x) => x.t.dispose()); tex.dispose(); blank.dispose(); geo.dispose(); mesh.material.dispose(); gl.dispose(); gl.forceContextLoss(); },
   };
 }

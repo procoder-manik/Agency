@@ -716,7 +716,7 @@ html, body { overflow-x: clip; }
 .bst-list a:hover, .bst-list a:focus-visible { padding-inline: .8rem; background: rgb(var(--raised) / .8); } .bst-list a:hover svg { transform: translateX(3px); color: rgb(var(--ink)); }
 /* The drawings stand in until the 3D is there, and stay when it cannot run. */
 .bst-art { position: absolute; right: 8%; top: 50%; width: 34%; color: rgb(var(--ink)); transform: translateY(-50%); opacity: .85; transition: opacity .5s; }
-[data-stage='on'] .bst-art { opacity: 0; visibility: hidden; }
+[data-stage='on'] .bst-art { opacity: 0; visibility: hidden; } .bst:not([data-stage='on']) .bst-real { display: none; } /* names the site on the 3D screen */
 /* Where you are: a column of squares */
 .bst-rail { position: sticky; top: 50vh; z-index: 5; display: flex; flex-direction: column; gap: .15rem; width: max-content; height: 0; margin-left: auto; margin-right: 1.4rem; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
 .bst-rail.is-on { opacity: 1; visibility: visible; }
@@ -734,7 +734,7 @@ html, body { overflow-x: clip; }
   .bst-text { margin-top: .8rem; font-size: 1.05rem; line-height: 1.45; } .bst-need { margin-top: .6rem; font-size: 1rem; line-height: 1.45; }
   .bst-list { margin-top: .9rem; } .bst-list a { min-height: 2.9rem; padding-block: .45rem; font-size: 1.02rem; } .bst-list em { font-size: .92rem; }
   .bst-art { right: auto; left: 50%; top: 27vh; width: min(62%, 17rem); transform: translate(-50%, -50%); }
-  .bst-rail { flex-direction: row; justify-content: center; gap: .3rem; width: 100%; top: 4.9rem; margin: 0; } .bst-rail a { height: 1.6rem; padding: .4rem .2rem; transform: none; } .bst-rail span { display: none; } .bst-rail i { width: .62rem; height: .62rem; }
+  .bst-rail { flex-direction: row; justify-content: center; gap: 0; width: 100%; top: 4.9rem; margin: 0; } .bst-rail a { justify-content: center; width: 1.6rem; height: 1.6rem; transform: none; } .bst-rail span { display: none; } .bst-rail i { width: .62rem; height: .62rem; }
 }
 /* phones with little height: the text gets shorter so the drawing keeps its place */
 @media (max-width: 1023px) and (max-height: 760px) {

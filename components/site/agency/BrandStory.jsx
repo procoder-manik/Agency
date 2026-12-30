@@ -21,7 +21,7 @@ export default function BrandStory({ children, services = {}, projects = [], sho
       {steps.length > 0 && (
         <div className="relative z-10" data-noreveal>
           <nav data-rail aria-label="Steps of the story" className="bst-rail">
-            {steps.map((s) => <a key={s.id} href={`#step-${s.id}`} data-mark style={{ '--c': s.glow }}><span>{s.name}</span><i /></a>)}
+            {steps.map((s) => <a key={s.id} href={`#step-${s.id}`} data-mark aria-label={s.name} style={{ '--c': s.glow }}><span>{s.name}</span><i /></a>)}
           </nav>
           {steps.map((s) => {
             const list = (s.services || []).filter((x) => services[x]).slice(0, 3);
@@ -33,7 +33,7 @@ export default function BrandStory({ children, services = {}, projects = [], sho
                       <span className="bst-name"><i style={{ background: s.glow }} />{s.name}</span>
                       <span className="bst-title"><SplitText text={s.title} /></span>
                     </h2>
-                    <p data-row className="bst-text">{s.text}{s.id === 'website' && shots.length > 0 && <> The one on the screen is real: <Link data-shot href={`/portfolio/${shots[0].slug}`} className="bst-link">{shots[0].title}</Link>.</>}</p>
+                    <p data-row className="bst-text">{s.text}{s.id === 'website' && shots.length > 0 && <span className="bst-real"> The one on the screen is real: <Link data-shot href={`/portfolio/${shots[0].slug}`} className="bst-link">{shots[0].title}</Link>.</span>}</p>
                     {s.need && <p data-row className="bst-need"><b>{s.needLabel || 'You need this when'}</b> {s.need}</p>}
                     {list.length > 0 && (
                       <ul className="bst-list">
