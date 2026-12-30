@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import ScrollTabs from './ScrollTabs';
 import Link from 'next/link';
 import { Check, ArrowRight, Clock3, BadgePercent } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { cn, money, BILLING } from '@/lib/utils';
 import { hasChoice, yearlyTotal, yearlySavings } from '@/lib/plans';
 import CardLayout from './cards/CardLayout';
+import SlidePill from './SlidePill';
 
 const autoCols = (n) => (n >= 4 ? 4 : n === 3 ? 3 : 2);
 
@@ -22,11 +22,7 @@ export default function PricingTabs({ services: all = [], compact, lay = {} }) {
     <div>
       <ScrollTabs items={services.map((s) => ({ key: s.slug, name: s.name }))} active={svc.slug} onChange={setSel} label="Services" pillId="svc-pill" className="mb-10" />
       {!compact && svc.summary && <p className="lede mb-8">{svc.summary}{svc.page !== false && <> <Link href={`/services/${svc.slug}`} className="whitespace-nowrap text-signal hover:underline">About this service</Link></>}</p>}
-      <AnimatePresence mode="wait">
-        <motion.div key={svc.slug} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .35, ease: [0.16, 1, 0.3, 1] }}>
-          <PackageGrid packages={svc.packages} lay={lay} />
-        </motion.div>
-      </AnimatePresence>
+      <div key={svc.slug} className="pf-row" style={{ '--i': 0 }}><PackageGrid packages={svc.packages} lay={lay} /></div>
     </div>
   );
 }
@@ -44,7 +40,7 @@ export function PackageGrid({ packages = [], lay = {} }) {
             {[['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([k, l]) => (
               <button key={k} type="button" aria-pressed={period === k} onClick={() => setPeriod(k)}
                 className={cn('relative rounded-full px-5 py-2 text-sm font-semibold transition', period === k ? 'text-white' : 'text-body hover:text-ink')}>
-                {period === k && <motion.span layoutId={`bill-${packages[0]?.slug}`} className="absolute inset-0 -z-0 rounded-full bg-signal" transition={{ type: 'spring', bounce: .2, duration: .4 }} />}
+                {period === k && <SlidePill id={`bill-${packages[0]?.slug}`} className="absolute inset-0 -z-0 rounded-full bg-signal" />}
                 <span className="relative">{l}</span>
               </button>
             ))}

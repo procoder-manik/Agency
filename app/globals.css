@@ -688,3 +688,82 @@ html, body { overflow-x: clip; }
 .bn-text :is(h1, h2, h3, h4) { font-family: var(--font-bn), 'Noto Sans Bengali', 'Nirmala UI', sans-serif; letter-spacing: 0; line-height: 1.35; }
 
 @media (prefers-reduced-motion: reduce) { .wall-row, .plat, .jr-press, .jr-msg, .pf-row { animation: none !important; } }
+
+/* ==================================================================
+   The brand story (hero and the steps under it). One canvas stays in place behind the text.
+   ================================================================== */
+@property --glow { syntax: '<color>'; inherits: true; initial-value: #3B46F0; }
+.bst { position: relative; isolation: isolate; transition: --glow 1.2s ease; }
+.bst-back { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.bst-back::before { content: ''; position: sticky; top: 0; display: block; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh;
+  background: radial-gradient(46% 58% at 72% 52%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 72%), radial-gradient(38% 46% at 8% 104%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 72%); }
+.bst-canvas { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100svh; opacity: 0; transition: opacity .7s ease; }
+[data-stage='on'] .bst-canvas { opacity: 1; }
+.bst-beat { position: relative; min-height: 130vh; min-height: 130svh; }
+.bst-view { position: sticky; top: 0; display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding-block: 6rem 4rem; }
+.bst-panel { max-width: 35rem; }
+.bst-panel h2 { font-weight: 500; }
+.bst-name { display: flex; align-items: center; gap: .7rem; font-size: 1.15rem; line-height: 1.3; letter-spacing: -.005em; color: rgb(var(--ink)); }
+.bst-name i { width: .85rem; height: .85rem; border-radius: 3px; flex: none; }
+.bst-title { display: block; margin-top: 1.1rem; font-size: clamp(2.3rem, 4.5vw, 4.2rem); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+.bst-text { margin-top: 1.5rem; max-width: 31rem; font-size: 1.2rem; line-height: 1.55; }
+.bst-link { color: rgb(var(--ink)); font-weight: 500; text-decoration: underline; text-decoration-color: rgb(var(--ink) / .4); text-underline-offset: 4px; } .bst-link:hover { text-decoration-color: currentColor; }
+.bst-need { margin-top: 1.1rem; max-width: 31rem; font-size: 1.05rem; color: rgb(var(--ink)); } .bst-need b { font-weight: 500; color: rgb(var(--muted)); }
+.bst-list { margin-top: 1.7rem; max-width: 31rem; border-top: 1px solid rgb(var(--line)); }
+.bst-list a { display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding-block: .7rem; border-bottom: 1px solid rgb(var(--line)); font-weight: 500; font-size: 1.08rem; color: rgb(var(--ink)); transition: padding .35s cubic-bezier(.16,1,.3,1), background-color .25s; }
+.bst-list em { margin-left: auto; font-style: normal; font-weight: 400; font-size: .98rem; color: rgb(var(--muted)); white-space: nowrap; }
+.bst-list svg { flex: none; color: rgb(var(--muted)); transition: transform .35s cubic-bezier(.16,1,.3,1), color .25s; }
+.bst-list a:hover, .bst-list a:focus-visible { padding-inline: .8rem; background: rgb(var(--raised) / .8); } .bst-list a:hover svg { transform: translateX(3px); color: rgb(var(--ink)); }
+/* The drawings stand in until the 3D is there, and stay when it cannot run. */
+.bst-art { position: absolute; right: 8%; top: 50%; width: 34%; color: rgb(var(--ink)); transform: translateY(-50%); opacity: .85; transition: opacity .5s; }
+[data-stage='on'] .bst-art { opacity: 0; visibility: hidden; }
+/* Where you are: a column of squares */
+.bst-rail { position: sticky; top: 50vh; z-index: 5; display: flex; flex-direction: column; gap: .15rem; width: max-content; height: 0; margin-left: auto; margin-right: 1.4rem; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.bst-rail.is-on { opacity: 1; visibility: visible; }
+.bst-rail a { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; height: 1.75rem; transform: translateY(-6.5rem); }
+.bst-rail i { width: .8rem; height: .8rem; border-radius: 3px; background: rgb(var(--line)); transition: background-color .4s, transform .4s cubic-bezier(.3,1.6,.5,1); }
+.bst-rail span { padding: .15rem .55rem; border-radius: 5px; background: rgb(var(--raised)); color: rgb(var(--ink)); font-size: .86rem; font-weight: 500; opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .3s; pointer-events: none; }
+.bst-rail a:hover span, .bst-rail a:focus-visible span { opacity: 1; transform: none; }
+.bst-rail .is-past i { background: color-mix(in srgb, var(--c) 65%, rgb(var(--line))); } .bst-rail .is-now i { background: #fff; transform: scale(1.35); } .bst-rail a:hover i { background: var(--c); }
+@media (max-width: 1023px) {
+  .bst-back::before { background: radial-gradient(90% 40% at 50% 28%, color-mix(in srgb, var(--glow) 36%, transparent), transparent 72%); }
+  .bst-beat { min-height: 122vh; min-height: 122svh; }
+  .bst-view { align-items: end; padding-block: 47vh 5.6rem; padding-block: 47svh 5.6rem; }
+  .bst-panel { width: 100%; max-width: 36rem; margin-inline: auto; }
+  .bst-name { font-size: 1.02rem; } .bst-title { margin-top: .55rem; font-size: clamp(1.75rem, 7.4vw, 3rem); }
+  .bst-text { margin-top: .8rem; font-size: 1.05rem; line-height: 1.45; } .bst-need { margin-top: .6rem; font-size: 1rem; line-height: 1.45; }
+  .bst-list { margin-top: .9rem; } .bst-list a { min-height: 2.9rem; padding-block: .45rem; font-size: 1.02rem; } .bst-list em { font-size: .92rem; }
+  .bst-art { right: auto; left: 50%; top: 27vh; width: min(62%, 17rem); transform: translate(-50%, -50%); }
+  .bst-rail { flex-direction: row; justify-content: center; gap: .3rem; width: 100%; top: 4.9rem; margin: 0; } .bst-rail a { height: 1.6rem; padding: .4rem .2rem; transform: none; } .bst-rail span { display: none; } .bst-rail i { width: .62rem; height: .62rem; }
+}
+/* phones with little height: the text gets shorter so the drawing keeps its place */
+@media (max-width: 1023px) and (max-height: 760px) {
+  .bst-view { padding-block: 36vh 4.6rem; padding-block: 36svh 4.6rem; } .bst-need { display: none; }
+  .bst-text { margin-top: .6rem; font-size: 1rem; } .bst-list a { min-height: 2.75rem; padding-block: .3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bst, .bst-canvas, .bst-art { transition: none; } }
+
+/* Where is your brand today? */
+.bp-row { position: relative; display: flex; align-items: center; gap: 1.1rem; min-height: 5rem; padding-block: .9rem; border-bottom: 1px solid rgb(var(--line)); cursor: pointer; }
+.bp-box { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 8px; color: #fff; box-shadow: inset 0 0 0 2px rgb(var(--line)); transition: background-color .25s, box-shadow .25s, transform .4s cubic-bezier(.3,1.6,.5,1); }
+.bp-box svg { opacity: 0; transform: scale(.4); transition: opacity .2s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+.bp-row:hover .bp-box { box-shadow: inset 0 0 0 2px var(--c); transform: scale(1.06); } .bp-row.is-next .bp-box { box-shadow: inset 0 0 0 3px var(--c); }
+.bp-row input:checked + .bp-box { background: color-mix(in srgb, var(--c) 82%, #160A3E); box-shadow: none; } .bp-row input:checked + .bp-box svg { opacity: 1; transform: none; }
+.bp-row input:focus-visible + .bp-box { outline: 2px solid rgb(var(--signal)); outline-offset: 3px; }
+.bp-flag { flex: none; padding: .3rem .7rem; border-radius: 6px; background: rgb(var(--signal)); color: #fff; font-size: .92rem; font-weight: 600; animation: pfIn .5s cubic-bezier(.16,1,.3,1) both; }
+.bp-card { display: flex; flex-direction: column; min-height: 34rem; padding: clamp(1.5rem, 3vw, 2.75rem); border-radius: 14px; color: rgb(var(--body)); background: radial-gradient(90% 70% at 100% 0, color-mix(in srgb, var(--c) 42%, transparent), transparent 70%), rgb(var(--base)); transition: --c .6s; }
+.bp-dot { width: 1.1rem; height: 1.1rem; border-radius: 4px; transition: background-color .4s; }
+
+:root { --edge: clamp(70px, 11vw, 150px); }
+/* the section above leaves room, so the squares never climb over its content */
+section:has(+ section > .px-edge) { padding-bottom: calc(var(--edge) + 1.5rem); }
+.px-edge { position: absolute; left: 0; bottom: calc(100% - 1px); z-index: 2; width: 100%; height: var(--edge); color: rgb(var(--base)); pointer-events: none; }
+.bg-raised\/60 > .px-edge { color: color-mix(in srgb, rgb(var(--raised)) 60%, rgb(var(--base))); }
+
+/* Smooth wheel scrolling (home page, mouse only) */
+html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto !important; } .lenis.lenis-stopped { overflow: clip; }
+
+/* Chat window */
+.chat-in { animation: chatIn .32s cubic-bezier(.16,1,.3,1) both; } .chat-dim { animation: chatDim .25s ease both; } .chat-ico { animation: chatIco .22s ease both; }
+@keyframes chatIn { from { opacity: 0; transform: translateY(16px) scale(.97); } } @keyframes chatDim { from { opacity: 0; } } @keyframes chatIco { from { opacity: 0; transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .chat-in, .chat-dim, .chat-ico { animation: none; } }

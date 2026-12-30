@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import CardLayout from './cards/CardLayout';
 import { Search } from 'lucide-react';
 import PitchSiteCard from './PitchSiteCard';
@@ -52,7 +51,7 @@ export default function PitchCardsLive({ initial = [], all = false, limit = 6, t
           </label>
         </div>
       )}
-      <motion.div key={`${active}|${words}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+      <div key={`${active}|${words}`} className="pf-row" style={{ '--i': 0 }}>
         {list.length
           ? (
             <CardLayout layout={layout} columns={columns || 3} autoplay={autoplay} interval={interval} label="Websites">
@@ -60,7 +59,7 @@ export default function PitchCardsLive({ initial = [], all = false, limit = 6, t
             </CardLayout>
           )
           : <p className="py-16 text-center text-muted">No websites match. Clear the search or pick another category.</p>}
-      </motion.div>
+      </div>
       {paged && list.length > shown && <LoadMore left={list.length - shown} onClick={() => setShown((n) => n + step)} />}
     </div>
   );

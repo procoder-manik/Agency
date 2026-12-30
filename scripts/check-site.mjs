@@ -57,10 +57,15 @@ check(!front.includes('hello@manikhossain.in') && front.includes('hello@nextgena
   for (const [slug, text] of [['fino-for-men', 'Shopify'], ['reset-counselling', 'Duda'], ['uk-home-detox', 'WordPress'], ['developer-portfolio', 'manikhossain.in']]) { const r = await fetch(`${base}/portfolio/${slug}`); const t = await r.text(); check(r.status === 200 && t.includes(text), `/portfolio/${slug} shows ${text}`); }
 }
 for (const id of ['before-after', 'website-check', 'assistant']) check(!front.includes(`id="${id}"`), `the section ${id} is gone`);
-for (const id of ['concepts', 'clients', 'your-style', 'missed-calls']) check(front.includes(`id="${id}"`), `home has the section ${id}`);
+for (const id of ['your-plan', 'concepts', 'clients', 'your-style', 'missed-calls']) check(front.includes(`id="${id}"`), `home has the section ${id}`);
+{ // The brand story: every step is in the HTML, with links to its services, and search engines get the same list.
+  for (const id of ['day-one', 'identity', 'website', 'search', 'marketing', 'automation', 'care', 'whole']) check(front.includes(`id="step-${id}"`), `the story has the step ${id}`);
+  for (const x of ['brand-identity', 'google-business-profile', 'ai-search-visibility']) check(front.includes(`href="/services/${x}"`), `the story links to ${x}`);
+  check(/"@type":"ItemList"/.test(front), 'the services are in the structured data');
+}
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) for (const x of ['html', 'webp']) { const r = await fetch(`${base}/concepts/${s}.${x}`); check(r.status === 200, `${r.status} /concepts/${s}.${x}`); }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800, to = '', act } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
   if (auth) await ctx.addCookies(cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: base }; }));
@@ -68,7 +73,7 @@ const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark'
   page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
   await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(wait);
   if (full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); }); await page.waitForTimeout(900); }
-  if (to) { await page.evaluate((q) => document.querySelector(q)?.scrollIntoView(), to); await page.waitForTimeout(2200); }
+  if (to) { await page.evaluate((q) => document.querySelector(q)?.scrollIntoView({ behavior: 'instant' }), to); await page.waitForTimeout(2200); }
   if (act) { try { await act(page); } catch (e) { check(false, `${name}: ${e.message.slice(0, 200)}`); } await page.waitForTimeout(900); }
   check(!errs.length, `no script errors on ${path} (${name}) ${errs.join(' | ')}`);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); check(over <= 1, `${name} fits the screen width (${over}px over)`);
@@ -78,7 +83,19 @@ const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark'
 };
 await run('home-dark', '/', { full: true });
 for (const [n, at] of [['wall', '.wall'], ['journey', '.jr'], ['process', '#process'], ['finder', '#pricing'], ['posts', '#blog'], ['closing', '#contact']]) await run(`home-${n}`, '/', { h: 900, w: 1440, theme: 'light', to: at });
+const steps = async (page, name) => { // walks through the story and photographs each step
+  await page.mouse.move(300, 300); await page.evaluate(() => window.scrollTo({ top: 20, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('[data-story]')?.dataset.stage === 'on', null, { timeout: 15000 }); check(true, `${name}: the 3D stage is on`);
+  for (const id of ['identity', 'website', 'search', 'marketing', 'whole']) { await page.evaluate((x) => { const e = document.querySelector(`#step-${x}`); window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY + 90, behavior: 'instant' }); }, id); await page.waitForTimeout(2600); await page.screenshot({ path: `${shots}/${name}-${id}.jpg`, type: 'jpeg', quality: 70 }); }
+};
+await run('story', '/', { w: 1440, h: 860, theme: 'light', act: (p) => steps(p, 'story') });
+await run('story-tablet', '/', { w: 820, h: 1180, theme: 'light', act: (p) => steps(p, 'story-tablet') });
+await run('story-mobile', '/', { w: 390, h: 664, theme: 'light', act: (p) => steps(p, 'story-mobile') });
 const ACTS = {
+  'your-plan': async (p) => {
+    await p.getByText('A logo and colours we use everywhere').click(); await p.getByText('A website we are happy to show').click(); check(await p.getByRole('heading', { name: 'Get found on Google and Maps' }).isVisible(), 'the plan shows the next step');
+    await p.getByRole('button', { name: 'Send this plan to us' }).click(); await p.locator('#your-plan input[name="name"]').fill('Check Person'); await p.locator('#your-plan input[name="email"]').fill('check@example.com'); await p.getByRole('button', { name: 'Send my plan' }).click(); await p.locator('#your-plan [role="status"]').waitFor({ timeout: 8000 }); check(true, 'the plan can be sent');
+  },
   concepts: async (p) => { await p.getByRole('button', { name: /Ironclock/ }).hover(); await p.waitForTimeout(300); check(await p.getByLabel('Open the Ironclock concept in a new tab').isVisible(), 'pointing at a concept shows it'); },
   clients: async (p) => { await p.locator('#clients .cm-list a').nth(6).hover(); },
   'your-style': async (p) => { await p.getByLabel('Business name').fill('Rahman Dental'); await p.getByRole('button', { name: 'Clinic', exact: true }).click(); await p.getByRole('button', { name: 'Friendly', exact: true }).click(); await p.getByRole('button', { name: 'Forest', exact: true }).click(); },

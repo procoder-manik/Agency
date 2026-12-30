@@ -5,7 +5,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ServiceArt, artKind } from '../ServiceArt';
 
-const TINT = { Websites: 'linear-gradient(135deg, #0B62D6, #3B46F0)', Growth: 'linear-gradient(135deg, #3B46F0, #7527EE)', Automation: 'linear-gradient(135deg, #7527EE, #B91FCB)' };
+const TINT = { Brand: 'linear-gradient(135deg, #0A6BFF, #8B45FF)', Websites: 'linear-gradient(135deg, #0B62D6, #3B46F0)', Growth: 'linear-gradient(135deg, #3B46F0, #7527EE)', Automation: 'linear-gradient(135deg, #7527EE, #B91FCB)' };
 
 /* Every service in one place: pick a name, see what it is, what you get and what it costs.
    Wide screens: names on the left, the chosen one on the right. Phones: each name opens in place. All of it is in the HTML. */

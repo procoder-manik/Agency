@@ -3,6 +3,10 @@ import { getAllSettings, getProjects, getPosts, getCategories, getServicesWithPa
 import { fromPrice } from '@/components/site/ServiceView';
 import SystemSections from '@/components/site/SystemSections';
 import HeroN from '@/components/site/agency/HeroN';
+import BrandStory from '@/components/site/agency/BrandStory';
+import BrandPlan from '@/components/site/agency/BrandPlan';
+import PixelEdge from '@/components/site/agency/PixelEdge';
+import HomeMotion from '@/components/site/agency/HomeMotion';
 import ServicesExplorer from '@/components/site/agency/ServicesExplorer';
 import PixelField from '@/components/site/agency/PixelField';
 import WorkWall from '@/components/site/agency/WorkWall';
@@ -29,7 +33,8 @@ import SectionHead from '@/components/site/SectionHead';
 import Faq from '@/components/site/Faq';
 import JsonLd from '@/components/site/JsonLd';
 import { renderMarkdown } from '@/lib/markdown';
-import { buildGraph, faqNode } from '@/lib/schema';
+import { buildGraph, faqNode, serviceListNode } from '@/lib/schema';
+import { STORY } from '@/lib/brand-story';
 
 /* Home page SEO from Pages > Home (or the older Site and contact > Footer and SEO fields). */
 export const dynamic = 'force-static';
@@ -64,28 +69,31 @@ const Head = ({ b }) => { const d = partDef('home', b.part).fields; return <Sect
 const placed = (i) => ([0, 3].includes(i % 4) ? WIDE : SLIM);
 
 export default async function Home() {
-  const [{ site, home }, featured, all, posts, cats, services, sp] = await Promise.all([
+  const [{ site, home }, featured, all, posts, cats, services, sp, menu] = await Promise.all([
     getAllSettings(), getProjects({ featured: true }), getProjects(), getPosts({ kind: 'article', limit: 6 }),
-    getCategories(), getServicesWithPackages(), getSystemPage('home'),
+    getCategories(), getServicesWithPackages(), getSystemPage('home'), getServicePages(),
   ]);
   // Which sections show and in what order: Admin > Pages > Home (the old "Visible sections" switches are the starting point).
   const layout = layoutOf('home', sp, home);
   const on = (id) => partOn(layout, id);
   const apps = on('apps') ? await getApps({ featured: true }) : [];
-  const svc = on('services') ? (await getServicePages()).filter((x) => x.showOnHome !== false).map((s) => ({ slug: s.slug, name: s.name, group: s.group, summary: s.summary, homePoints: s.homePoints, price: fromPrice(s.from) || 'Custom quote' })) : [];
+  const svc = on('services') ? menu.filter((x) => x.showOnHome !== false).map((s) => ({ slug: s.slug, name: s.name, group: s.group, summary: s.summary, homePoints: s.homePoints, price: fromPrice(s.from) || 'Custom quote' })) : [];
   const cases = caseStudiesOn(site) && on('caseStudies') ? (await getCaseStudies({ featured: true })).slice(0, home.caseStudies?.count || 3) : [];
   const work = (featured.length ? featured : all).slice(0, home.work?.count || 6);
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
   const about = renderMarkdown(home.about?.body).html;
+  const offer = Object.fromEntries(menu.map((s) => [s.slug, { name: s.name, price: fromPrice(s.from) || 'Custom quote' }]));
   const needs = priceNeeds(services);
   const map = on('clientMap') ? mapOf(all) : { pins: [] };
 
   return (
     <>
-      <JsonLd builtin="home" data={buildGraph(site, [on('faq') && faqNode(home.faq?.items)])} />
+      <JsonLd builtin="home" data={buildGraph(site, [on('hero') && serviceListNode(STORY.flatMap((s) => s.services || []).map((x) => menu.find((s) => s.slug === x)).filter(Boolean), 'What a brand needs, step by step'), on('faq') && faqNode(home.faq?.items)])} />
+      <HomeMotion />
       <SystemSections layout={layout} tops={['hero']} parts={{
         hero: () => (
-          <section data-theme="dark" className="relative overflow-hidden bg-base text-body">
+          <BrandStory services={offer} projects={work}>
+          <section className="relative overflow-hidden">
             <PixelField className="pxf-corner" density={0.4} />
             <div className="shell relative grid items-center gap-x-10 gap-y-14 pb-16 pt-32 lg:min-h-[min(100svh,960px)] lg:grid-cols-[1.08fr_1fr] lg:pb-20">
               <div>
@@ -100,17 +108,20 @@ export default async function Home() {
               <div className="mx-auto w-full max-w-[34rem] lg:max-w-none lg:pl-4"><HeroN projects={work} /></div>
             </div>
           </section>
+          </BrandStory>
         ),
+        brandPlan: (b) => <section id="your-plan" className="section relative bg-base"><PixelEdge /><div className="shell"><Head b={b} /><BrandPlan services={offer} /></div></section>,
         wall: () => (
-          <section data-theme="dark" className="bg-base text-body" aria-label="Sites we have built"><WorkWall projects={all} max={home.wall?.count} count={all.length} /></section>
+          <section data-theme="dark" className="relative bg-base text-body" aria-label="Sites we have built"><PixelEdge /><WorkWall projects={all} max={home.wall?.count} count={all.length} /></section>
         ),
-        concepts: (b) => <section id="concepts" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><ConceptGallery /></div></section>,
+        concepts: (b) => <section id="concepts" data-theme="dark" className="section relative bg-base text-body"><PixelEdge /><div className="shell"><Head b={b} /><ConceptGallery /></div></section>,
         clientMap: (b) => map.pins.length > 4 && <section id="clients" className="section bg-raised/60"><div className="shell"><Head b={b} /><ClientMap {...map} /></div></section>,
         styleStudio: (b) => <section id="your-style" className="section"><div className="shell"><Head b={b} /><StyleStudio /></div></section>,
-        missedCalls: (b) => <section id="missed-calls" data-theme="dark" className="section bg-base text-body"><div className="shell"><Head b={b} /><MissedCalls /></div></section>,
+        missedCalls: (b) => <section id="missed-calls" data-theme="dark" className="section relative bg-base text-body"><PixelEdge /><div className="shell"><Head b={b} /><MissedCalls /></div></section>,
         journey: () => <Journey heading={home.journey?.heading} intro={home.journey?.intro} />,
         services: () => svc.length > 0 && (
-          <section id="services" className="section">
+          <section id="services" className="section relative bg-base">
+            <PixelEdge />
             <div className="shell">
               <SectionHead title={home.services.heading} intro={home.services.intro} />
               <ServicesExplorer services={svc} />
@@ -118,7 +129,8 @@ export default async function Home() {
           </section>
         ),
         work: (b) => (
-          <section id="work" className="section bg-raised/60">
+          <section id="work" className="section relative bg-raised/60">
+            <PixelEdge />
             <div className="shell">
               <SectionHead title={home.work.heading} intro={home.work.intro}><Link href="/portfolio" className="btn-primary">See all projects</Link></SectionHead>
               <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
@@ -142,12 +154,14 @@ export default async function Home() {
           </section>
         ),
         process: () => (
-          <section id="process" data-theme="dark" className="section bg-base text-body">
+          <section id="process" data-theme="dark" className="section relative bg-base text-body">
+            <PixelEdge />
             <BuildScene heading={home.process.heading} steps={home.process.steps || []} project={work[0]} />
           </section>
         ),
         pricing: () => needs.length > 0 && (
-          <section id="pricing" className="section border-t border-line">
+          <section id="pricing" className="section relative bg-base">
+            <PixelEdge />
             <div className="shell">
               <SectionHead title={home.pricing.heading} intro={home.pricing.intro}><Link href="/pricing" className="btn-ghost">See every package</Link></SectionHead>
               <PriceFinder needs={needs} />

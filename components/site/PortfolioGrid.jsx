@@ -1,6 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import ProjectCard from './ProjectCard';
 import ScrollTabs from './ScrollTabs';
@@ -14,6 +13,7 @@ export default function PortfolioGrid({ projects, look, perPage = 12 }) {
   const [f, setF] = useState('All');
   const [tech, setTech] = useState('');
   const [q, setQ] = useState('');
+  const moved = useRef(false); useEffect(() => { moved.current = true; }, []); // the first view stands still, later ones fade in
   const filters = useMemo(() => {
     const counts = {}; projects.forEach((p) => { counts[label(p)] = (counts[label(p)] || 0) + 1; });
     return [['All', projects.length], ...Object.entries(counts).sort((a, b) => b[1] - a[1])];
@@ -39,15 +39,9 @@ export default function PortfolioGrid({ projects, look, perPage = 12 }) {
           </label>
         </div>
       </div>
-      <motion.div layout className="grid gap-x-8 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
-        <AnimatePresence mode="popLayout">
-          {list.slice(0, shown).map((p, i) => (
-            <motion.div key={p.slug} layout initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }} transition={{ duration: .4, ease: [0.16, 1, 0.3, 1] }}>
-              <ProjectCard project={p} priority={i < 3} look={look} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="grid gap-x-8 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
+        {list.slice(0, shown).map((p, i) => <div key={p.slug} className={moved.current ? 'pf-row' : undefined} style={{ '--i': i % 3 }}><ProjectCard project={p} priority={i < 3} look={look} /></div>)}
+      </div>
       {list.length > shown && <LoadMore left={list.length - shown} onClick={() => setShown((n) => n + step)} />}
       {!list.length && <p className="py-20 text-center text-muted">No projects match. Clear the search or pick another filter.</p>}
     </div>

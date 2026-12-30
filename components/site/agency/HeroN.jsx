@@ -45,7 +45,7 @@ export default function HeroN({ projects = [] }) {
       </svg>
       {now && (
         <p className="mt-5 text-right text-[0.95rem] text-muted">
-          Inside the N: <Link href={`/portfolio/${now.slug}`} className="font-medium text-ink underline decoration-line underline-offset-4 transition hover:decoration-ink">{now.title}</Link>, {String(now.industry || '').toLowerCase()}
+          <span className="rounded-md bg-base/80 box-decoration-clone px-2 py-1">Inside the N: <Link href={`/portfolio/${now.slug}`} className="font-medium text-ink underline decoration-line underline-offset-4 transition hover:decoration-ink">{now.title}</Link>, {String(now.industry || '').toLowerCase()}</span>
         </p>
       )}
     </div>

@@ -1,0 +1,188 @@
+/* The things the pixels build, one after another. Every shape is a list of small cubes: place, size, colour, how lit it is
+   and what it does while it waits. They are drawn here in code, so there are no 3D files to download.
+   Units: a shape is about 10 wide and 8.6 high, centred on 0. */
+
+export const COUNT = 1500;
+export const STILL = 0; const DRIFT = 1; const PHOTO = 2; const WAVE = 3; const EMIT = 4; const DOT = 5; const ORBIT = 6; const SPARK = 7;
+export const ROWS = 3; // numbers per cube: [x y z size] [r g b light] [kind a b glow]
+
+const CYAN = '#00CFFF'; const BLUE = '#2B6BFF'; const INDIGO = '#4B5BFF'; const VIOLET = '#8B45FF'; const PINK = '#E04BFF'; const WHITE = '#FFFFFF'; const NIGHT = '#2A1A6B';
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const ramp = (stops, t) => { const n = stops.length - 1; const x = Math.max(0, Math.min(0.9999, t)) * n; const i = Math.floor(x); return mix(rgb(stops[i]), rgb(stops[i + 1]), x - i); };
+const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+/* A block of cells. set() fills one; done() keeps the ones that can be seen, works out how much light reaches each, and centres the block. */
+function block() {
+  const cells = new Map(); const key = (x, y, z) => (x + 200) * 1e6 + (y + 200) * 1e3 + (z + 200);
+  const has = (x, y, z) => cells.has(key(x, y, z));
+  const set = (x, y, z, color, more) => { cells.set(key(x, y, z), { x, y, z, c: Array.isArray(color) ? color : rgb(color), kind: STILL, a: 0, b: 0, glow: 0, k: 1, ...more }); };
+  const del = (x, y, z) => cells.delete(key(x, y, z));
+  const RAYS = [[-1, 2, 1], [-1, 1, 2], [0, 2, 1], [-2, 2, 1], [0, 1, 1], [1, 2, 2], [0, 0, 1], [-1, 0, 1]];
+  const done = (pitch, { ox = 0, oy = 0, oz = 0 } = {}) => {
+    const out = [];
+    for (const v of cells.values()) {
+      const { x, y, z } = v;
+      if (has(x + 1, y, z) && has(x - 1, y, z) && has(x, y + 1, z) && has(x, y - 1, z) && has(x, y, z + 1)) continue; // buried
+      let open = 0;
+      for (const [dx, dy, dz] of RAYS) { let free = 1; for (let s = 1; s < 8; s += 1) if (has(x + dx * s, y + dy * s, z + dz * s)) { free = (s - 1) / 8; break; } open += free; }
+      out.push({ x: x * pitch + ox, y: y * pitch + oy, z: z * pitch + oz, s: pitch * 0.965 * v.k, c: v.c, light: 0.25 + 0.75 * (open / RAYS.length), kind: v.kind, a: v.a, b: v.b, glow: v.glow });
+    }
+    return out;
+  };
+  return { set, has, del, done, cells };
+}
+
+/* Turns a drawing into cells: draw() paints on a canvas in cell units, every covered cell keeps the colour under it. */
+function raster(w, h, draw) {
+  const q = 8; const cv = document.createElement('canvas'); cv.width = w * q; cv.height = h * q;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.scale(q, q); draw(g);
+  const px = g.getImageData(0, 0, w * q, h * q).data; const out = [];
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+    let a = 0; const c = [0, 0, 0];
+    for (let j = 1; j < q; j += 2) for (let i = 1; i < q; i += 2) { const o = ((y * q + j) * w * q + x * q + i) * 4; const al = px[o + 3] / 255; a += al; c[0] += px[o] * al; c[1] += px[o + 1] * al; c[2] += px[o + 2] * al; }
+    if (a / 16 > 0.5) out.push([x, h - 1 - y, c.map((v) => v / a / 255)]);
+  }
+  return out;
+}
+
+/* Loose cubes that float around a shape. area: [x0, x1, y0, y1, z0, z1]. */
+function dust(n, seed, area, { min = 0.07, max = 0.24, dim = 0.55, big = 0, glow = 0.12 } = {}) {
+  const r = rng(seed); const out = [];
+  for (let i = 0; i < n; i += 1) {
+    const t = r(); const p = [0, 2, 4].map((k) => area[k] + r() * (area[k + 1] - area[k])); const large = r() < big;
+    out.push({ x: p[0], y: p[1], z: p[2], s: large ? max * (1.2 + r() * 1.6) : min + r() * (max - min), c: mix(rgb(NIGHT), ramp([CYAN, INDIGO, VIOLET, PINK], t), dim + r() * (1 - dim)), light: 0.95, kind: DRIFT, a: r() * 6.28, b: 0.4 + r(), glow });
+  }
+  return out;
+}
+
+/* ---------- The agency mark, cut from the same outlines as the logo. The first and the last shape. ---------- */
+export const MARK_BOX = [44, 30, 424, 462]; // the logo's viewBox
+function mark() {
+  const W = 42; const u = MARK_BOX[2] / W; const H = Math.round(MARK_BOX[3] / u); const b = block();
+  const fill = (g, a, z, stops) => { const l = g.createLinearGradient(...a, ...z); stops.forEach((c, i) => l.addColorStop(i / (stops.length - 1), c)); g.fillStyle = l; };
+  const layer = (paint) => raster(W, H, (g) => { g.scale(1 / u, 1 / u); g.translate(-MARK_BOX[0], -MARK_BOX[1]); paint(g); });
+  const parts = [
+    [layer((g) => { fill(g, [50, 150], [90, 470], [CYAN, '#0A6BFF']); g.fill(new Path2D('M50 150 L148 258 V428 A49 49 0 0 1 50 428Z')); }), 0],
+    [layer((g) => { fill(g, [303, 140], [422, 384], ['#7A3DFF', PINK]); g.fill(new Path2D('M303 140H388V185H422V384L303 252Z')); }), 0],
+    [layer((g) => { fill(g, [66, 90], [408, 460], [CYAN, INDIGO, '#C13BFF']); g.fill(new Path2D('M66 173 A57 57 0 0 1 150 96 L408 381 A58 58 0 0 1 323 460Z')); }), 1],
+    [layer((g) => { [[303, 85, 27, '#5B55FF'], [354, 36, 25, '#6E50FF'], [354, 81, 38, '#8B45FF'], [408, 47, 38, '#C850FF'], [414, 114, 46, '#B045FF']].forEach(([x, y, s, c]) => { g.fillStyle = c; g.fillRect(x, y, s, s); }); }), 1],
+  ];
+  for (const [cells, z] of parts) for (const [x, y, c] of cells) { b.set(x, y, z + 1, c); b.set(x, y, z, c.map((v) => v * 0.7)); }
+  const pitch = 8.4 / W; return { cubes: b.done(pitch, { ox: -4.2 + pitch / 2, oy: (-H * pitch) / 2 + pitch / 2 }), width: 8.4 };
+}
+
+/* ---------- Day one: one bright square, and the crowd around it ---------- */
+function field() {
+  const r = rng(11); const out = [{ x: 0, y: 0, z: 1.5, s: 1.7, c: rgb(CYAN), light: 1, kind: SPARK, a: 0, b: 0, glow: 0.35 }];
+  for (let y = -10; y <= 10; y += 1) for (let x = -19; x <= 17; x += 1) {
+    if (Math.hypot(x, y) < 2.6 || r() < (x < -6 ? 0.62 : 0.24)) continue;
+    out.push({ x: x * 0.95 + (r() - 0.5) * 0.25, y: y * 0.95 + (r() - 0.5) * 0.25, z: -3.5 - r() * 5, s: 0.12 + r() * 0.3, c: mix(rgb(NIGHT), rgb(r() < 0.5 ? INDIGO : VIOLET), r() * (x < -6 ? 0.35 : 0.8)), light: 0.75, kind: DRIFT, a: r() * 6.28, b: 0.3 + r() * 0.5, glow: 0 });
+  }
+  return { cubes: out };
+}
+
+/* ---------- Brand identity: type and colour ---------- */
+function letters(font) {
+  const W = 46; const H = 27; const b = block();
+  const cells = raster(W, H, (g) => { g.fillStyle = '#fff'; g.font = `600 33px ${font}`; g.textBaseline = 'alphabetic'; const w = g.measureText('Aa').width; g.save(); g.translate(1, 25.5); g.scale((W - 6) / w, 1); g.fillText('Aa', 0, 0); g.restore(); });
+  for (const [x, y] of cells) { const c = mix(rgb(WHITE), rgb('#CFC2FF'), y < 10 ? (10 - y) / 14 : 0); for (let z = 0; z < 3; z += 1) b.set(x, y, z, z === 2 ? c : rgb(VIOLET)); }
+  for (let x = 0; x < 3; x += 1) for (let y = 0; y < 3; y += 1) for (let z = 0; z < 4; z += 1) b.set(W - 4 + x, 1 + y, z, CYAN, { glow: 0.2 }); // the full stop
+  [CYAN, INDIGO, VIOLET, PINK].forEach((c, i) => { for (let x = 0; x < 9; x += 1) for (let y = 0; y < 4; y += 1) for (let z = 0; z < 2; z += 1) b.set(1 + i * 11 + x, y - 8, z + 1, c, { glow: 0.12, kind: WAVE, a: i * 1.4, b: 0.1 }); });
+  return { cubes: b.done(10 / W, { ox: -4.9, oy: -2 }) };
+}
+
+/* ---------- Website: a browser window whose tiles are a real client site ---------- */
+export const WALL = { w: 40, h: 25, size: [10, 6.25] };
+function browser() {
+  const { w, h } = WALL; const p = 10 / w; const out = []; const oy = -0.35;
+  const page = (x, y) => { // a plain page, shown until the picture has loaded
+    if (y > h - 3) return x < 7 ? VIOLET : x > w - 8 ? '#6228EE' : '#F3F0FC';
+    if (y > h - 14) return x > 2 && x < 21 && y < h - 5 && y > h - 9 ? '#160A3E' : x > 2 && x < 10 && y > h - 13 && y < h - 10 ? '#6228EE' : x > 25 && x < w - 3 && y < h - 4 && y > h - 13 ? '#C9BCF3' : '#EEE8FF';
+    return x % 13 > 1 && y > 1 && y < 9 ? '#E4DDF8' : '#FFFFFF';
+  };
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) out.push({ x: (x + 0.5) * p - 5, y: (y + 0.5) * p - 3.125 + oy, z: 0, s: p * 0.95, c: rgb(page(x, y)), light: 1, kind: PHOTO, a: (x / w + (h - y) / h) / 2, b: 0, glow: 0 });
+  for (let x = 0; x < w; x += 1) for (let y = 0; y < 3; y += 1) { // the bar on top
+    const dot = y === 1 && [2, 4, 6].includes(x); const field2 = y === 1 && x > 9 && x < 30;
+    out.push({ x: (x + 0.5) * p - 5, y: 3.125 + (y + 0.5) * p + oy, z: dot ? 0.1 : 0, s: p * 0.95, c: rgb(dot ? [CYAN, INDIGO, PINK][x / 2 - 1] : field2 ? '#5B45B5' : '#3A2A8C'), light: 1, kind: STILL, a: 0, b: 0, glow: dot ? 0.4 : 0 });
+  }
+  return { cubes: [...out, ...dust(90, 5, [-7, 7, -5, 5, -4, 2.5])] };
+}
+
+/* ---------- Search: a pin on a small map ---------- */
+function pin() {
+  const b = block(); const R = 6.6; const cy = 17.5; const slope = Math.tan(Math.asin(R / cy)); const meet = cy - (R * R) / cy;
+  for (let y = 0; y <= 25; y += 1) for (let x = -7; x <= 7; x += 1) for (let z = -7; z <= 7; z += 1) {
+    const d = Math.hypot(x, z); const up = y - cy;
+    if (Math.hypot(d, up) > R && !(y <= meet && d <= Math.max(0.6, y * slope))) continue;
+    if (z > 0 && Math.hypot(x, up + 0.5) < 3.2) { if (z === 2 || z === 3) b.set(x, y, z, WHITE, { glow: 0.3 }); continue; }
+    if (z < -3 && d > 5.5) continue;
+    b.set(x, y, z, ramp([VIOLET, '#C13BFF', PINK, '#F07BFF'], y / 25));
+  }
+  const top = b.done(0.285, { oy: -2.7 }); const map = block(); const road = (x, z) => x === -4 || z === 3 || x - z === 9 || (z === -6 && x > -4);
+  for (let x = -11; x <= 11; x += 1) for (let z = -11; z <= 11; z += 1) {
+    if (Math.hypot(x, z) > 11.6) continue; const d = Math.hypot(x, z); const at = { kind: WAVE, a: d * 0.55, b: 0.16 };
+    if (road(x, z)) { map.set(x, 0, z, '#8FA8FF', { ...at, glow: 0.1 }); continue; }
+    map.set(x, 0, z, d < 2.2 ? CYAN : mix(rgb('#31208A'), rgb(INDIGO), ((x * 7 + z * 13 + 200) % 5) / 9), at);
+    const tall = (x * 31 + z * 17 + 900) % 11; if (d > 4.5 && tall < 2) for (let h = 1; h <= tall + 1; h += 1) map.set(x, h, z, h > 1 ? '#6E62E8' : '#5144C4', at);
+  }
+  return { cubes: [...top, ...map.done(0.46, { oy: -3.05 }), ...dust(40, 8, [-6, 6, -1, 5, -4, 3])] };
+}
+
+/* ---------- Marketing: a megaphone, with the message flying out ---------- */
+export const MOUTH = [3.1, 0.9, 0];
+function megaphone() {
+  const b = block(); const L = 17;
+  for (let x = 0; x < L; x += 1) {
+    const r = 2.2 + (x / L) ** 1.5 * 6.4;
+    for (let y = -10; y <= 10; y += 1) for (let z = -10; z <= 10; z += 1) { const d = Math.hypot(y, z); if (d <= r && d > r - 1.35) b.set(x, y, z, x > L - 3 ? WHITE : ramp([BLUE, '#00A8F0', CYAN], x / L)); if (x === 2 && d < r - 1) b.set(x, y, z, PINK, { glow: 0.3 }); }
+  }
+  for (let x = -5; x < 0; x += 1) for (let y = -3; y <= 3; y += 1) for (let z = -3; z <= 3; z += 1) if (Math.hypot(y, z) <= 2.9) b.set(x, y, z, x === -5 ? PINK : VIOLET);
+  for (let y = -9; y <= -3; y += 1) for (let x = -3; x <= -1; x += 1) for (let z = -1; z <= 1; z += 1) b.set(x + Math.round((-3 - y) * 0.25), y, z, '#6228EE');
+  const body = b.done(0.31, { ox: -2.4, oy: 0.4 }); const r = rng(21); const fly = [];
+  const seen = body.filter((v) => !(v.z < -1.9)); // the far side of the horn is never looked at
+  for (let i = 0; i < 260; i += 1) { const a = r() * 6.28; const q = Math.sqrt(r()) * 3.4; fly.push({ x: MOUTH[0] + 3.4 + r() * 3, y: MOUTH[1] - 0.2 + Math.sin(a) * q, z: Math.cos(a) * q, s: 0.12 + r() * 0.26, c: ramp([WHITE, CYAN, VIOLET, PINK], r()), light: 1, kind: EMIT, a: r(), b: 0.1 + r() * 0.12, glow: 0.25 }); }
+  return { cubes: [...seen, ...fly] };
+}
+
+/* ---------- Automation: a question and the answer that is already being typed ---------- */
+function chat() {
+  const b = block();
+  const bubble = (w, h, ox, oy, oz, color, tail) => { for (let x = 0; x < w; x += 1) for (let y = 0; y < h; y += 1) { const cx = Math.min(x, w - 1 - x); const cy = Math.min(y, h - 1 - y); if (Math.hypot(Math.max(0, 3 - cx), Math.max(0, 3 - cy)) > 3.3) continue; for (let z = 0; z < 3; z += 1) b.set(x + ox, y + oy, z + oz, color(x / w, y / h)); } for (let i = 0; i < 4; i += 1) for (let j = 0; j <= 3 - i; j += 1) for (let z = 0; z < 3; z += 1) b.set(tail > 0 ? ox + w - 5 - j : ox + 4 + j, oy - 1 - i, z + oz, color(tail > 0 ? 1 : 0, 0)); };
+  bubble(22, 9, 0, 17, -2, (x) => ramp(['#4A38B0', '#5B45C8'], x), -1);
+  for (let i = 0; i < 2; i += 1) for (let x = 0; x < (i ? 9 : 15); x += 1) b.set(3 + x, 22 - i * 3, 1, '#B9AEFF', { glow: 0.05 });
+  bubble(29, 13, 8, 0, 0, (x, y) => ramp([CYAN, INDIGO, VIOLET, '#C13BFF'], x * 0.8 + y * 0.2), 1);
+  [0, 1, 2].forEach((i) => { for (let x = 0; x < 3; x += 1) for (let y = 0; y < 3; y += 1) for (let z = 0; z < 2; z += 1) b.set(15 + i * 6 + x, 5 + y, 3 + z, WHITE, { kind: DOT, a: i * 0.9, glow: 0.35 }); });
+  return { cubes: [...b.done(10 / 37, { ox: -4.9, oy: -2.9 }), ...dust(60, 31, [-6, 6, -4.5, 4.5, -4, 2])] };
+}
+
+/* ---------- Care: a shield, with something always going round it ---------- */
+function shield() {
+  const W = 24; const H = 28; const b = block();
+  const cells = raster(W, H, (g) => { g.beginPath(); g.moveTo(12, 0.4); g.bezierCurveTo(16, 3.6, 20, 4.2, 23.6, 4.4); g.bezierCurveTo(23.6, 15, 21, 23, 12, 27.6); g.bezierCurveTo(3, 23, 0.4, 15, 0.4, 4.4); g.bezierCurveTo(4, 4.2, 8, 3.6, 12, 0.4); g.fill(); });
+  const inside = new Set(cells.map(([x, y]) => `${x},${y}`)); const edge = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !inside.has(`${x + i},${y + j}`));
+  for (const [x, y] of cells) { const rim = edge(x, y); const d = Math.round(2.4 * (1 - Math.hypot((x - 11.5) / 13, (y - 14) / 16))); for (let z = 0; z <= (rim ? 3 : 1 + d); z += 1) b.set(x, y, z, rim ? '#BFF1FF' : ramp(['#0A4BE0', BLUE, CYAN], (x / W) * 0.4 + (y / H) * 0.6)); }
+  const tick = raster(W, H, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(6, 13.6); g.lineTo(10.4, 18); g.lineTo(18, 9.4); g.stroke(); });
+  for (const [x, y] of tick) for (let z = 3; z < 6; z += 1) b.set(x, y, z, WHITE, { glow: 0.3 });
+  const r = rng(41); const ring = Array.from({ length: 84 }, (_, i) => ({ x: 5.4 + r() * 0.5, y: (r() - 0.5) * 0.6, z: 0, s: 0.12 + r() * 0.26, c: ramp([CYAN, INDIGO, VIOLET, PINK], i / 84), light: 1, kind: ORBIT, a: (i / 84) * 6.283, b: 0.32, glow: 0.2 }));
+  return { cubes: [...b.done(8 / H, { ox: (-W / 2 + 0.5) * (8 / H), oy: -3.9, oz: -0.5 }), ...ring] };
+}
+
+const BUILD = { field, letters, browser, pin, megaphone, chat, shield, mark: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(150, 3, [-7, 8.5, -6, 6.5, -6, 2.6], { min: 0.1, max: 0.34, big: 0.12, dim: 0.7 })] }; },
+  // Behind the drawn logo in the hero: the same mark, with loose cubes only on its open side.
+  hero: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(110, 9, [-2, 7.5, -5.5, 6.2, -5, 2.4], { min: 0.14, max: 0.44, big: 0.18, dim: 0.9, glow: 0.35 })] }; } };
+
+/* Writes the shape into its rows of the data picture. Cubes that a shape does not need wait inside it at size 0. */
+export function writeShape(name, k, data, font) {
+  const { cubes, width } = BUILD[name](font); const r = rng(77 + k); const n = Math.min(COUNT, cubes.length);
+  // Neighbours stay roughly together from shape to shape, so the pixels travel as ribbons, not as noise.
+  const order = cubes.slice(0, n).map((v, i) => [name === 'field' && !i ? -1e3 : v.x + (r() - 0.5) * 5, v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const gap = n / COUNT; let seen = -1;
+  for (let i = 0; i < COUNT; i += 1) {
+    const j = Math.min(n - 1, Math.floor(i * gap)); const own = j !== seen; seen = j; const v = order[j]; const at = (row) => ((k * ROWS + row) * COUNT + i) * 4;
+    data.set([v.x, v.y, v.z, own ? v.s : 0], at(0)); data.set([...v.c.map(lin), v.light], at(1)); data.set([v.kind, v.a, v.b, v.glow], at(2));
+  }
+  return { width: width || 10, count: cubes.length };
+}

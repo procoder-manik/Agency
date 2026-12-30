@@ -1,8 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import SlidePill from './SlidePill';
 
 /* Filter tabs on one line. With more tabs than fit, the row slides sideways (swipe, trackpad, mouse wheel or the arrows),
    with no scrollbar and soft faded edges. The chosen tab slides into view by itself.
@@ -44,17 +44,17 @@ export default function ScrollTabs({ items, active, onChange, label = 'Filter', 
 
   return (
     <div className={cn('relative min-w-0', className)}>
-      <motion.div ref={ref} layoutScroll role="tablist" aria-label={label}
+      <div ref={ref} role="tablist" aria-label={label}
         className="no-scrollbar relative flex gap-2 overflow-x-auto overscroll-x-contain scroll-smooth py-1"
         style={{ scrollbarWidth: 'none', WebkitMaskImage: fade, maskImage: fade }}>
         {items.map(({ key, name, n }) => (
           <button key={key} type="button" role="tab" aria-selected={active === key} onClick={() => onChange(key)}
             className={cn('relative isolate shrink-0 whitespace-nowrap rounded-lg border px-4 py-2 text-[0.92rem] font-medium transition-colors duration-300', active === key ? 'border-transparent text-white' : 'border-line text-body hover:border-ink/30 hover:text-ink')}>
-            {active === key && <motion.span layoutId={pillId} className="absolute inset-0 -z-10 rounded-lg bg-signal" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
+            {active === key && <SlidePill id={pillId} className="absolute inset-0 -z-10 rounded-lg bg-signal" />}
             {name}{n != null && <span className={cn('ml-1.5', active === key ? 'text-white/70' : 'text-muted')}>{n}</span>}
           </button>
         ))}
-      </motion.div>
+      </div>
       {[[-1, edge.left, 'left-0', ChevronLeft, 'Earlier filters'], [1, edge.right, 'right-0', ChevronRight, 'More filters']].map(([dir, on, pos, Icon, aria]) => (
         <button key={dir} type="button" aria-label={aria} tabIndex={-1} onClick={() => nudge(dir)}
           className={cn('absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-lg border border-line bg-surface text-ink shadow-sm transition duration-300 hover:border-signal hover:text-signal sm:grid', pos, on ? 'opacity-100' : 'pointer-events-none opacity-0')}>

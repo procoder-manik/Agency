@@ -39,12 +39,15 @@ jobs:
           node scripts/check-empty-build.mjs > empty-build.txt 2>&1; code=$?
           cat empty-build.txt; echo "----" >> empty-build.txt; tail -80 server.log >> empty-build.txt; tail -40 server.log
           exit $code
+      # Lighthouse scores for the home page and a service page.
+      - run: npm i --no-save --no-audit --no-fund lighthouse@12 && node scripts/check-speed.mjs
       - name: Keep the report
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           [ -f empty-build.txt ] || { echo "the build failed"; tail -120 build.txt; } > empty-build.txt
           gh release upload hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }} empty-build.txt --clobber || true
+          [ ! -f speed.txt ] || gh release upload hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }} speed.txt --clobber || true
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 25

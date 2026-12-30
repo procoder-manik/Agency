@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, X, Send, Loader2, CheckCircle2 } from 'lucide-react';
 import { track } from '@/lib/track';
 
@@ -67,9 +66,9 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
   }
 
   const panel = (
-          <motion.div key="chat" initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: .97 }} transition={{ duration: .3, ease: [0.16, 1, 0.3, 1] }}
+          <div
             onClick={(e) => e.stopPropagation()}
-            className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ${phone ? 'w-full max-w-[420px]' : 'mb-3 h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))]'}`}
+            className={`chat-in flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ${phone ? 'w-full max-w-[420px]' : 'mb-3 h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))]'}`}
             style={phone ? { height: Math.min(560, (view?.h || window.innerHeight) - 24) } : undefined} role="dialog" aria-modal={phone || undefined} aria-label={cfg.title}>
             <div className="tex tex-signal flex items-center gap-3 px-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -108,31 +107,23 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
               <button className="tex tex-signal grid h-10 w-10 shrink-0 place-items-center rounded-full disabled:opacity-50" disabled={busy || !text.trim()} aria-label="Send">{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}</button>
             </form>
             {cfg.whatsappHandoff && site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="border-t border-line py-2 text-center text-xs text-muted hover:text-ink">Prefer WhatsApp? Chat there instead</a>}
-          </motion.div>
+          </div>
   );
 
   return (
     <>
-      {phone && (
-        <AnimatePresence>
-          {open && (
-            <motion.div key="dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}
-              className="no-print fixed inset-x-0 top-0 flex items-center justify-center bg-[#080e22]/50 p-3 backdrop-blur-[2px]"
+      {phone && open && (
+            <div onClick={() => setOpen(false)}
+              className="chat-dim no-print fixed inset-x-0 top-0 flex items-center justify-center bg-[#080e22]/50 p-3 backdrop-blur-[2px]"
               style={{ zIndex: 2147483002, top: view?.t || 0, height: view?.h || '100%' }}>
               {panel}
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
       )}
     <div className={`no-print fixed bottom-4 z-[70] sm:bottom-6 ${cfg.position === 'right' ? 'right-4 sm:right-6' : 'left-4 sm:left-6'}`}>
-      {!phone && <AnimatePresence>{open && panel}</AnimatePresence>}
+      {!phone && open && panel}
       {!hideButton && <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat' : 'Open chat'}
         className={`group ${cfg.position === 'right' ? 'ml-auto' : 'mr-auto'} tex tex-signal grid h-14 w-14 place-items-center rounded-full ring-1 ring-white/25 transition hover:scale-105`}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={open ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: .2 }}>
-            {open ? <X size={22} /> : <MessageCircle size={22} />}
-          </motion.span>
-        </AnimatePresence>
+        <span key={open ? 'x' : 'm'} className="chat-ico">{open ? <X size={22} /> : <MessageCircle size={22} />}</span>
       </button>}
     </div>
     </>
