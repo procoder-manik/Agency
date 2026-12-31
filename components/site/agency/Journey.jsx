@@ -70,8 +70,8 @@ function Screen({ k }) {
 
 const PhoneFrame = ({ k, all }) => (
   <div className="jr-phone" role="img" aria-label={`Illustration: ${STEPS[k].h}`}>
-    <div className="flex items-center justify-between px-6 pb-1.5 pt-3 text-[12px] font-semibold"><span>{STEPS[k].t.replace(/ [ap]m/, '')}</span><span className="flex gap-[3px]">{[0, 1, 2, 3].map((i) => <i key={i} className="h-2 w-2 rounded-[2px]" style={{ background: ['#00CFFF', '#4B5BFF', '#8B45FF', '#E04BFF'][i] }} />)}</span></div>
-    <div className="relative flex-1 overflow-hidden">
+    <div aria-hidden="true" className="flex items-center justify-between px-6 pb-1.5 pt-3 text-[12px] font-semibold"><span>{STEPS[k].t.replace(/ [ap]m/, '')}</span><span className="flex gap-[3px]">{[0, 1, 2, 3].map((i) => <i key={i} className="h-2 w-2 rounded-[2px]" style={{ background: ['#00CFFF', '#4B5BFF', '#8B45FF', '#E04BFF'][i] }} />)}</span></div>
+    <div aria-hidden="true" className="relative flex-1 overflow-hidden">
       {all ? STEPS.map((_, i) => <div key={i} className={cn('jr-screen', i === k && 'is-on', i < k && 'is-past')}><Screen k={i} /></div>) : <div className="jr-screen is-on"><Screen k={k} /></div>}
     </div>
   </div>
