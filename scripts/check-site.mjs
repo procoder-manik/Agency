@@ -74,7 +74,8 @@ for (const id of ['your-plan', 'concepts', 'clients', 'your-style', 'missed-call
 }
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) for (const x of ['html', 'webp']) { const r = await fetch(`${base}/concepts/${s}.${x}`); check(r.status === 200, `${r.status} /concepts/${s}.${x}`); }
 
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+// The test machine has no mouse, so the browser would tell the page that nobody can point at things. The last flag gives it one.
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'] });
 const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800, to = '', act } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
   if (auth) await ctx.addCookies(cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: base }; }));
@@ -166,7 +167,7 @@ for (const lang of ['en', 'bn']) later(`landing-${lang}`, `/check-app-${lang}`, 
 later('tiles', '/portfolio', { w: 1440, h: 900, theme: 'light', to: '.work-grid', act: async (p) => { const box = await p.locator('.work-grid [data-tiles]').first().boundingBox(); await p.mouse.move(box.x + 60, box.y + 60); await p.waitForTimeout(400); await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
   // three pages at a time are drawn here without a graphics card, so it may take a while
   const on = await p.waitForSelector('.work-grid [data-tiles] canvas', { state: 'attached', timeout: 20000 }).then(() => true).catch(() => false);
-  const why = on ? '' : await p.evaluate(async () => { const i = document.querySelector('.work-grid [data-tiles] img'); const s = i.currentSrc || i.src; return `${s} ${await fetch(s, { mode: 'cors' }).then((r) => r.status, (e) => e.message)}`; });
+  const why = on ? '' : await p.evaluate(async () => { const i = document.querySelector('.work-grid [data-tiles] img'); const s = i.currentSrc || i.src; return `${s} ${await fetch(s, { mode: 'cors' }).then((r) => r.status, (e) => e.message)}, mouse ${matchMedia('(hover: hover) and (pointer: fine)').matches}`; });
   check(on, `pointing at a project turns its picture into 3D tiles ${why}`); await p.waitForTimeout(1500); } });
 later('price-open', '/pricing#seo', { w: 1440, h: 900, theme: 'light', act: async (p) => { check(await p.evaluate(() => document.getElementById('seo')?.open), '/pricing#seo opens the SEO packages'); } });
 for (const [name, path] of [['services', '/services'], ['service', '/services/seo'], ['portfolio', '/portfolio'], ['project', '/portfolio/jslaw'], ['case', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs'], ['cases', '/case-studies'], ['pricing', '/pricing'], ['blog', '/blog'], ['about', '/about'], ['place', '/service-areas/canada']]) later(`${name}-phone`, path, { w: 390, h: 844, theme: 'light', full: true });
