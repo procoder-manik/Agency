@@ -1,3 +1,4 @@
+import './home.css';
 import Link from '@/components/site/QuickLink';
 import { getAllSettings, getProjects, getPosts, getCategories, getServicesWithPackages, getApps, getCaseStudies, getPageSeo, getSystemPage, getServicePages } from '@/lib/data';
 import { fromPrice } from '@/lib/from-price';

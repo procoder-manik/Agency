@@ -20,6 +20,14 @@ const health = await (await fetch(`${base}/api/health`)).json(); check(health.da
 const pitch = await api('/api/admin/pitch-sites', 'POST', { name: 'Check Plumbing', slug: 'check-plumbing', client: 'Check Plumbing', html: '<!doctype html><html><head><title>Check Plumbing</title></head><body><h1>Check Plumbing, Houston</h1></body></html>', published: true, showcase: true });
 check(pitch.status < 300, `pitch website created (${pitch.status}) ${pitch.json.error || ''}`);
 
+// Landing pages (Admin > Landing pages): one in English and one in Bangla, with the parts that are fetched only where they are shown.
+for (const lang of ['en', 'bn']) {
+  const r = await api('/api/admin/landings', 'POST', { name: `Check App ${lang}`, slug: `check-app-${lang}`, lang, published: true, headline: 'An app for checking', subheadline: 'One line about it',
+    steps: [{ title: 'First step', text: 'Open it' }, { title: 'Second step', text: 'Use it' }], showcases: [{ title: 'Notes from a meeting', visual: 'meeting', tone: 'dark', meetingTitle: 'Weekly call', meetingItems: 'Decision: go\nTask: write it down' }] });
+  const t = await (await fetch(`${base}/check-app-${lang}`)).text();
+  check(r.status < 300 && t.includes('Second step') && t.includes('Notes from a meeting'), `landing page in ${lang} (${r.status}) ${r.json.error || ''}`);
+}
+
 // Every service and a few projects are opened twice: the second visit is served from the page cache.
 const svc = (await api('/api/admin/services')).json; const list = (Array.isArray(svc) ? svc : svc.items || svc.rows || []).map((x) => `/services/${x.slug}`);
 for (const p of [...list, ...list, '/portfolio/jslaw', '/portfolio/jslaw', '/portfolio/nuevo-dental', '/case-studies/js-law-consultations-around-the-clock', '/checkout/business-site']) { const r = await fetch(base + p); check(r.status === 200, `${r.status} ${p}`); }
@@ -154,6 +162,7 @@ const cubes = async (p, name) => { // the live 3D shape of an inner page takes o
 };
 later('cubes-services', '/services', { w: 1440, h: 860, theme: 'light', act: async (p) => { await cubes(p, 'services'); await p.screenshot({ path: `${shots}/cubes-services-top.jpg`, type: 'jpeg', quality: 70 }); await p.evaluate(() => document.querySelector('.chapter:nth-of-type(3) .cube, #search .cube')?.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(3000); } });
 later('cubes-cases-mobile', '/case-studies', { w: 390, h: 844, theme: 'light', act: (p) => cubes(p, 'case studies on a phone') });
+for (const lang of ['en', 'bn']) later(`landing-${lang}`, `/check-app-${lang}`, { w: 1440, h: 900, theme: 'light', full: true });
 later('tiles', '/portfolio', { w: 1440, h: 900, theme: 'light', to: '.work-grid', act: async (p) => { const box = await p.locator('.work-grid [data-tiles]').first().boundingBox(); await p.mouse.move(box.x + 60, box.y + 60); await p.waitForTimeout(400); await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
   // three pages at a time are drawn here without a graphics card, so it may take a while
   const on = await p.waitForSelector('.work-grid [data-tiles] canvas', { state: 'attached', timeout: 20000 }).then(() => true).catch(() => false);

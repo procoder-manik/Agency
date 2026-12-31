@@ -1,20 +1,17 @@
-import { Noto_Sans_Bengali } from 'next/font/google';
 import { Download, Check, ArrowRight, Github, Smartphone, Globe2, Terminal, Apple, Play } from 'lucide-react';
 import Reveal from '@/components/site/Reveal';
 import Icon from '@/components/site/Icon';
 import LandingVideo from './LandingVideo';
 import LandingBar from './LandingBar';
 import LandingFaq from './LandingFaq';
-import StepsTimeline from './StepsTimeline';
 import HeroFx from './HeroFx';
 import HeroDemo from './HeroDemo';
 import LpCount from './LpCount';
 import Spot from './Spot';
 import Tilt from './Tilt';
-import MeetingDemo from './MeetingDemo';
+import { StepsTimeline, MeetingDemo, BanglaRoot } from './later';
 import { cn } from '@/lib/utils';
 
-const bengali = Noto_Sans_Bengali({ subsets: ['bengali', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-bn' });
 
 const T = {
   en: { download: 'Download', watch: 'Watch the intro', features: 'Why {name}', steps: 'How it works', dl: 'Download', dlIntro: 'Pick the version that suits you.', needs: 'What you need', soon: 'Coming soon', recommended: 'Recommended', faq: 'Questions, answered', step: 'Step', madeBy: 'Made by', video: 'Watch the intro', listening: 'Listening…', recording: 'Recording', notesReady: 'Notes ready' },
@@ -69,8 +66,10 @@ export default function LandingPage({ l }) {
   const nHead = String(l.headline || '').split(/\s+/).filter(Boolean).length;
   const keys = String(l.heroKeys || 'Ctrl + Win').split('+').map((k) => k.trim()).filter(Boolean);
 
+  const Root = l.lang === 'bn' ? BanglaRoot : 'div';
+
   return (
-    <div className={cn('lp', l.lang === 'bn' && 'lp-bn', bengali.variable)} data-mode={mode} data-palette={l.palette || 'sunset'} style={accent ? { '--lp-accent': accent } : undefined}>
+    <Root className={cn('lp', l.lang === 'bn' && 'lp-bn')} data-mode={mode} data-palette={l.palette || 'sunset'} style={accent ? { '--lp-accent': accent } : undefined}>
       {/* Hero */}
       <section className="relative overflow-x-clip pb-16 pt-28 sm:pt-36">
         <div aria-hidden="true" className="lp-aurora" />
@@ -296,6 +295,6 @@ export default function LandingPage({ l }) {
       )}
 
       {primary && <LandingBar name={l.name} label={t.download} logo={l.logo} />}
-    </div>
+    </Root>
   );
 }
