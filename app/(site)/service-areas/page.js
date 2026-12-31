@@ -50,7 +50,7 @@ export default async function ServiceAreasPage() {
         intro: (b) => <PageHead title={b.heading || 'Your street, your trade'} intro={b.text || `${areas.length} places and ${pages.length} pages for one trade in one town. Each stands on sites we have really built.`} shape="globe" />,
         areas: () => (
           <>
-          {pins.length > 4 && <section data-theme="dark" className="bg-base pb-20 text-body sm:pb-24"><div className="shell"><h2 className="sr-only">The places on a map</h2><PlacesMap pins={pins} away={away} /></div></section>}
+          {pins.length > 4 && <section data-theme="dark" className="overflow-x-clip bg-base pb-20 text-body sm:pb-24"><div className="shell"><h2 className="sr-only">The places on a map</h2><PlacesMap pins={pins} away={away} /></div></section>}
           <section className="section relative"><PixelEdge />
             <div className="shell">
               <SectionHead title="Find your place" intro="Every country and city has its own page with prices, services and local work." />

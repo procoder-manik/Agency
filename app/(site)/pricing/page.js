@@ -76,7 +76,7 @@ export default async function PricingPage() {
         ),
         finder: (b) => (
           <section id="start" className="section scroll-mt-16">
-            <div className="shell"><SectionHead title={b.heading || 'Pick a service, see the price'} intro={b.text || 'Every package, side by side. Start on the left.'} /><PriceBoard groups={boardGroups(services, chapters)} /></div>
+            <div className="shell"><SectionHead title={b.heading || 'Pick a service, see the price'} intro={b.text || 'Every package, side by side. Pick a group, then a service.'} /><PriceBoard groups={boardGroups(services, chapters)} /></div>
           </section>
         ),
         compare: (b) => (
