@@ -73,6 +73,7 @@ const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark'
   page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
   await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(wait);
   if (full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); }); await page.waitForTimeout(900); }
+  if (to && path === '/') await page.waitForFunction(() => !document.documentElement.hasAttribute('data-fresh'), null, { timeout: 12000 }).catch(() => check(false, `${name}: the lower sections were not laid out`));
   if (to) { await page.evaluate((q) => document.querySelector(q)?.scrollIntoView({ behavior: 'instant' }), to); await page.waitForTimeout(2200); }
   if (act) { try { await act(page); } catch (e) { check(false, `${name}: ${e.message.slice(0, 200)}`); } await page.waitForTimeout(900); }
   check(!errs.length, `no script errors on ${path} (${name}) ${errs.join(' | ')}`);
@@ -91,12 +92,20 @@ const steps = async (page, name) => { // walks through the story and photographs
 await run('story', '/', { w: 1440, h: 860, theme: 'light', act: (p) => steps(p, 'story') });
 await run('story-tablet', '/', { w: 820, h: 1180, theme: 'light', act: (p) => steps(p, 'story-tablet') });
 await run('story-mobile', '/', { w: 390, h: 664, theme: 'light', act: (p) => steps(p, 'story-mobile') });
+{ // A phone: going back to the home page returns to the place the visitor left.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); await p.goto(base, { waitUntil: 'load' });
+  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-fresh'), null, { timeout: 12000 }).catch(() => {});
+  await p.evaluate(() => document.querySelector('#clients').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(2500);
+  const place = () => p.evaluate(() => Math.round(document.querySelector('#clients').getBoundingClientRect().top)); const left = await place();
+  await p.goto(`${base}/faq`, { waitUntil: 'load' }); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(2500); const back = await place(); check(Math.abs(back - left) < 160, `going back keeps the place on a phone (${left}, then ${back})`);
+  await ctx.close();
+}
 const ACTS = {
   'your-plan': async (p) => {
     await p.getByText('A logo and colours we use everywhere').click(); await p.getByText('A website we are happy to show').click(); check(await p.getByRole('heading', { name: 'Get found on Google and Maps' }).isVisible(), 'the plan shows the next step');
     await p.getByRole('button', { name: 'Send this plan to us' }).click(); await p.locator('#your-plan input[name="name"]').fill('Check Person'); await p.locator('#your-plan input[name="email"]').fill('check@example.com'); await p.getByRole('button', { name: 'Send my plan' }).click(); await p.locator('#your-plan [role="status"]').waitFor({ timeout: 8000 }); check(true, 'the plan can be sent');
   },
-  concepts: async (p) => { await p.getByRole('button', { name: /Ironclock/ }).hover(); await p.waitForTimeout(300); check(await p.getByLabel('Open the Ironclock concept in a new tab').isVisible(), 'pointing at a concept shows it'); },
+  concepts: async (p) => { await p.getByRole('button', { name: /Ironclock/ }).hover(); await p.waitForTimeout(300); check(await p.getByLabel(/the Ironclock concept, opens in a new tab/).isVisible(), 'pointing at a concept shows it'); },
   clients: async (p) => { await p.locator('#clients .cm-list a').nth(6).hover(); },
   'your-style': async (p) => { await p.getByLabel('Business name').fill('Rahman Dental'); await p.getByRole('button', { name: 'Clinic', exact: true }).click(); await p.getByRole('button', { name: 'Friendly', exact: true }).click(); await p.getByRole('button', { name: 'Forest', exact: true }).click(); },
   'missed-calls': async (p) => { await p.locator('#mc-0').fill('12'); },

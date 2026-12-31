@@ -552,8 +552,8 @@ html, body { overflow-x: clip; }
 @keyframes nScroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -46.34%, 0); } }
 .n-window { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(135deg, #00CFFF 15%, #4B5BFF 50%, #C13BFF 85%); --n: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='44 30 424 462' preserveAspectRatio='none'%3E%3Cpath d='M66 173A57 57 0 0 1 150 96L408 381A58 58 0 0 1 323 460Z'/%3E%3C/svg%3E"); -webkit-mask: var(--n) 0 0 / 100% 100% no-repeat; mask: var(--n) 0 0 / 100% 100% no-repeat; }
 .n-shot { position: absolute; left: 0; top: 9.957%; width: 92.453%; max-width: none; height: auto; aspect-ratio: 392 / 820; object-fit: cover; object-position: top; transition: opacity .9s ease; }
-/* phones and tablets: a section below the story is laid out when it comes near, or in a spare moment (HomeMotion.jsx sets data-in) */
-@media (max-width: 1023px) { .bst ~ section:not([data-in]) > .shell, .bst ~ section:not([data-in]) > .wall { content-visibility: auto; contain-intrinsic-size: auto 900px; } }
+/* phones and tablets, first visit: a section below the story is laid out when it comes near, or in a spare moment (HomeMotion.jsx sets data-in and ends data-fresh) */
+@media (max-width: 1023px) { [data-fresh] .bst ~ section:not([data-in]) > .shell, [data-fresh] .bst ~ section:not([data-in]) > .wall { content-visibility: auto; contain-intrinsic-size: auto 900px; } }
 /* off screen: Motion.jsx sets data-rest */
 [data-rest], [data-rest] * { animation-play-state: paused !important; }
 .n-part { animation: nUp .9s cubic-bezier(.16,1,.3,1) both; }

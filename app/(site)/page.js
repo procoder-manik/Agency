@@ -68,6 +68,9 @@ function mapOf(projects) {
 const Head = ({ b }) => { const d = partDef('home', b.part).fields; return <SectionHead title={b.heading || d[0].placeholder} intro={b.text || d[1].placeholder} />; };
 const placed = (i) => ([0, 3].includes(i % 4) ? WIDE : SLIM);
 
+/* Runs before the page is drawn. Only a new visit from the top may lay out the lower sections later; going back, a reload or a link to a section needs their true heights. */
+const FRESH = "try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='navigate'&&!location.hash)document.documentElement.dataset.fresh=''}catch(e){}";
+
 export default async function Home() {
   const [{ site, home }, featured, all, posts, cats, services, sp, menu] = await Promise.all([
     getAllSettings(), getProjects({ featured: true }), getProjects(), getPosts({ kind: 'article', limit: 6 }),
@@ -89,6 +92,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd builtin="home" data={buildGraph(site, [on('hero') && serviceListNode(STORY.flatMap((s) => s.services || []).map((x) => menu.find((s) => s.slug === x)).filter(Boolean), 'What a brand needs, step by step'), on('faq') && faqNode(home.faq?.items)])} />
+      <script dangerouslySetInnerHTML={{ __html: FRESH }} />
       <HomeMotion />
       <SystemSections layout={layout} tops={['hero']} parts={{
         hero: () => (
