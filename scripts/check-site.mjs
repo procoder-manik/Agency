@@ -56,6 +56,7 @@ check(!front.includes('hello@manikhossain.in') && front.includes('hello@nextgena
   check(own.length >= 85 && !bad.length, `${own.length} projects use our own screenshots ${bad}`);
   for (const [slug, text] of [['fino-for-men', 'Shopify'], ['reset-counselling', 'Duda'], ['uk-home-detox', 'WordPress'], ['developer-portfolio', 'manikhossain.in']]) { const r = await fetch(`${base}/portfolio/${slug}`); const t = await r.text(); check(r.status === 200 && t.includes(text), `/portfolio/${slug} shows ${text}`); }
 }
+check(!/<div hidden id="S:/.test(front), 'every section stands in its own place in the HTML');
 for (const id of ['before-after', 'website-check', 'assistant']) check(!front.includes(`id="${id}"`), `the section ${id} is gone`);
 for (const id of ['your-plan', 'concepts', 'clients', 'your-style', 'missed-calls']) check(front.includes(`id="${id}"`), `home has the section ${id}`);
 { // The brand story: every step is in the HTML, with links to its services, and search engines get the same list.
@@ -97,7 +98,7 @@ await run('story-mobile', '/', { w: 390, h: 664, theme: 'light', act: (p) => ste
   await p.waitForFunction(() => !document.documentElement.hasAttribute('data-fresh'), null, { timeout: 12000 }).catch(() => {});
   await p.evaluate(() => document.querySelector('#clients').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(2500);
   const place = () => p.evaluate(() => Math.round(document.querySelector('#clients').getBoundingClientRect().top)); const left = await place();
-  await p.goto(`${base}/faq`, { waitUntil: 'load' }); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(2500); const back = await place(); check(Math.abs(back - left) < 160, `going back keeps the place on a phone (${left}, then ${back})`);
+  for (let i = 1; i <= 3; i += 1) { await p.goto(`${base}/faq`, { waitUntil: 'load' }); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(2500); const back = await place(); check(Math.abs(back - left) < 160, `going back keeps the place on a phone, time ${i} (${left}, then ${back})`); }
   await ctx.close();
 }
 const ACTS = {

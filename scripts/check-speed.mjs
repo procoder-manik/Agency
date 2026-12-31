@@ -14,7 +14,8 @@ function work(dir) {
 }
 
 const base = process.env.CHECK_URL || 'http://127.0.0.1:3000'; const out = []; let bad = 0; const say = (s) => { console.log(s); out.push(s); };
-const measure = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
+const once = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
+const measure = (path, extra) => { try { return once(path, extra); } catch { return once(path, extra); } }; // the test browser sometimes hangs on a shared machine
 for (let i = 0; i < 40; i += 1) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
 for (const [name, path, extra] of [['home, phone', '/', []], ['home, computer', '/', ['--preset=desktop']], ['service, phone', '/services/web-development', []]]) {
   try {
