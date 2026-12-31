@@ -690,3 +690,6 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 .chat-in { animation: chatIn .32s cubic-bezier(.16,1,.3,1) both; } .chat-dim { animation: chatDim .25s ease both; } .chat-ico { animation: chatIco .22s ease both; }
 @keyframes chatIn { from { opacity: 0; transform: translateY(16px) scale(.97); } } @keyframes chatDim { from { opacity: 0; } } @keyframes chatIco { from { opacity: 0; transform: rotate(-90deg); } }
 @media (prefers-reduced-motion: reduce) { .chat-in, .chat-dim, .chat-ico { animation: none; } }
+
+/* 3D that lost the graphics card for a moment (story/lost.js) */
+canvas[data-lost] { visibility: hidden !important; }

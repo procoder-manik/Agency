@@ -15,6 +15,7 @@ import { Matrix4 } from 'three/src/math/Matrix4.js';
 import { FloatType, RGBAFormat, SRGBColorSpace, LinearFilter, LinearMipmapLinearFilter } from 'three/src/constants.js';
 import { BufferAttribute } from 'three/src/core/BufferAttribute.js';
 import { COUNT, ROWS, MOUTH, WALL, writeShape } from './shapes';
+import { hideWhileLost } from './lost';
 
 /* How each shape stands: turn, tilt, how much of its space it takes and a small lift. */
 const POSE = {
@@ -98,7 +99,7 @@ const idle = () => new Promise((r) => { (window.requestIdleCallback || ((f) => s
 /* names: the shapes in order. place(): where things are now, asked for on every frame. shots: addresses of client site pictures. */
 export async function createStage({ canvas, names, font, shots = [], still = false, small = false, onShot }) {
   const gl = new WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance', stencil: false });
-  gl.setClearColor(0x000000, 0); let dpr = Math.min(small ? 1.5 : 1.75, window.devicePixelRatio || 1); gl.setPixelRatio(dpr);
+  hideWhileLost(canvas); gl.setClearColor(0x000000, 0); let dpr = Math.min(small ? 1.5 : 1.75, window.devicePixelRatio || 1); gl.setPixelRatio(dpr);
   const rows = names.length * ROWS; const data = new Float32Array(COUNT * rows * 4); const info = [];
   for (let k = 0; k < names.length; k += 1) { info.push(writeShape(names[k], k, data, font)); if (k < names.length - 1) await idle(); } // a little at a time, so nothing on the page waits
   const tex = new DataTexture(data, COUNT, rows, RGBAFormat, FloatType); tex.needsUpdate = true;

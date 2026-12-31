@@ -11,6 +11,7 @@ import { Texture } from 'three/src/textures/Texture.js';
 import { Vector2 } from 'three/src/math/Vector2.js';
 import { Vector4 } from 'three/src/math/Vector4.js';
 import { LinearFilter, LinearMipmapLinearFilter } from 'three/src/constants.js';
+import { hideWhileLost } from './lost';
 
 const VERT = /* glsl */`
 uniform vec2 uGrid; uniform vec2 uSize; uniform vec2 uPoint; uniform float uOn; uniform vec2 uFrom; uniform float uFlip;
@@ -43,7 +44,7 @@ const picture = async (src) => {
 
 export function createTiles() {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .28s';
-  const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }); gl.setClearColor(0x160a3e, 1); gl.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+  const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }); hideWhileLost(canvas); gl.setClearColor(0x160a3e, 1); gl.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
   const box = new BoxGeometry(1, 1, 1); const geo = new InstancedBufferGeometry(); geo.setIndex(box.index); ['position', 'normal'].forEach((k) => geo.setAttribute(k, box.attributes[k]));
   const u = { uA: { value: null }, uB: { value: null }, uCutA: { value: new Vector4(0, 0, 1, 1) }, uCutB: { value: new Vector4(0, 0, 1, 1) }, uGrid: { value: new Vector2(24, 16) }, uSize: { value: new Vector2(1, 1) }, uPoint: { value: new Vector2() }, uOn: { value: 0 }, uFrom: { value: new Vector2() }, uFlip: { value: 0 } };
   const mesh = new Mesh(geo, new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u })); mesh.frustumCulled = false; const scene = new Scene(); scene.add(mesh); const cam = new PerspectiveCamera(28, 1, 1, 10000);
