@@ -43,10 +43,10 @@ export default function BuildScene({ heading, steps = [], project }) {
         <ol ref={list} data-noreveal className="lg:pb-[10vh]">
           {steps.map((s, i) => (
             <li key={s.title} data-k={i} className="flex min-h-[46vh] flex-col justify-center lg:min-h-[70vh]">
-              <div className={cn('transition-opacity duration-500', i === k ? 'opacity-100' : 'opacity-35')}>
+              <div className={cn('transition-opacity duration-500', i === k ? 'opacity-100' : 'opacity-[.65]')}>
                 <h3 className="text-[clamp(1.7rem,2.8vw,2.5rem)] font-medium">{i + 1}. {s.title}</h3>
                 <p className="mt-4 max-w-md text-[1.15rem] leading-relaxed">{s.body}</p>
-                {s.time && <p className="mt-4 text-muted">{s.time}</p>}
+                {s.time && <p className="mt-4">{s.time}</p>}
               </div>
             </li>
           ))}

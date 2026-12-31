@@ -92,7 +92,7 @@
   function follow() { var d = document.documentElement; w.style.setProperty('--mb', (mb + (d.hasAttribute('data-appbar') ? 72 : 0)) + 'px'); host.style.display = (d.hasAttribute('data-menu-open') && !w.classList.contains('open')) || d.hasAttribute('data-chat-open') ? 'none' : ''; }
   follow(); if (window.MutationObserver) new MutationObserver(follow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-appbar', 'data-menu-open', 'data-chat-open'] });
   var fab = document.createElement('button');
-  fab.type = 'button'; fab.className = 'fab tex'; fab.setAttribute('aria-label', 'Contact ' + (c.owner || 'NextGen')); fab.setAttribute('aria-expanded', 'false');
+  fab.type = 'button'; fab.className = 'fab tex'; fab.setAttribute('aria-label', 'Contact us, ' + (c.owner || 'NextGen')); fab.setAttribute('aria-expanded', 'false');
   fab.innerHTML = I.chat + '<em style="font-style:normal">Contact us</em>';
   var panel = null;
   w.appendChild(fab);

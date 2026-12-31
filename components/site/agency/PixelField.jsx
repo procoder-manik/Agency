@@ -11,7 +11,7 @@ export default function PixelField({ className, from = 'right', cell = 34, densi
   useEffect(() => {
     const cv = ref.current; const host = cv?.parentElement; const ctx = cv?.getContext('2d'); if (!ctx) return undefined;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; const gap = window.matchMedia('(hover: hover)').matches ? 32 : 60; // a slow glow needs fewer frames on phones
-    let cells = []; let cols = 0; let raf = 0; let on = false; let last = 0; let start = 0;
+    let cells = []; let cols = 0; let raf = 0; let on = false; let last = 0; let start = 0; let near = false;
     const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
     const build = () => {
       const w = cv.clientWidth; const h = cv.clientHeight; const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -45,9 +45,12 @@ export default function PixelField({ className, from = 'right', cell = 34, densi
     };
     build(); if (still) draw(1e6);
     const ro = new ResizeObserver(() => { build(); if (still) draw(1e6); }); ro.observe(cv);
-    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting && !still; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(loop); }); io.observe(cv);
+    let open = gap === 32 || document.readyState === 'complete'; let wait = 0; // on phones the squares light up once the page has opened
+    const go = () => { on = near && open && !still; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(loop); };
+    const ready = () => { wait = setTimeout(() => { open = true; go(); }, 500); }; if (!open) window.addEventListener('load', ready);
+    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; go(); }); io.observe(cv);
     if (!still && window.matchMedia('(hover: hover)').matches) host.addEventListener('pointermove', move, { passive: true });
-    return () => { on = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); host.removeEventListener('pointermove', move); };
+    return () => { on = false; clearTimeout(wait); window.removeEventListener('load', ready); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); host.removeEventListener('pointermove', move); };
   }, [cell, density, from]);
   return <canvas ref={ref} aria-hidden="true" className={cn('pointer-events-none absolute inset-0 h-full w-full', className)} />;
 }

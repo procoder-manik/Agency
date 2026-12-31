@@ -9,7 +9,7 @@ export default function ConceptGallery() {
   const [k, setK] = useState(0); const now = CONCEPTS[k];
   return (
     <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1.7fr_1fr]">
-      <a href={`/concepts/${now.slug}.html`} target="_blank" rel="noopener" className="group block overflow-hidden rounded-2xl bg-raised" aria-label={`Open the ${now.name} concept in a new tab`}>
+      <a href={`/concepts/${now.slug}.html`} target="_blank" rel="noopener" className="group block overflow-hidden rounded-2xl bg-raised" aria-label={`${now.idea} Try it: the ${now.name} concept, opens in a new tab`}>
         <span className="relative block aspect-[16/10] overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {CONCEPTS.map((c, i) => <img key={c.slug} src={`/concepts/${c.slug}.webp`} alt={i === k ? `${c.name}, a concept for a ${c.kind.toLowerCase()}` : ''} width="1120" height="700" loading="lazy" decoding="async" className={cn('absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.02]', i === k ? 'opacity-100' : 'opacity-0')} />)}

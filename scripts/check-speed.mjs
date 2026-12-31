@@ -1,13 +1,29 @@
 /* Speed, SEO and accessibility scores of a running site, measured with Lighthouse (used by the GitHub workflow, about a minute).
    Writes speed.txt. Fails only on what a slow test machine cannot cause: SEO, accessibility and layout jumps. */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+/* What the main thread really did, by kind of work (its own time only). */
+function work(dir) {
+  const file = readdirSync(dir).find((f) => /trace\.json$/.test(f)); if (!file) return '';
+  const ev = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8')).traceEvents; const main = ev.filter((e) => e.name === 'thread_name' && e.args?.name === 'CrRendererMain').map((e) => `${e.pid}:${e.tid}`);
+  const by = {}; ev.filter((e) => e.ph === 'X' && e.dur).forEach((e) => { const k = `${e.pid}:${e.tid}`; if (main.includes(k)) (by[k] ||= []).push(e); });
+  const list = Object.values(by).sort((a, b) => b.length - a.length)[0] || []; const own = {}; const stack = [];
+  list.sort((a, b) => a.ts - b.ts || b.dur - a.dur).forEach((e) => { while (stack.length && stack.at(-1).ts + stack.at(-1).dur <= e.ts) stack.pop(); if (stack.length) own[stack.at(-1).name].t -= e.dur; (own[e.name] ||= { t: 0, n: 0 }).t += e.dur; own[e.name].n += 1; stack.push(e); });
+  return Object.entries(own).sort((a, b) => b[1].t - a[1].t).slice(0, 14).map(([k, v]) => `${k} ${Math.round(v.t / 1000)} (${v.n})`).join(', ');
+}
 
 const base = process.env.CHECK_URL || 'http://127.0.0.1:3000'; const out = []; let bad = 0; const say = (s) => { console.log(s); out.push(s); };
+const measure = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
 for (let i = 0; i < 40; i += 1) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
 for (const [name, path, extra] of [['home, phone', '/', []], ['home, computer', '/', ['--preset=desktop']], ['service, phone', '/services/web-development', []]]) {
   try {
-    execFileSync('npx', ['lighthouse', base + path, '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 });
+    measure(path, extra);
+    if (name === 'home, phone') {
+      const runs = [readFileSync('lh.json', 'utf8')]; for (let i = 0; i < 2; i += 1) runs.push(measure(path, extra));
+      runs.sort((a, b) => JSON.parse(a).categories.performance.score - JSON.parse(b).categories.performance.score); say(`home, phone, three runs: ${runs.map((x) => Math.round(JSON.parse(x).categories.performance.score * 100)).join(', ')}`); writeFileSync('lh.json', runs[1]);
+      say(`   main thread, ms (times): ${work('latest-run')}`);
+    }
     const r = JSON.parse(readFileSync('lh.json', 'utf8')); const score = Object.fromEntries(Object.entries(r.categories).map(([k, c]) => [k, Math.round(c.score * 100)])); const val = (id) => r.audits[id]?.displayValue || '-';
     say(`${name}: ${Object.entries(score).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     say(`   first paint ${val('first-contentful-paint')}, largest paint ${val('largest-contentful-paint')}, blocked ${val('total-blocking-time')}, jumps ${val('cumulative-layout-shift')}, size ${val('total-byte-weight')}`);
