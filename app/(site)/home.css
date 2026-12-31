@@ -95,7 +95,8 @@
 .is-on .jr-press { animation: jrPress 2.6s .9s ease-in-out infinite; }
 .is-on .jr-msg { animation: jrMsg .6s cubic-bezier(.16,1,.3,1) both; } .is-on .jr-m2 { animation-delay: .7s; } .is-on .jr-m3 { animation-delay: 1.4s; }
 @keyframes jrPress { 0%, 60%, 100% { transform: none; } 72% { transform: scale(.95); } }
-@keyframes jrMsg { from { opacity: 0; transform: translateY(16px); } }
+/* Hidden, then there at full strength: a half-faded message is too pale to read. */
+@keyframes jrMsg { from { visibility: hidden; transform: translateY(16px) scale(.94); } }
 
 /* A website coming together */
 .bs-frame { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px rgb(var(--line)); }

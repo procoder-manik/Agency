@@ -15,7 +15,8 @@ function work(dir) {
 
 const base = process.env.CHECK_URL || 'http://127.0.0.1:3000'; const out = []; let bad = 0; const say = (s) => { console.log(s); out.push(s); };
 const once = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox --ignore-certificate-errors', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
-const measure = (path, extra) => { try { return once(path, extra); } catch { return once(path, extra); } }; // the test browser sometimes hangs on a shared machine
+// The test browser sometimes hangs on a shared machine, so a run that gave no result at all is tried again, three times at most. A low score is never tried again here.
+const measure = (path, extra) => { for (let n = 1; ; n += 1) { try { return once(path, extra); } catch (e) { say(`   ${path}: try ${n} gave no result (${e.signal || e.code || `exit ${e.status}`})`); if (n === 3) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000); } } };
 for (let i = 0; i < 40; i += 1) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
 /* Every kind of page, on a phone and on a computer. The workflow gives each machine its own part (GROUP of GROUPS), so all of it takes about a minute. */
 const PAGES = [['home', '/'], ['services', '/services'], ['service', '/services/web-development'], ['small service', '/services/brand-identity'], ['portfolio', '/portfolio'], ['project', '/portfolio/jslaw'], ['case studies', '/case-studies'], ['case study', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs'], ['pricing', '/pricing'],
