@@ -1,4 +1,4 @@
-/* Speed, SEO and accessibility scores of a running site, measured with Lighthouse (used by the GitHub workflow, about a minute).
+/* Speed, SEO and accessibility scores of a running site, measured with Lighthouse (used by the GitHub workflow).
    Writes speed.txt. Fails only on what a slow test machine cannot cause: SEO, accessibility and layout jumps. */
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,16 +17,21 @@ const base = process.env.CHECK_URL || 'http://127.0.0.1:3000'; const out = []; l
 const once = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
 const measure = (path, extra) => { try { return once(path, extra); } catch { return once(path, extra); } }; // the test browser sometimes hangs on a shared machine
 for (let i = 0; i < 40; i += 1) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-for (const [name, path, extra] of [['home, phone', '/', []], ['home, computer', '/', ['--preset=desktop']], ['service, phone', '/services/web-development', []]]) {
+/* Every kind of page, on a phone and on a computer. The workflow gives each machine its own part (GROUP of GROUPS), so all of it takes about a minute. */
+const PAGES = [['home', '/'], ['services', '/services'], ['service', '/services/web-development'], ['small service', '/services/brand-identity'], ['portfolio', '/portfolio'], ['project', '/portfolio/jslaw'], ['case studies', '/case-studies'], ['case study', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs'], ['pricing', '/pricing'],
+  ['contact', '/contact'], ['blog', '/blog'], ['article', '/blog/who-owns-your-domain-and-logins'], ['about', '/about'], ['platform', '/wix-design'], ['faq', '/faq'], ['help', '/help'], ['places', '/service-areas'], ['place page', '/service-areas/website-design-for-dentists-in-new-york']];
+const group = Number(process.env.GROUP || 0); const groups = Number(process.env.GROUPS || 9);
+const jobs = PAGES.filter((_, i) => i % groups === group).flatMap(([name, path]) => [[`${name}, phone`, path, []], [`${name}, computer`, path, ['--preset=desktop']]]);
+const perf = (raw) => JSON.parse(raw).categories.performance.score;
+for (const [name, path, extra] of jobs) {
   try {
-    measure(path, extra);
-    if (name === 'home, phone') {
-      const runs = [readFileSync('lh.json', 'utf8')]; for (let i = 0; i < 2; i += 1) runs.push(measure(path, extra));
-      runs.sort((a, b) => JSON.parse(a).categories.performance.score - JSON.parse(b).categories.performance.score); say(`home, phone, three runs: ${runs.map((x) => Math.round(JSON.parse(x).categories.performance.score * 100)).join(', ')}`); writeFileSync('lh.json', runs[1]);
-      say(`   main thread, ms (times): ${work('latest-run')}`);
-    }
+    const runs = [measure(path, extra)];
+    // one run on a shared machine can be unlucky: below 95 it is measured twice more and the middle one counts
+    if (perf(runs[0]) < 0.95) for (let i = 0; i < 2; i += 1) runs.push(measure(path, extra));
+    if (name === 'home, phone') say(`   main thread, ms (times): ${work('latest-run')}`);
+    runs.sort((x, y) => perf(x) - perf(y)); writeFileSync('lh.json', runs[runs.length >> 1]); if (runs.length > 1) say(`${name}, three runs: ${runs.map((x) => Math.round(perf(x) * 100)).join(', ')}`);
     const r = JSON.parse(readFileSync('lh.json', 'utf8')); const score = Object.fromEntries(Object.entries(r.categories).map(([k, c]) => [k, Math.round(c.score * 100)])); const val = (id) => r.audits[id]?.displayValue || '-';
-    say(`${name}: ${Object.entries(score).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    say(`SCORE ${name}: ${Object.entries(score).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     say(`   first paint ${val('first-contentful-paint')}, largest paint ${val('largest-contentful-paint')}, blocked ${val('total-blocking-time')}, jumps ${val('cumulative-layout-shift')}, size ${val('total-byte-weight')}`);
     const low = Object.values(r.audits).filter((a) => a.score !== null && a.score < 0.9 && !['informative', 'notApplicable', 'manual', 'error'].includes(a.scoreDisplayMode));
     low.forEach((a) => say(`   - ${a.id}: ${a.title} ${a.displayValue || ''} ${(a.details?.items || []).slice(0, 4).map((x) => x.node?.selector || x.url || '').filter(Boolean).join(' | ').slice(0, 400)}`));
@@ -36,7 +41,7 @@ for (const [name, path, extra] of [['home, phone', '/', []], ['home, computer', 
     say(`   long tasks: ${rows('long-tasks').slice(0, 8).map((x) => `${Math.round(x.duration)} ms at ${Math.round(x.startTime)} ${String(x.url).split('/').pop()}`).join(' | ')}`);
     say(`   console: ${rows('errors-in-console').slice(0, 5).map((x) => `${x.source} ${x.description} ${x.sourceLocation?.url || ''}`.slice(0, 220)).join(' | ')}`);
     say(`   contrast: ${rows('color-contrast').slice(0, 14).map((x) => `${(x.node?.nodeLabel || '').slice(0, 30)} [${(x.node?.explanation || '').match(/contrast of [\d.]+ \([^)]*\)/)?.[0] || ''}]`).join(' | ')}`);
-    if (score.seo < 90 || score.accessibility < 90 || (r.audits['cumulative-layout-shift']?.numericValue || 0) > 0.1) { bad += 1; say('   FAIL: too low'); }
+    if (score.seo < 95 || score.accessibility < 95 || (r.audits['cumulative-layout-shift']?.numericValue || 0) > 0.1) { bad += 1; say('   FAIL: too low'); }
   } catch (e) { bad += 1; say(`${name}: could not be measured, ${e.message.slice(0, 200)}`); }
 }
 writeFileSync('speed.txt', `${out.join('\n')}\n`); process.exit(bad ? 1 : 0);

@@ -1,7 +1,14 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Quote } from 'lucide-react';
 import { getProjects, getPosts, getCategories, getServicesWithPackages, getApps, getSettings, getCaseStudies, getForm, getPitchSites } from '@/lib/data';
-import CaseStudyCard from '../CaseStudyCard';
+import CaseGrid from '../CaseGrid';
+import PageHead from '../agency/PageHead';
+import PxFrame from '../agency/PxFrame';
+import ClosingBand from '../agency/ClosingBand';
+import NextChapter from '../agency/NextChapter';
+import { Facts } from '../agency/Story';
+import { headShots } from '@/lib/img';
 import { caseStudiesOn } from '@/lib/features';
 import { renderMarkdown } from '@/lib/markdown';
 import { videoEmbed, cn, forPricing } from '@/lib/utils';
@@ -17,7 +24,6 @@ import Cards from '../cards/Cards';
 import Timeline from '../Timeline';
 import AppCard from '../AppCard';
 import PitchCardsLive from '../PitchCardsLive';
-import Icon from '../Icon';
 import HtmlBlock from '../HtmlBlock';
 import Reveal from '../Reveal';
 import VideoShowcase from '../VideoShowcase';
@@ -25,7 +31,7 @@ import VideoShowcase from '../VideoShowcase';
 const BG = { surface: 'bg-surface/50 border-y border-line', grid: 'grid-paper', accent: '' };
 const ext = (h = '') => /^https?:/.test(h);
 const Btn = ({ b, primary, light }) => (b?.label && b?.href
-  ? <Link href={b.href} target={ext(b.href) ? '_blank' : undefined} className={light ? (primary ? 'btn bg-white text-[#0C1526] hover:bg-white/90' : 'btn border border-white/40 text-white hover:bg-white/10') : primary ? 'btn-primary' : 'btn-ghost'}>{b.label}{primary && <ArrowRight size={16} />}</Link>
+  ? <Link href={b.href} target={ext(b.href) ? '_blank' : undefined} className={light ? (primary ? 'btn bg-white text-[#160A3E] hover:bg-[#E9E2FF]' : 'btn-ghost') : primary ? 'btn-primary' : 'btn-ghost'}>{b.label}{primary && !light && <ArrowRight size={16} />}</Link>
   : null);
 const Head = ({ heading, intro, center }) => (heading || intro ? (
   <div className={cn('mb-12', center && 'text-center')}>
@@ -33,7 +39,8 @@ const Head = ({ heading, intro, center }) => (heading || intro ? (
     {intro && <p className={cn('lede mt-4', center && 'mx-auto')}>{intro}</p>}
   </div>) : null);
 
-export default async function Blocks({ blocks = [], atTop = true }) {
+/* shape: the 3D shape beside the first title. chapter: this page's address when it is a part of the site's story (NextChapter.jsx). */
+export default async function Blocks({ blocks = [], atTop = true, shape = 'mark', chapter }) {
   const list = blocks.filter((b) => b && !b.hidden && b.type);
   if (!list.length) return null;
   const need = new Set(list.map((b) => b.type));
@@ -42,23 +49,29 @@ export default async function Blocks({ blocks = [], atTop = true }) {
     need.has('apps') ? getApps() : [], need.has('faq') || need.has('testimonials') ? getSettings('home') : {},
   ]);
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
-  const ctx = { catMap, services, apps, home };
-  return <>{list.map((b, i) => <Block key={i} b={b} first={atTop && i === 0} ctx={ctx} />)}</>;
+  const top = atTop && list[0].type === 'hero' && !list[0].image && shape === 'browser' ? headShots(await getProjects()) : [];
+  const ctx = { catMap, services, apps, home, shape, top };
+  const end = chapter ? (list[list.length - 1].type === 'cta' ? list.length - 1 : list.length) : -1; // the next chapter comes before the closing panel
+  return <>{list.map((b, i) => <Fragment key={i}>{i === end && <NextChapter from={chapter} />}<Block b={b} first={atTop && i === 0} ctx={ctx} /></Fragment>)}{end === list.length && <NextChapter from={chapter} />}</>;
 }
 
 async function Block({ b, first, ctx }) {
   const wrap = (children, cls = '') => (
-    <section id={b.anchor || (b.type === 'pitchSites' ? 'websites' : undefined)} className={cn('relative', first && b.type === 'hero' ? 'pb-20 pt-36 sm:pt-44' : 'py-16 sm:py-24', BG[b.background], cls)}>
+    <section id={b.anchor || (b.type === 'pitchSites' ? 'websites' : undefined)} className={cn('relative', first ? 'pb-16 pt-36 sm:pt-44' : 'py-16 sm:py-24', BG[b.background], cls)}>
       <div className="shell relative">{children}</div>
     </section>
   );
   switch (b.type) {
     case 'hero': {
+      if (first) return (
+        <PageHead title={b.heading} intro={b.text} shape={b.image ? undefined : ctx.shape} shots={ctx.top} aside={b.image ? <PxFrame src={b.image} eager /> : undefined}>
+          {(b.primary?.label || b.secondary?.label) && <div className="mt-9 flex flex-wrap gap-3"><Btn b={b.primary} primary light /><Btn b={b.secondary} light /></div>}
+        </PageHead>);
       const c = b.align === 'center';
       return wrap(
         <div className={cn('grid items-center gap-12', b.image && !c && 'lg:grid-cols-[1.2fr_1fr]')}>
           <div className={cn(c && 'mx-auto max-w-4xl text-center')}>
-            {first ? <h1 className="h-display">{b.heading}</h1> : <h2 className="h-display">{b.heading}</h2>}
+            <h2 className="h-display">{b.heading}</h2>
             {b.text && <p className={cn('mt-6 max-w-2xl text-lg text-muted sm:text-xl', c && 'mx-auto')}>{b.text}</p>}
             <div className={cn('mt-9 flex flex-wrap gap-3', c && 'justify-center')}><Btn b={b.primary} primary /><Btn b={b.secondary} /></div>
           </div>
@@ -83,7 +96,6 @@ async function Block({ b, first, ctx }) {
       const tmpl = b.template || (b.type === 'steps' ? 'numbered' : 'service');
       const items = (b.items || []).map((x) => ({ ...x, meta: x.meta || x.time }));
       return wrap(<>
-        {b.eyebrow && <p className="mb-4 font-mono text-[0.78rem] uppercase tracking-[0.2em] text-signal">{b.eyebrow}</p>}
         <Head heading={b.heading} intro={b.intro} />
         <Cards cfg={{ ...b, template: tmpl, columns: b.columns || (b.type === 'steps' ? '4' : '3'), items }} /></>);
     }
@@ -92,9 +104,7 @@ async function Block({ b, first, ctx }) {
     case 'stats':
       return wrap(<>
         <Head heading={b.heading} />
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
-          {(b.items || []).map((s, k) => <div key={k} className="bg-base p-7"><dd className="font-display text-4xl font-bold tracking-tight text-ink">{s.value}</dd><dt className="mt-2 text-sm text-muted">{s.label}</dt></div>)}
-        </dl></>);
+        <Facts big items={(b.items || []).map((s) => [s.label, s.value])} /></>);
     case 'projects': {
       const all = await getProjects(b.source === 'featured' ? { featured: true } : {});
       return wrap(<>
@@ -116,7 +126,7 @@ async function Block({ b, first, ctx }) {
     case 'caseStudies': {
       if (!caseStudiesOn(await getSettings('site'))) return null;
       const cs = (await getCaseStudies()).slice(0, b.count || 3);
-      return cs.length ? wrap(<><Head heading={b.heading} intro={b.intro} /><div className="space-y-6"><CaseStudyCard c={cs[0]} variant="feature" />{cs.length > 1 && <div className="grid gap-6 md:grid-cols-2">{cs.slice(1).map((c) => <CaseStudyCard key={c.slug} c={c} />)}</div>}</div></>) : null;
+      return cs.length ? wrap(<><Head heading={b.heading} intro={b.intro} /><CaseGrid list={cs} /></>) : null;
     }
     case 'pitchSites': {
       const sites = await getPitchSites({ all: b.source === 'all', limit: b.count || 6 });
@@ -125,7 +135,7 @@ async function Block({ b, first, ctx }) {
         {(b.viewAll ?? b.layout === 'carousel') && <div className="mt-14 flex justify-center"><Link href={b.viewAllHref || '/portfolio#websites'} className="btn-primary">{b.viewAllLabel || 'View all websites'} <ArrowRight size={16} /></Link></div>}</>);
     }
     case 'apps':
-      return ctx.apps.length ? wrap(<><Head heading={b.heading} intro={b.intro} /><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{ctx.apps.map((a) => <AppCard key={a.slug} app={a} />)}</div></>) : null;
+      return ctx.apps.length ? wrap(<><Head heading={b.heading} intro={b.intro} /><div className="grid gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3">{ctx.apps.map((a) => <AppCard key={a.slug} app={a} />)}</div></>) : null;
     case 'testimonials': {
       const items = b.useSite ? ctx.home.testimonials?.items || [] : b.items || [];
       return wrap(<>
@@ -154,8 +164,7 @@ async function Block({ b, first, ctx }) {
       return v ? wrap(<div className="relative">
         {(b.heading || b.caption) && (
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-signal backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-signal" />{b.eyebrow || 'Intro video'}</span>
-            {b.heading && <h2 className="h-section mt-5">{b.heading}</h2>}
+            {b.heading && <h2 className="h-section">{b.heading}</h2>}
             {b.caption && <p className="lede mx-auto mt-4">{b.caption}</p>}
           </div>
         )}
@@ -168,15 +177,7 @@ async function Block({ b, first, ctx }) {
     }
     case 'cta':
       return (
-        <section id={b.anchor || undefined} className="px-3 py-12 sm:px-5">
-          <div className="relative mx-auto max-w-shell overflow-hidden rounded-2xl tex tex-signal tex-lg px-6 py-16 text-white sm:px-14 sm:py-20">
-            <div className="grid-paper pointer-events-none absolute inset-0 opacity-30 [--grid:255_255_255]" />
-            <div className="relative grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
-              <div><h2 className="h-section max-w-[16ch] text-white">{b.heading}</h2>{b.body && <p className="mt-5 max-w-lg text-lg text-white/80">{b.body}</p>}</div>
-              <div className="flex flex-wrap gap-3 lg:justify-end"><Btn b={b.primary} primary light /><Btn b={b.secondary} light /></div>
-            </div>
-          </div>
-        </section>);
+        <ClosingBand id={b.anchor || undefined} heading={b.heading} text={b.body} label={b.primary?.label || ''} href={b.primary?.href || '/contact'} second={b.secondary?.label && b.secondary?.href ? b.secondary : undefined} />);
     case 'contactForm': {
       const svcs = await getServicesWithPackages();
       return wrap(<div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]"><div><h2 className="h-section">{b.heading}</h2>{b.intro && <p className="lede mt-5">{b.intro}</p>}</div><ContactForm services={svcs.map((s) => s.name)} /></div>);

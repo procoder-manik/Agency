@@ -18,7 +18,7 @@ if (process.argv[2] === 'prepare') {
   await db.collection('pages').insertOne({ builtin: 'home', slug: '__home', title: 'Home', trashedAt: null, blocks: ['hero', 'wall', 'beforeAfter', 'services', 'siteCheck', 'assistant', 'cta'].map((part) => ({ type: 'core', part })) });
 } else {
   let health = {}; for (let i = 0; i < 40; i++) { try { health = await (await fetch(`${process.env.CHECK_URL}/api/health`)).json(); if (health.database) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-  const mark = await db.collection('settings').findOne({ key: 'migrations' }); check(mark?.data?.workV10 && mark.data.storyV11, `applied (${JSON.stringify(health).slice(0, 200)})`);
+  const mark = await db.collection('settings').findOne({ key: 'migrations' }); check(mark?.data?.workV10 && mark.data.storyV11 && mark.data.seoV12, `applied (${JSON.stringify(health).slice(0, 200)})`);
   const rows = Object.fromEntries((await db.collection('projects').find().toArray()).map((p) => [p.slug, p]));
   check(ADDED.filter((s) => s !== 'nima').every((s) => rows[s]?.published && rows[s].scrollImage.startsWith('/work-shots/')), 'new client sites added');
   check(!rows.nima, 'a site that was already saved under another name is not added twice');

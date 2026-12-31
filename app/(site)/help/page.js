@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Search, Globe, Workflow, Wrench, Gauge, ShieldCheck, CreditCard, User, Server, HelpCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getKnowledge, getSettings, getPageSeo, getSystemPage } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import SystemSections from '@/components/site/SystemSections';
@@ -12,15 +12,15 @@ import { siteUrl } from '@/lib/utils';
 import JsonLd from '@/components/site/JsonLd';
 import HelpSearch from '@/components/site/HelpSearch';
 import PageHead from '@/components/site/agency/PageHead';
+import { Go } from '@/components/site/agency/PxFrame';
 import ClosingBand from '@/components/site/agency/ClosingBand';
 
-const ICONS = { Search, Globe, Workflow, Wrench, Gauge, ShieldCheck, CreditCard, User, Server, HelpCircle };
 
 export const dynamic = 'force-static';
 export const revalidate = 600;
 
 export async function generateMetadata() {
-  return seoMeta(await getPageSeo('help'), { title: 'Help center', description: 'Search answers about web design, SEO, automation, maintenance, pricing, billing and how we work together.', path: '/help' , ogKind: 'page' });
+  return seoMeta(await getPageSeo('help'), { title: 'Help center: websites, SEO, billing', description: 'Search answers about web design, SEO, automation, maintenance, pricing, billing and how we work together.', path: '/help' , ogKind: 'page' });
 }
 
 /* Every answer taught in Admin > AI IQ (with "Show in the Help center" on) becomes an article here, grouped by topic. */
@@ -36,29 +36,31 @@ export default async function HelpPage() {
       <SystemSections layout={layoutOf('help', sp)} tops={['search']} parts={{
         search: (b) => (
           <>
-            <PageHead title={b.heading || 'How can we help?'} intro={fill(b.text || 'Answers about every service, from price and timelines to billing and support. {count} answers and counting.', { count: articles.length })} />
+            <PageHead title={b.heading || 'How can we help?'} intro={fill(b.text || 'Answers about every service, from price and timelines to billing and support. {count} answers and counting.', { count: articles.length })} shape="question" />
             <section className="relative z-10 pb-14 pt-12"><div className="shell max-w-5xl"><HelpSearch index={index} /></div></section>
           </>
         ),
         topics: () => (
             <section className="pb-20">
               <div className="shell max-w-5xl">
-                <h2 className="mb-6 text-xl font-semibold text-ink">Browse by topic</h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {topics.map((t) => { const Ic = ICONS[t.icon] || HelpCircle; return (
-                    <Link key={t.slug} href={`/help/topic/${t.slug}`} className="group flex flex-col rounded-2xl border border-line bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-signal hover:shadow-[0_30px_60px_-40px_rgb(var(--signal))]">
-                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-signal/15 text-signal"><Ic size={21} /></span>
-                      <h3 className="mt-5 text-lg font-semibold text-ink">{t.name}</h3>
-                      <p className="mt-1.5 flex-1 text-sm text-muted">{t.articles.slice(0, 2).map((a) => a.question).join(' · ')}</p>
-                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-signal">{t.articles.length} article{t.articles.length === 1 ? '' : 's'}<ArrowRight size={14} className="transition group-hover:translate-x-1" /></span>
-                    </Link>
-                  ); })}
+                <h2 className="h-part mb-8">Browse by topic</h2>
+                <div className="grid gap-x-8 sm:grid-cols-2">
+                  {topics.map((t) => (
+                    <div key={t.slug} className="row-card group">
+                      <div className="min-w-0">
+                        <h3 className="pic-name"><Link href={`/help/topic/${t.slug}`} className="pic-link">{t.name}</Link></h3>
+                        <p className="pic-meta">{t.articles.length} answer{t.articles.length === 1 ? '' : 's'}</p>
+                        <p className="pic-text">{t.articles[0]?.question}</p>
+                      </div>
+                      <Go />
+                    </div>
+                  ))}
                 </div>
 
                 {popular.length > 0 && (<>
-                  <h2 className="mb-5 mt-16 text-xl font-semibold text-ink">Popular questions</h2>
-                  <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">
-                    {popular.map((a) => <li key={a.slug}><Link href={`/help/${a.slug}`} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-raised/60"><span><span className="block text-xs text-signal">{a.topic}</span><span className="font-medium text-ink">{a.question}</span></span><ArrowRight size={16} className="shrink-0 text-muted" /></Link></li>)}
+                  <h2 className="h-part mb-6 mt-20">Popular questions</h2>
+                  <ul className="bst-list !mt-0 !max-w-none">
+                    {popular.map((a) => <li key={a.slug}><Link href={`/help/${a.slug}`} ><span>{a.question}</span><em className="hidden sm:block">{a.topic}</em><ArrowRight size={18} className="ml-auto sm:ml-0" aria-hidden="true" /></Link></li>)}
                   </ul>
                 </>)}
               </div>

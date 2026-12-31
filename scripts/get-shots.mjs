@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const from = [`https://raw.githubusercontent.com/procoder-manik/Agency/${process.env.SHOTS_REF || 'main'}/public`, 'https://agency-pink-nine.vercel.app'];
 try {
   const text = ['lib/agency-content.js', 'lib/agency-catalogue.js'].map((f) => readFileSync(join(root, f), 'utf8')).join('\n');
-  const all = [...new Set(text.match(/\/work-shots\/[\w-]+\.webp/g) || [])].flatMap((p) => [p, p.replace('.webp', '-top.webp')]);
+  const all = [...new Set(text.match(/\/work-shots\/[\w-]+\.webp/g) || [])].flatMap((p) => [p, p.replace('.webp', '-top.webp'), p.replace('.webp', '-card.webp')]);
   const todo = all.filter((p) => !existsSync(join(root, 'public', p))); const missed = []; const want = todo.length; const end = Date.now() + 240000;
   mkdirSync(join(root, 'public/work-shots'), { recursive: true });
   const get = async (p) => {

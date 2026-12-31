@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, ChevronRight } from 'lucide-react';
 import { getKnowledge, getSettings } from '@/lib/data';
-import { seoMeta } from '@/lib/seo';
+import { seoMeta, fillText, fitTitle } from '@/lib/seo';
 import { buildGraph, crumbs } from '@/lib/schema';
 import { buildHelp, snippet } from '@/lib/help';
 import { siteUrl } from '@/lib/utils';
 import JsonLd from '@/components/site/JsonLd';
+import PageHead from '@/components/site/agency/PageHead';
+import ClosingBand from '@/components/site/agency/ClosingBand';
+import { Go } from '@/components/site/agency/PxFrame';
 import HelpSearch from '@/components/site/HelpSearch';
 
 export const dynamic = 'force-static';
@@ -16,7 +18,7 @@ export async function generateMetadata(props) {
   const { slug } = await props.params;
   const t = buildHelp(await getKnowledge()).topics.find((x) => x.slug === slug);
   if (!t) return {};
-  return seoMeta({}, { title: `${t.name}: Help center`, description: snippet(`Answers about ${t.name.toLowerCase()}. ${t.articles.slice(0, 3).map((a) => a.question).join(' ')}`, 155), path: `/help/topic/${slug}` , ogKind: 'page' });
+  return seoMeta({}, { title: fitTitle(`${t.name}: Help center`), description: fillText(snippet(`Answers about ${t.name.toLowerCase()}. ${t.articles.slice(0, 3).map((a) => a.question).join(' ')}`, 155), 'Short answers from the people who do the work.', 'Prices, timelines and support included.'), path: `/help/topic/${slug}` , ogKind: 'page' });
 }
 
 export default async function HelpTopic(props) {
@@ -28,20 +30,15 @@ export default async function HelpTopic(props) {
   return (
     <>
       <JsonLd builtin="help" data={buildGraph(site, [crumbs([['Home', '/'], ['Help center', '/help'], [t.name, `/help/topic/${t.slug}`]]), { '@type': 'CollectionPage', name: `${t.name}: Help center`, url: `${siteUrl()}/help/topic/${t.slug}` }])} />
-      <section className="pb-24 pt-36 sm:pt-44">
-        <div className="shell max-w-3xl">
-          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-muted"><Link href="/help" className="hover:text-ink">Help center</Link><ChevronRight size={14} /><span className="text-ink">{t.name}</span></nav>
-          <h1 className="h-section">{t.name}</h1>
-          <p className="lede mt-4">{t.articles.length} answer{t.articles.length === 1 ? '' : 's'} in this topic.</p>
-          <div className="mt-8"><HelpSearch index={index} size="sm" /></div>
-          <ul className="mt-10 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">
-            {t.articles.map((a) => (
-              <li key={a.slug}><Link href={`/help/${a.slug}`} className="group flex items-start gap-4 px-6 py-5 transition hover:bg-raised/60"><span className="min-w-0 flex-1"><span className="block font-semibold text-ink">{a.question}</span><span className="mt-1 block text-sm leading-relaxed text-muted">{snippet(a.answer, 170)}</span></span><ArrowRight size={16} className="mt-1.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-signal" /></Link></li>
-            ))}
-          </ul>
-          <div className="mt-12 text-center"><Link href="/help" className="text-sm font-medium text-signal hover:underline">Back to all topics</Link></div>
+      <PageHead title={t.name} intro={`${t.articles.length} answer${t.articles.length === 1 ? '' : 's'} in this topic.`} crumbs={[['Home', '/'], ['Help center', '/help'], [t.name, `/help/topic/${t.slug}`]]} />
+      <section className="shell max-w-5xl py-14 sm:py-20">
+        <HelpSearch index={index} size="sm" />
+        <h2 className="sr-only">Answers</h2>
+        <div className="mt-10 grid gap-x-8 sm:grid-cols-2">
+          {t.articles.map((a) => <div key={a.slug} className="row-card group"><div className="min-w-0"><h3 className="pic-name"><Link href={`/help/${a.slug}`} className="pic-link">{a.question}</Link></h3><p className="pic-text">{snippet(a.answer, 170)}</p></div><Go /></div>)}
         </div>
       </section>
+      <ClosingBand heading="Did not find your answer?" text="Ask the chat or send a message. We reply within one working day." label="Ask us" second={{ label: 'All topics', href: '/help' }} />
     </>
   );
 }

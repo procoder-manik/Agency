@@ -2,13 +2,16 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { sized } from '@/lib/img';
+import { whenUsed } from '@/lib/when-used';
 
 /* A browser frame whose full-page screenshot scrolls slowly on hover (or focus/tap).
    Speed is tied to distance so short and long pages move at the same pace. */
-export default function ScrollShot({ src, alt, url, direction = 'down', accent, className, aspect = 'aspect-[4/3]', speed = 220, auto = false, chrome = true, eager = false, width = 800 }) {
+export default function ScrollShot({ src, alt, url, direction = 'down', accent, className, aspect = 'aspect-[4/3]', speed = 220, auto = false, chrome = true, eager = false, width = 800, cover }) {
   const frame = useRef(null); const img = useRef(null);
   const [state, setState] = useState({ y: direction === 'up' ? null : 0, dur: 0 });
   const [loaded, setLoaded] = useState(false);
+  const [full, setFull] = useState(!cover); // with a cover, the long picture is only fetched once somebody uses the page
+  useEffect(() => (cover ? whenUsed(() => setFull(true)) : undefined), [cover]);
 
   const maxShift = () => {
     const f = frame.current, i = img.current; if (!f || !i) return 0;
@@ -44,10 +47,12 @@ export default function ScrollShot({ src, alt, url, direction = 'down', accent, 
         </div>
       )}
       <div ref={frame} className={cn('relative overflow-hidden bg-raised', aspect)}>
-        {!loaded && <div className="absolute inset-0 bg-gradient-to-b from-raised to-surface" />}
-        {src && (
+        {!loaded && !cover && <div className="absolute inset-0 bg-gradient-to-b from-raised to-surface" />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {cover && <img src={cover} alt={alt || ''} fetchPriority="high" decoding="async" className="absolute left-0 top-0 h-full w-full object-cover object-top" />}
+        {src && full && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img ref={img} src={sized(src, width)} alt={alt || ''} onLoad={onLoad} loading={eager ? 'eager' : 'lazy'} decoding="async"
+          <img ref={img} src={sized(src, width)} alt={cover ? '' : alt || ''} onLoad={onLoad} loading={eager ? 'eager' : 'lazy'} decoding="async"
             className={cn('absolute left-0 top-0 w-full transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0')}
             style={{ transform: state.y == null ? undefined : `translate3d(0, ${state.y}px, 0)`, transition: `transform ${state.dur}s ${state.dur > 2 ? 'linear' : 'cubic-bezier(.16,1,.3,1)'}, opacity .5s` }} />
         )}

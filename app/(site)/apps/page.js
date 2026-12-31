@@ -18,7 +18,7 @@ export const dynamic = 'force-static';
 export const revalidate = 600;
 
 export async function generateMetadata() {
-  return seoMeta(await getPageSeo('apps'), { title: 'Products', description: 'Apps and SaaS tools built by NextGen Agency.', path: '/apps' , ogKind: 'page' });
+  return seoMeta(await getPageSeo('apps'), { title: 'Web apps and SaaS products we build', description: 'The apps and SaaS tools our own team designs, builds and runs, and what it costs to have one built for your business.', path: '/apps' , ogKind: 'page' });
 }
 
 export default async function AppsPage() {
@@ -28,9 +28,9 @@ export default async function AppsPage() {
     <>
       <JsonLd builtin="apps" data={buildGraph(site, [crumbs([['Home', '/'], ['Products', '/apps']]), ...apps.map((a) => ({ '@type': 'SoftwareApplication', name: a.name, description: a.tagline, url: a.landing ? `${process.env.NEXT_PUBLIC_SITE_URL || ''}/${a.landing}` : a.url || undefined, applicationCategory: a.category || 'BusinessApplication', operatingSystem: 'Web', author: { '@id': `${process.env.NEXT_PUBLIC_SITE_URL || ''}/#person` } }))])} />
       <SystemSections layout={layoutOf('apps', sp)} tops={['intro']} parts={{
-        intro: (b) => <PageHead title={b.heading || home.apps?.heading || 'Products'} intro={b.text || home.apps?.intro} />,
+        intro: (b) => <PageHead title={b.heading || home.apps?.heading || 'Products'} intro={b.text || home.apps?.intro} shape="phone" />,
         list: () => (<>
-          <section className="pb-28 pt-16"><div className="shell">
+          <section className="pb-28 pt-14 sm:pt-20"><div className="shell">
             {apps.length ? <AppsGrid apps={apps.map(({ slug, category }) => ({ slug, category }))} cards={apps.map((a) => <AppCard key={a.slug} app={a} />)} />
               : <p className="max-w-3xl font-display text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight text-ink">Our first products are still in the workshop. The same team builds software for clients today.</p>}
           </div></section>

@@ -32,22 +32,84 @@ jobs:
       - run: |
           set -o pipefail; rm -rf public/work-shots
           npm run build 2>&1 | tee build.txt
-          N=$(git ls-files public/work-shots | wc -l); M=$(ls public/work-shots | wc -l); echo "$M of $N screenshots"; [ "$M" -ge 178 ]
+          N=$(git ls-files public/work-shots | wc -l); M=$(ls public/work-shots | wc -l); echo "$M of $N screenshots"; [ "$M" -ge 267 ]
         env: { SHOTS_REF: '${{ github.sha }}' }
       - run: |
           (npm start > server.log 2>&1 &)
           node scripts/check-empty-build.mjs > empty-build.txt 2>&1; code=$?
           cat empty-build.txt; echo "----" >> empty-build.txt; tail -80 server.log >> empty-build.txt; tail -40 server.log
           exit $code
-      # Lighthouse scores for the home page and a service page.
-      - run: npm i --no-save --no-audit --no-fund lighthouse@12 && node scripts/check-speed.mjs
       - name: Keep the report
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           [ -f empty-build.txt ] || { echo "the build failed"; tail -120 build.txt; } > empty-build.txt
           gh release upload hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }} empty-build.txt --clobber || true
-          [ ! -f speed.txt ] || gh release upload hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }} speed.txt --clobber || true
+  # The site as it is online today: no database, starter content. Built once, then measured on several machines at the same time.
+  live-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env: { NEXT_PUBLIC_SITE_URL: 'https://www.nextgenagency.co' }
+      - run: tar czf site.tgz --exclude=.next/cache .next
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: site.tgz, retention-days: 1, compression-level: 0 }
+  # Titles, descriptions, canonicals, headings, links and structured data of every page.
+  pages:
+    needs: live-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { NEXT_PUBLIC_SITE_URL: 'https://www.nextgenagency.co' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: { name: site }
+      - run: |
+          tar xzf site.tgz; (npm start > server.log 2>&1 &)
+          node scripts/check-pages.mjs || { tail -30 server.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: report-pages, path: pages.txt, retention-days: 7 }
+  # Lighthouse, on a phone and on a computer, for every kind of page.
+  speed:
+    needs: live-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { group: [0, 1, 2, 3, 4, 5, 6, 7, 8] } }
+    env: { NEXT_PUBLIC_SITE_URL: 'https://www.nextgenagency.co', GROUP: '${{ matrix.group }}', GROUPS: '9' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund && npm i --no-save --no-audit --no-fund lighthouse@12
+      - uses: actions/download-artifact@v4
+        with: { name: site }
+      - run: tar xzf site.tgz; (npm start > server.log 2>&1 &) ; node scripts/check-speed.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'report-speed-${{ matrix.group }}', path: speed.txt, retention-days: 7 }
+  report:
+    needs: [pages, speed]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'report-*', path: reports }
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          cat reports/report-speed-*/speed.txt > all.txt || true
+          { echo "commit $GITHUB_SHA"; grep -h '^SCORE' all.txt | sort; echo; cat all.txt; } > speed.txt; cp reports/report-pages/pages.txt pages.txt || true
+          grep '^SCORE' speed.txt; grep '^FAIL' pages.txt || true
+          for f in speed.txt pages.txt; do [ -f "$f" ] && gh release upload hosting-${{ github.ref_name == 'main' && 'latest' || 'preview' }} "$f" --clobber || true; done
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 25

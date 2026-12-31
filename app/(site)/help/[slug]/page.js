@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getKnowledge, getSettings } from '@/lib/data';
 import { seoMeta } from '@/lib/seo';
 import { buildGraph, crumbs, faqNode } from '@/lib/schema';
@@ -8,6 +8,8 @@ import { buildHelp, snippet, indexable } from '@/lib/help';
 import { renderMarkdown } from '@/lib/markdown';
 import { siteUrl } from '@/lib/utils';
 import JsonLd from '@/components/site/JsonLd';
+import PageHead from '@/components/site/agency/PageHead';
+import ClosingBand from '@/components/site/agency/ClosingBand';
 import HelpSearch from '@/components/site/HelpSearch';
 
 export const dynamic = 'force-static';
@@ -32,25 +34,19 @@ export default async function HelpArticle(props) {
   return (
     <>
       <JsonLd builtin="help" data={buildGraph(site, [crumbs([['Home', '/'], ['Help center', '/help'], [a.topic, `/help/topic/${a.topicSlug}`], [a.question, `/help/${a.slug}`]]), faqNode([{ q: a.question, a: a.answer }]), { '@type': 'WebPage', name: a.question, url: `${siteUrl()}/help/${a.slug}`, inLanguage: 'en' }])} />
-      <article className="pb-24 pt-36 sm:pt-44">
-        <div className="shell max-w-3xl">
-          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-muted"><Link href="/help" className="hover:text-ink">Help center</Link><ChevronRight size={14} /><Link href={`/help/topic/${a.topicSlug}`} className="hover:text-ink">{a.topic}</Link></nav>
-          <h1 className="h-section">{a.question}</h1>
-          <div className="mt-8 rounded-2xl border border-line bg-surface/60 p-6 sm:p-8">
-            {a.answer.split(/\n{2,}/).map((p, i) => <p key={i} className="text-[1.08rem] leading-[1.75] text-body first:mt-0 [&:not(:first-child)]:mt-4">{p}</p>)}
-          </div>
+      <article>
+        <PageHead title={a.question} crumbs={[['Home', '/'], ['Help center', '/help'], [a.topic, `/help/topic/${a.topicSlug}`], ['This answer', `/help/${a.slug}`]]} />
+        <div className="shell max-w-3xl py-14 sm:py-20">
+          {a.answer.split(/\n{2,}/).map((p, i) => <p key={i} className="text-[1.25rem] leading-[1.65] text-ink [&:not(:first-child)]:mt-5">{p}</p>)}
           {body && <div className="prose-site prose-lg mt-10" dangerouslySetInnerHTML={{ __html: body }} />}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/40 p-6">
-            <div><p className="font-semibold text-ink">Still not sure?</p><p className="mt-0.5 text-sm text-muted">Tell us about your project. We reply within one working day.</p></div>
-            <Link href="/contact" className="btn-primary">Ask us <ArrowRight size={16} /></Link>
-          </div>
           {related.length > 0 && (<>
-            <h2 className="mb-4 mt-14 text-lg font-semibold text-ink">More in {a.topic}</h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">{related.map((r) => <li key={r.slug}><Link href={`/help/${r.slug}`} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-raised/60"><span className="font-medium text-ink">{r.question}</span><ArrowRight size={15} className="shrink-0 text-muted" /></Link></li>)}</ul>
+            <h2 className="h-part mt-16">More in {a.topic}</h2>
+            <ul className="bst-list !max-w-none">{related.map((x) => <li key={x.slug}><Link href={`/help/${x.slug}`}><span>{x.question}</span><ArrowRight size={18} className="ml-auto" aria-hidden="true" /></Link></li>)}</ul>
           </>)}
-          <div className="mt-12"><p className="mb-3 text-sm font-medium text-ink">Search the Help center</p><HelpSearch index={index} size="sm" /></div>
+          <div className="mt-14"><h2 className="mb-4 text-[1.25rem] font-medium text-ink">Search the Help center</h2><HelpSearch index={index} size="sm" /></div>
         </div>
       </article>
+      <ClosingBand heading="Still not sure?" text="Tell us about your project. We reply within one working day." label="Ask us" second={{ label: 'See the prices', href: '/pricing' }} />
     </>
   );
 }

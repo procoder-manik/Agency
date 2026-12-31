@@ -9,6 +9,7 @@ import { widgetConfig } from '@/lib/quick-contact';
 import BackToTop from '@/components/site/BackToTop';
 import CodeInjector from '@/components/site/CodeInjector';
 import Motion from '@/components/site/Motion';
+import TileHover from '@/components/site/agency/TileHover';
 import RefTracker from '@/components/site/RefTracker';
 import VisitBeacon from '@/components/site/VisitBeacon';
 import PitchBeacon from '@/components/site/PitchBeacon';
@@ -51,6 +52,7 @@ export default async function SiteLayout({ children }) {
       <Footer site={site} nav={{ ...navigation, footerColumns }} pages={navigation.showPagesInFooter ? pages.filter((p) => p.showInFooter && !inColumns(p)) : []} apps={navigation.showAppsInFooter ? apps : []} />
       <Integrations cfg={integrations} />
       <Motion />
+      <TileHover />
       <RefTracker />
       <VisitBeacon />
       <PitchBeacon />

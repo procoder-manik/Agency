@@ -22,10 +22,10 @@ export function Card({ t, it, i = 0, link = 'Learn more' }) {
   const icon = it.icon || SERVICE_ICONS[i % SERVICE_ICONS.length];
   switch (t) {
     case 'numbered': return (
-      <div className="card tex-soft group flex h-full flex-col p-8 transition duration-500 hover:-translate-y-1 hover:border-signal/40">
-        <span className="font-display text-[4.2rem] font-bold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(var(--signal)/.75)]" aria-hidden>{String(it.number || i + 1).padStart(2, '0')}</span>
-        <h3 className="mt-8 font-display text-xl font-bold text-ink">{it.title}</h3>
-        <p className="mt-3 flex-1 text-[0.97rem] leading-relaxed text-muted">{it.body}</p>
+      <div className="line-card">
+        <span className="line-num" aria-hidden="true">{it.number || i + 1}</span>
+        <h3>{it.title}</h3>
+        <p className="flex-1">{it.body}</p>
         {it.meta && <p className={cn('mt-7 text-muted/80', MONO)}>{it.meta}</p>}
       </div>);
     case 'image': return (
@@ -59,9 +59,9 @@ export function Card({ t, it, i = 0, link = 'Learn more' }) {
         </figcaption>
       </figure>);
     case 'row': return (
-      <div className="group flex h-full gap-4 rounded-2xl border border-line bg-surface/50 p-5 transition duration-500 hover:border-signal/40 hover:bg-surface">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-signal/12 text-signal transition group-hover:bg-signal group-hover:text-white"><Icon name={icon} size={19} /></span>
-        <span><h3 className="font-display font-bold text-ink">{it.title}</h3><p className="mt-1 text-[0.92rem] leading-relaxed text-muted">{it.body}</p></span>
+      <div className="line-card !flex-row gap-5">
+        <span className="line-num"><Icon name={icon} size={19} /></span>
+        <div><h3 className="!mt-0">{it.title}</h3><p>{it.body}</p></div>
       </div>);
     case 'glass': return (
       <div className="group relative h-full rounded-2xl bg-gradient-to-br from-signal/50 via-line to-signal2/40 p-px transition duration-500 hover:-translate-y-1">
@@ -90,10 +90,10 @@ export function Card({ t, it, i = 0, link = 'Learn more' }) {
         {it.href && <Link href={it.href} className={cn('mt-7 justify-center', it.tag ? 'btn bg-white text-[#0f1b3d] hover:bg-white/90' : 'btn-primary')}>{it.linkLabel || 'Choose plan'}</Link>}
       </div>);
     default: return ( // service
-      <div className="card tex-soft group flex h-full flex-col p-8 transition duration-500 hover:-translate-y-1 hover:border-signal/40 hover:shadow-[0_24px_60px_-30px_rgb(var(--signal)/.5)]">
-        <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-gradient-to-br from-signal to-signal2 text-white shadow-[0_12px_26px_-12px_rgb(var(--signal))] transition duration-500 group-hover:scale-105"><Icon name={icon} size={22} /></span>
-        <h3 className="mt-7 font-display text-[1.35rem] font-bold leading-snug tracking-tight text-ink">{it.title}</h3>
-        <p className="mt-3 flex-1 text-[1rem] leading-relaxed text-muted">{it.body}</p>
+      <div className="line-card">
+        <span className="line-num"><Icon name={icon} size={20} /></span>
+        <h3>{it.title}</h3>
+        <p className="flex-1">{it.body}</p>
         <More it={it} label={link} />
       </div>);
   }

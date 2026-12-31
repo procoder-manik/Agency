@@ -1,65 +1,38 @@
 import Link from 'next/link';
-import { ArrowUpRight, ArrowRight, Clock3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { sized } from '@/lib/img';
-import { btnInk } from '@/lib/btn-ink';
+import PxFrame, { Go } from './agency/PxFrame';
+
+const GLOW = ['#00CFFF', '#4B5BFF', '#8B45FF', '#E04BFF'];
+const glow = (s = '') => GLOW[[...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 4];
 
 export function Metric({ m, big, light }) {
   return (
     <div>
-      <p className={cn('font-display font-bold leading-none tracking-tight', big ? 'text-[2rem] sm:text-[2.4rem]' : 'text-2xl', light ? 'text-white' : 'text-ink')}>{m.after || m.value}</p>
-      {m.before && m.after && <p className={cn('mt-2 text-xs', light ? 'text-white/60' : 'text-muted')}>from <span className="line-through decoration-1">{m.before}</span></p>}
-      <p className={cn('mt-1.5 text-sm leading-snug', light ? 'text-white/80' : 'text-muted')}>{m.label}</p>
+      <p className={cn('font-display font-medium leading-none tracking-[-0.03em]', big ? 'text-[2.2rem] sm:text-[2.8rem]' : 'text-[1.9rem]', light ? 'text-white' : 'text-ink')}>{m.after || m.value}</p>
+      {m.before && m.after && <p className={cn('mt-2 text-sm', light ? 'text-white/70' : 'text-muted')}>from <span className="line-through decoration-1">{m.before}</span></p>}
+      <p className={cn('mt-1.5 text-[0.95rem] leading-snug', light ? 'text-white/80' : 'text-muted')}>{m.label}</p>
     </div>
   );
 }
 
-function Cover({ c, className }) {
+/* One client's story on a dark panel: how it was, how it is now, and the site leaning in from the side.
+   variant "feature" = the full width, default = a card in a grid. */
+export default function CaseStudyCard({ c, variant, flip }) {
+  const metrics = (c.metrics || []).filter((m) => m.label && (m.after || m.value)).slice(0, 3); const wide = variant === 'feature';
+  const was = c.challengeIntro || (c.challenges || [])[0]?.title; const now = c.resultsIntro || (metrics[0] && `${metrics[0].after || metrics[0].value} ${metrics[0].label}`);
   return (
-    <div className={cn('relative overflow-hidden bg-raised', className)}>
-      {(c.cover || c.scrollImage)
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={sized(c.cover || c.scrollImage, 1100)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.05]" />
-        : <div className="grid-paper h-full w-full" />}
-      <div className="absolute left-4 top-4 flex items-center gap-2 rounded-md bg-white py-1.5 pl-1.5 pr-3 text-sm font-semibold text-[#160A3E]">
-        {c.clientLogo
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img loading="lazy" decoding="async" src={c.clientLogo} alt="" className="h-6 w-6 rounded-full bg-white object-contain p-0.5" />
-          : <span className="grid h-6 w-6 place-items-center rounded-[4px] text-[11px] text-white" style={{ background: c.accent }}>{c.client?.[0]}</span>}
-        {c.client}
-      </div>
-    </div>
-  );
-}
-
-/* variant "feature" = large horizontal card, default = grid card */
-export default function CaseStudyCard({ c, variant }) {
-  const metrics = (c.metrics || []).filter((m) => m.label && (m.after || m.value)).slice(0, 3);
-  const href = `/case-studies/${c.slug}`;
-  if (variant === 'feature') return (
-    <Link href={href} className="pcard group grid overflow-hidden lg:grid-cols-[1.1fr_1fr]" style={{ '--ta': c.accent || '#2563EB' }}>
-      <Cover c={c} className="m-2.5 mb-0 aspect-[16/11] rounded-2xl lg:mb-2.5 lg:aspect-auto lg:min-h-[420px]" />
-      <div className="flex flex-col p-7 sm:p-10">
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className="chip">{c.industry}</span>
-          {c.duration && <span className="chip"><Clock3 size={12} />{c.duration}</span>}
+    <article data-theme="dark" className={cn('case group', wide ? 'case-wide' : 'case-slim', flip && 'case-flip')} style={{ '--c': glow(c.slug) }}>
+      <div className="case-pic"><PxFrame src={c.scrollImage || c.cover} site={Boolean(c.scrollImage)} alt={`${c.client} website`} aspect={wide ? 'aspect-[16/12]' : 'aspect-[16/11]'} /></div>
+      <div className="case-text">
+        <p className="case-who"><i aria-hidden="true" />{c.client}<span>{[c.industry, c.duration].filter(Boolean).join(', ')}</span></p>
+        <h3 className="case-title"><Link href={`/case-studies/${c.slug}`} className="pic-link">{c.title}</Link></h3>
+        {wide && c.summary && <p className="mt-5 max-w-[34rem] text-[1.08rem] leading-relaxed">{c.summary}</p>}
+        {was && now && <dl className="case-turn"><div><dt>Before</dt><dd>{was}</dd></div><div><dt>Now</dt><dd>{now}</dd></div></dl>}
+        <div className="case-foot">
+          {metrics.length > 0 && <div className="case-num">{metrics.slice(0, wide ? 3 : 2).map((m) => <p key={m.label}><b>{m.after || m.value}</b> {m.label}</p>)}</div>}
+          <Go />
         </div>
-        <h3 className="mt-5 text-[1.7rem] font-semibold leading-tight sm:text-[2rem]">{c.title}</h3>
-        <p className="mt-4 text-[1rem] text-muted">{c.summary}</p>
-        {metrics.length > 0 && <div className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-3">{metrics.map((m, i) => <Metric key={i} m={m} />)}</div>}
-        <span className="mt-auto pt-8"><span className="pbtn !px-5 !py-3 !text-[0.95rem]" style={btnInk(c.accent)}>Read the case study <ArrowRight size={17} /></span></span>
       </div>
-    </Link>
-  );
-  return (
-    <Link href={href} className="pcard group flex h-full flex-col overflow-hidden" style={{ '--ta': c.accent || '#2563EB' }}>
-      <Cover c={c} className="m-2.5 mb-0 aspect-[16/10] rounded-2xl" />
-      <div className="flex flex-1 flex-col p-6">
-        <p className="text-sm text-muted">{c.industry}{c.duration ? `, ${c.duration}` : ''}</p>
-        <h3 className="mt-2 text-xl font-semibold leading-snug">{c.title}</h3>
-        {metrics[0] && <div className="tex tex-accent mt-5 rounded-2xl p-4"><Metric m={metrics[0]} light /></div>}
-        <span className="mt-auto pt-6"><span className="pbtn" style={btnInk(c.accent)}>Read case study <ArrowUpRight size={15} /></span></span>
-      </div>
-    </Link>
+    </article>
   );
 }

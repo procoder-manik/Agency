@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { seoMeta } from '@/lib/seo';
+import { seoMeta, fillText } from '@/lib/seo';
 import { getPosts, getCategories, getSettings } from '@/lib/data';
 import BlogIndex from '@/components/site/BlogIndex';
 import JsonLd from '@/components/site/JsonLd';
@@ -12,7 +12,7 @@ export async function generateMetadata(props) {
   const params = await props.params;
   const [cats, seo] = await Promise.all([getCategories(), getSettings('seo')]);
   const c = cats.find((x) => x.slug === params.slug);
-  return c ? seoMeta({ ...c, seoNoindex: c.seoNoindex || seo.defaults?.noindexCategories }, { title: `${c.name} articles`, description: c.description, path: `/blog/category/${c.slug}`, ogKind: 'post', ogSub: c.name }) : {};
+  return c ? seoMeta({ ...c, seoNoindex: c.seoNoindex || seo.defaults?.noindexCategories }, { title: `${c.name}: articles for business owners`, description: fillText(c.description, 'Short articles for business owners, written by the people who do the work.', 'Many can be read in English and in Bangla.'), path: `/blog/category/${c.slug}`, ogKind: 'post', ogSub: c.name }) : {};
 }
 
 export default async function CategoryPage(props) {

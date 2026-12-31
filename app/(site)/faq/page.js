@@ -15,7 +15,7 @@ export const dynamic = 'force-static';
 export const revalidate = 600;
 
 export async function generateMetadata() {
-  return seoMeta(await getPageSeo('faq'), { title: 'Frequently asked questions', description: 'Answers about web design, SEO, automation, maintenance, pricing, timelines and payment.', path: '/faq' , ogKind: 'page' });
+  return seoMeta(await getPageSeo('faq'), { title: 'Frequently asked questions', description: 'Short answers about web design, SEO, automation and maintenance: what it costs, how long it takes, how you pay and what you own.', path: '/faq' , ogKind: 'page' });
 }
 
 /* Every answer you teach the chatbot in Admin > AI IQ (with "Show on the FAQ page" on) appears here, grouped by service. */
@@ -31,7 +31,7 @@ export default async function FaqPage() {
       <SystemSections layout={layoutOf('faq', sp)} tops={['main']} parts={{
         main: (b) => (
           <>
-            <PageHead title={b.heading || 'Frequently asked questions'} intro={b.text || 'Straight answers about every service, from price and timelines to payment and support. Cannot find yours? Ask the chat or send a message.'} />
+            <PageHead title={b.heading || 'Frequently asked questions'} intro={b.text || 'Straight answers about every service, from price and timelines to payment and support. Cannot find yours? Ask the chat or send a message.'} shape="question" />
             <section className="pb-24 pt-14"><div className="shell max-w-4xl"><FaqExplorer groups={groups} /></div></section>
           </>
         ),

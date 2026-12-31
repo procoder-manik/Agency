@@ -1,18 +1,18 @@
 import Link from 'next/link';
 import { seoMeta } from '@/lib/seo';
-import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { getServicesWithPackages, getAllSettings, getPageSeo, getSystemPage } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import SystemSections from '@/components/site/SystemSections';
 import { layoutOf, pageLive } from '@/lib/system-pages';
 
-import { PackageGrid } from '@/components/site/PricingTabs';
 import Faq from '@/components/site/Faq';
-import Icon from '@/components/site/Icon';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs, catalogNode, faqNode } from '@/lib/schema';
 import { PAYMENT_METHODS } from '@/lib/options';
 import PageHead from '@/components/site/agency/PageHead';
+import NextChapter from '@/components/site/agency/NextChapter';
+import PriceChapters from '@/components/site/agency/PriceChapters';
 import PriceFinder from '@/components/site/agency/PriceFinder';
 import SectionHead from '@/components/site/SectionHead';
 import { priceNeeds } from '@/lib/price-needs';
@@ -30,7 +30,7 @@ export const dynamic = 'force-static';
 export const revalidate = 600;
 
 export async function generateMetadata() {
-  return seoMeta(await getPageSeo('pricing'), { title: 'Pricing and packages', description: 'Web design, SEO, automation and maintenance packages with clear starting prices. Pay by bKash, Nagad, Rocket, card, bank, PayPal or Payoneer.', path: '/pricing' , ogKind: 'page' });
+  return seoMeta(await getPageSeo('pricing'), { title: 'Web design and SEO pricing', description: 'Web design, SEO, automation and maintenance packages with clear starting prices. Pay by bKash, Nagad, Rocket, card, bank, PayPal or Payoneer.', path: '/pricing' , ogKind: 'page' });
 }
 
 export default async function PricingPage() {
@@ -42,10 +42,10 @@ export default async function PricingPage() {
       <JsonLd builtin="pricing" data={buildGraph(site, [crumbs([['Home', '/'], ['Pricing', '/pricing']]), catalogNode(services), faqNode(home.faq?.items)])} />
       <SystemSections layout={layoutOf('pricing', sp)} tops={['intro']} parts={{
         intro: (b) => (
-          <PageHead title={b.heading || 'Packages and pricing'} intro={b.text || 'Every package with its starting price. You get a written quote before any work begins.'} aside={methods.length > 0 && (
-            <div className="lg:justify-self-end lg:text-right">
+          <PageHead title={b.heading || 'Packages and pricing'} intro={b.text || 'Every package with its starting price. You get a written quote before any work begins.'} shape="tag" aside={methods.length > 0 && (
+            <div>
               <p>Pay with</p>
-              <div className="mt-3 flex flex-wrap gap-2 lg:justify-end">{methods.map((m) => <span key={m.id} className="chip"><span className="h-2 w-2 rounded-[2px]" style={{ background: m.color }} />{m.name}</span>)}</div>
+              <div className="mt-3 flex flex-wrap gap-2">{methods.map((m) => <span key={m.id} className="chip"><span className="h-2 w-2 rounded-[2px]" style={{ background: m.color }} />{m.name}</span>)}</div>
             </div>
           )} />
         ),
@@ -63,27 +63,14 @@ export default async function PricingPage() {
             </div>
           </section>
         ),
-        packages: () => (<>
-            <nav className="shell border-t border-line pb-14 pt-16" aria-label="Jump to service">
-              <h2 className="h-section">Every package</h2>
-              <div className="mt-8 flex flex-wrap gap-2">{services.map((s) => <a key={s.slug} href={`#${s.slug}`} className="chip px-3.5 py-2 text-[0.95rem] hover:text-signal">{s.name}</a>)}</div>
-            </nav>
-            {services.map((s) => (
-              <section key={s.slug} id={s.slug} className="border-t border-line py-20">
-                <div className="shell">
-                  <div className="mb-10 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
-                    <div className="flex items-start gap-4">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-signal/15 text-signal"><Icon name={s.icon} size={22} /></span>
-                      <div><h2 className="h-section text-[clamp(1.8rem,3.4vw,2.6rem)]">{s.name}</h2>{s.page !== false && <Link href={`/services/${s.slug}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-signal hover:underline">What is included <ArrowRight size={15} /></Link>}</div>
-                    </div>
-                    <p className="lede md:ml-auto md:text-right">{s.summary}</p>
-                  </div>
-                  <PackageGrid packages={s.packages} lay={home.pricing || {}} />
-                </div>
-              </section>
-            ))}
-        </>),
-        help: (b) => (
+        packages: () => (
+          <section className="section"><div className="shell">
+            <h2 className="h-section max-w-[14ch]">Every price, in order</h2>
+            <p className="lede mt-5">From the first logo to the monthly care. Open a service to see its packages.</p>
+            <div className="mt-14 border-t border-line pt-[clamp(2.4rem,5vw,4.4rem)]"><PriceChapters services={services} /></div>
+          </div></section>
+        ),
+        help: (b) => (<>
             <section className="section border-t border-line">
               <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr]">
                 <div>
@@ -95,6 +82,7 @@ export default async function PricingPage() {
                 <Faq items={home.faq?.items} />
               </div>
             </section>
+            <NextChapter from="/pricing" /></>
         ),
       }} />
     </>

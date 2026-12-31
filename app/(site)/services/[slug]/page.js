@@ -1,12 +1,14 @@
 import { notFound } from 'next/navigation';
 import InquiryContext from '@/components/site/InquiryContext';
-import { seoMeta } from '@/lib/seo';
-import { getService, getServicePages, getProjects, getCaseStudies, getPitchSites, getSettings, getApps } from '@/lib/data';
+import { seoMeta, fitTitle, fillText } from '@/lib/seo';
+import { fromPrice } from '@/lib/from-price';
+import { getService, getServicePages, getProjects, getCaseStudies, getPitchSites, getSettings, getApps, getAllPages } from '@/lib/data';
 import ServiceView from '@/components/site/ServiceView';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs, faqNode } from '@/lib/schema';
 import { caseStudiesOn } from '@/lib/features';
 import { siteUrl } from '@/lib/utils';
+import { specialsOf } from '@/lib/related';
 
 export const dynamic = 'force-static'; // the 404 page reads headers(); without this a build with an empty database makes every page here answer 500
 export const revalidate = 600;
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const s = await getService(slug);
   if (!s) return {};
-  return seoMeta(s, { title: s.headline || s.name, description: s.summary || s.tagline, image: s.cover, path: `/services/${s.slug}`, ogKind: 'page', ogSub: s.group || 'Service', ogAccent: s.accent });
+  return seoMeta(s, { title: fitTitle(s.from && s.name.length < 6 && `${s.name} services: packages and prices`, s.from && s.name.length < 22 && `${s.name}: packages and prices`, s.name), description: fillText(s.summary || s.tagline, s.from ? `${fromPrice(s.from)}, with a written quote before any work begins.` : 'You get a written quote before any work begins.', 'We reply within one working day.'), image: s.cover, path: `/services/${s.slug}`, ogKind: 'page', ogSub: s.group || 'Service', ogAccent: s.accent });
 }
 
 const low = (x) => String(x || '').toLowerCase();
@@ -39,8 +41,8 @@ export default async function ServicePage({ params }) {
   const { slug } = await params;
   const s = await getService(slug);
   if (!s) notFound();
-  const [site, list, projects, cases, sites, apps] = await Promise.all([
-    getSettings('site'), getServicePages(), getProjects(), getCaseStudies(), s.showPitch ? getPitchSites({ all: true, limit: 60 }) : [], s.showApps ? getApps() : [],
+  const [site, list, projects, cases, sites, apps, pages] = await Promise.all([
+    getSettings('site'), getServicePages(), getProjects(), getCaseStudies(), s.showPitch ? getPitchSites({ all: true, limit: 60 }) : [], s.showApps ? getApps() : [], getAllPages(),
   ]);
   const cats = (s.pitchCategories || []).map(low).filter(Boolean);
   const pitch = sites.filter((x) => !cats.length || cats.includes(low(x.category))).slice(0, 6);
@@ -62,7 +64,7 @@ export default async function ServicePage({ params }) {
         },
         faqNode((s.faqs || []).filter((f) => f.q && f.a)),
       ])} />
-      <ServiceView s={s} projects={relatedProjects(s, projects)} cases={caseList} pitch={pitch} apps={apps.slice(0, 6)} others={others} />
+      <ServiceView s={s} projects={relatedProjects(s, projects)} cases={caseList} pitch={pitch} apps={apps.slice(0, 6)} others={others} specials={specialsOf(s.slug, pages)} />
     </>
   );
 }

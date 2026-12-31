@@ -1,33 +1,27 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { fmtDate, readingTime } from '@/lib/utils';
-import { sized } from '@/lib/img';
 import PostCover from './agency/PostCover';
+import PxFrame, { Go } from './agency/PxFrame';
 
+/* One article. large: the first one on the blog, picture beside the text. */
 export default function PostCard({ post: p, cats = {}, large }) {
   const c = cats[p.category];
   return (
-    <article className={`pcard group ${large ? 'grid lg:grid-cols-[1.35fr_1fr]' : 'flex h-full flex-col'}`} style={/^#[0-9a-f]{6}$/i.test(c?.color || '') ? { '--ta': c.color } : undefined}>
-      <Link href={`/blog/${p.slug}`} aria-label={p.title} className={`pframe block ${large ? 'aspect-[16/9] lg:mb-2.5 lg:mr-0 lg:aspect-auto lg:min-h-[25rem]' : 'aspect-[16/10]'}`}>
-        {p.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={sized(p.cover, large ? 1400 : 800)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />
-        ) : (
-          <PostCover post={p} title={false} />
-        )}
-      </Link>
-      <div className={`flex flex-1 flex-col ${large ? 'p-6 sm:p-10' : 'p-5 sm:p-6'}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-        {c && <Link href={`/blog/category/${c.slug}`} className="relative z-10 inline-flex items-center gap-1.5 font-medium text-ink hover:text-signal"><span className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.name}</Link>}
-        <span>{fmtDate(p.publishedAt, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-        <span>{readingTime(p.content)} min read</span>
-        {p.bn?.title && p.bn?.content && <Link href={`/blog/${p.slug}/bn`} lang="bn" hrefLang="bn" className="relative z-10 font-medium text-signal hover:underline">বাংলা</Link>}
-      </div>
-      <h3 className={`mt-2 font-semibold ${large ? '!mt-4 text-[1.9rem] sm:text-[2.4rem]' : 'text-[1.3rem]'}`}>
-        <Link href={`/blog/${p.slug}`} className="transition group-hover:text-signal">{p.title}</Link>
-      </h3>
-      {p.excerpt && <p className="mt-2 line-clamp-3 text-muted">{p.excerpt}</p>}
-      <span className="mt-auto pt-5"><Link href={`/blog/${p.slug}`} className="pbtn" aria-label={`Read ${p.title}`}>Read article <ArrowUpRight size={15} /></Link></span>
+    <article className={`pic-card group ${large ? 'pic-wide' : ''}`}>
+      <PxFrame src={p.cover} width={large ? 1200 : 800} aspect={large ? 'aspect-[16/10]' : 'aspect-[16/10]'} eager={large}>{p.cover ? null : <PostCover post={p} title={false} />}</PxFrame>
+      <div className="pic-cap">
+        <div className="min-w-0">
+          <p className="post-meta">
+            {c && <Link href={`/blog/category/${c.slug}`}><i style={{ background: c.color }} aria-hidden="true" />{c.name}</Link>}
+            <span>{fmtDate(p.publishedAt, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+            <span>{readingTime(p.content)} min read</span>
+            {p.bn?.title && p.bn?.content && <Link href={`/blog/${p.slug}/bn`} lang="bn" hrefLang="bn">বাংলা</Link>}
+          </p>
+          <h3 className="pic-name"><Link href={`/blog/${p.slug}`} className="pic-link">{p.title}</Link></h3>
+          {p.excerpt && <p className="pic-text">{p.excerpt}</p>}
+          {large && <Go />}
+        </div>
+        {!large && <Go />}
       </div>
     </article>
   );

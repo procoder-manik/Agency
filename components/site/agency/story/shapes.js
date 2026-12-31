@@ -170,7 +170,57 @@ function shield() {
   return { cubes: [...b.done(8 / H, { ox: (-W / 2 + 0.5) * (8 / H), oy: -3.9, oz: -0.5 }), ...ring] };
 }
 
-const BUILD = { field, letters, browser, pin, megaphone, chat, shield, mark: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(150, 3, [-7, 8.5, -6, 6.5, -6, 2.6], { min: 0.1, max: 0.34, big: 0.12, dim: 0.7 })] }; },
+/* ---------- Results: bars that grow, and the line over them ---------- */
+function chart() {
+  const b = block(); const tall = [5, 8, 7, 12, 15, 21];
+  tall.forEach((h, i) => { for (let x = 0; x < 4; x += 1) for (let y = 0; y < h; y += 1) for (let z = 0; z < 4; z += 1) b.set(i * 6 + x, y, z, ramp([CYAN, INDIGO, VIOLET, PINK], (i / 5) * 0.8 + (y / 21) * 0.2), { glow: y === h - 1 ? 0.22 : 0 }); });
+  for (let x = -1; x < 35; x += 1) for (let z = -1; z < 6; z += 1) b.set(x, -1, z, '#3A2A8C');
+  const dots = [[1.5, 9], [7.5, 12], [13.5, 11], [19.5, 16], [25.5, 19], [31.5, 25]]; const line = [];
+  for (let i = 0; i < 5; i += 1) for (let t = 0; t < 9; t += 1) { const k = t / 9; line.push({ x: dots[i][0] + (dots[i + 1][0] - dots[i][0]) * k, y: dots[i][1] + (dots[i + 1][1] - dots[i][1]) * k, big: t === 0 }); }
+  line.push({ x: 31.5, y: 25, big: true });
+  const p = 0.285; return { cubes: [...b.done(p, { ox: -16.8 * p, oy: -11.5 * p }), ...line.map((v, i) => ({ x: (v.x - 16.8) * p, y: (v.y - 11.5) * p, z: 0.9, s: v.big ? 0.42 : 0.2, c: rgb(WHITE), light: 1, kind: DOT, a: i * 0.16, b: 0, glow: 0.35 })), ...dust(50, 12, [-6, 6, -3, 5, -4, 3])] };
+}
+
+/* ---------- Questions: one large question mark ---------- */
+function question(font) {
+  const W = 26; const H = 34; const b = block();
+  const cells = raster(W, H, (g) => { g.fillStyle = '#fff'; g.font = `600 46px ${font}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('?', W / 2, H - 1); });
+  for (const [x, y] of cells) for (let z = 0; z < 5; z += 1) { const low = y < 8; b.set(x, y, z, low ? CYAN : z === 4 ? ramp([VIOLET, '#C13BFF', PINK], y / H) : '#4A2FB8', low ? { glow: 0.25, kind: WAVE, a: 0, b: 0.35 } : {}); }
+  const p = 0.255; return { cubes: [...b.done(p, { ox: (-W / 2 + 0.5) * p, oy: (-H / 2 + 0.5) * p }), ...dust(90, 14, [-6, 6, -4.5, 4.5, -4, 3])] };
+}
+
+/* ---------- Prices: a tag with the price on it ---------- */
+function tag(font) {
+  const W = 34; const H = 21; const b = block();
+  const cells = raster(W, H, (g) => { g.beginPath(); g.moveTo(8, 0.5); g.lineTo(32, 0.5); g.quadraticCurveTo(33.6, 0.5, 33.6, 2.2); g.lineTo(33.6, 18.8); g.quadraticCurveTo(33.6, 20.5, 32, 20.5); g.lineTo(8, 20.5); g.lineTo(0.6, 12.2); g.quadraticCurveTo(-0.4, 10.5, 0.6, 8.8); g.closePath(); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(7, 10.5, 2.1, 0, 7); g.fill(); });
+  for (const [x, y] of cells) for (let z = 0; z < 3; z += 1) b.set(x, y, z, z === 2 ? ramp([CYAN, INDIGO, VIOLET, PINK], (x / W) * 0.75 + (y / H) * 0.25) : '#31208A');
+  const sum = raster(W, H, (g) => { g.fillStyle = '#fff'; g.font = `600 18px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 20.6, 11.4); });
+  for (const [x, y] of sum) for (let z = 3; z < 5; z += 1) b.set(x, y, z, WHITE, { glow: 0.3 });
+  const p = 0.295; const cord = Array.from({ length: 46 }, (_, i) => { const t = i / 45; return { x: -4.0 - Math.sin(t * 3.1) * 1.5 + t * 1.2, y: t * 4.1, z: 0.3 + Math.sin(t * 6.28) * 0.5, s: 0.17, c: ramp([WHITE, CYAN], t), light: 1, kind: STILL, a: 0, b: 0, glow: 0.2 }; });
+  return { cubes: [...b.done(p, { ox: (-W / 2 + 0.5) * p + 0.3, oy: (-H / 2 + 0.5) * p - 0.4 }), ...cord, ...dust(80, 16, [-6, 6, -4.5, 4.5, -4, 3])] };
+}
+
+/* ---------- Articles: a page that is being written ---------- */
+function article() {
+  const W = 23; const H = 29; const b = block(); const line = (y, from, to, c, more) => { for (let x = from; x < to; x += 1) b.set(x, y, 2, c, more); };
+  for (let x = 0; x < W; x += 1) for (let y = 0; y < H; y += 1) { const fold = x - (W - 6) + (y - (H - 6)); if (x > W - 7 && y > H - 7 && fold > 5) continue; const flap = x > W - 7 && y > H - 7; for (let z = 0; z < 2; z += 1) b.set(x, y, z, flap ? '#B9AEFF' : z ? '#F1EDFF' : VIOLET); }
+  for (let y = 23; y < 26; y += 1) line(y, 2, 14, '#6228EE');
+  for (let y = 13; y < 21; y += 1) for (let x = 2; x < W - 2; x += 1) b.set(x, y, 2, y - 13 < 2 + Math.round(2.4 + 2.4 * Math.sin(x * 0.62)) ? ramp([CYAN, INDIGO, VIOLET, PINK], x / W) : '#D8CEFB', { glow: 0.05 });
+  [10, 7, 4].forEach((y, i) => { const end = [W - 2, W - 5, 11][i]; for (let x = 2; x < end; x += 1) if ((x + i) % 6) b.set(x, y, 2, '#7A6BC4', { kind: DOT, a: i * 1.3 + x * 0.12, b: 0 }); });
+  for (let y = 3; y < 6; y += 1) for (let z = 2; z < 4; z += 1) b.set(12, y, z, CYAN, { glow: 0.5 }); // where the next word goes
+  const p = 0.285; return { cubes: [...b.done(p, { ox: (-W / 2 + 0.5) * p, oy: (-H / 2 + 0.5) * p }), ...dust(90, 18, [-6, 6, -4.5, 4.5, -4, 3])] };
+}
+
+/* ---------- Software: a phone with its apps ---------- */
+function phone() {
+  const W = 17; const H = 31; const b = block();
+  const cells = raster(W, H, (g) => { g.beginPath(); g.roundRect(0.1, 0.1, W - 0.2, H - 0.2, 3.4); g.fill(); }); const inside = new Set(cells.map(([x, y]) => `${x},${y}`));
+  for (const [x, y] of cells) { const rim = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !inside.has(`${x + i},${y + j}`)); for (let z = 0; z < (rim ? 4 : 3); z += 1) b.set(x, y, z, rim ? ramp([CYAN, INDIGO, VIOLET, PINK], (x + y) / (W + H)) : z === 2 ? mix(rgb('#2A1A6B'), rgb('#4A38B0'), y / H) : NIGHT); }
+  for (let r = 0; r < 4; r += 1) for (let c = 0; c < 3; c += 1) { const n = r * 3 + c; const wide = r === 0; if (wide && c) continue; for (let x = 0; x < (wide ? 11 : 3); x += 1) for (let y = 0; y < 3; y += 1) for (let z = 3; z < 5; z += 1) b.set(3 + c * 4 + x, 22 - r * 5 + y, z, wide ? WHITE : [CYAN, VIOLET, PINK, BLUE, '#C13BFF', INDIGO, PINK, CYAN, VIOLET][n % 9], { glow: 0.16, kind: WAVE, a: n * 0.8, b: 0.12 }); }
+  const p = 0.268; return { cubes: [...b.done(p, { ox: (-W / 2 + 0.5) * p, oy: (-H / 2 + 0.5) * p }), ...dust(100, 20, [-6, 6, -4.5, 4.5, -4, 3])] };
+}
+
+const BUILD = { chart, question, tag, article, phone, field, letters, browser, pin, megaphone, chat, shield, mark: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(150, 3, [-7, 8.5, -6, 6.5, -6, 2.6], { min: 0.1, max: 0.34, big: 0.12, dim: 0.7 })] }; },
   // Behind the drawn logo in the hero: the same mark, with loose cubes only on its open side.
   hero: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(110, 9, [-2, 7.5, -5.5, 6.2, -5, 2.4], { min: 0.14, max: 0.44, big: 0.18, dim: 0.9, glow: 0.35 })] }; } };
 

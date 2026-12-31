@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getAllSettings, getProjects, getPosts, getCategories, getServicesWithPackages, getApps, getCaseStudies, getPageSeo, getSystemPage, getServicePages } from '@/lib/data';
-import { fromPrice } from '@/components/site/ServiceView';
+import { fromPrice } from '@/lib/from-price';
 import SystemSections from '@/components/site/SystemSections';
 import HeroN from '@/components/site/agency/HeroN';
 import BrandStory from '@/components/site/agency/BrandStory';
@@ -213,7 +213,7 @@ export default async function Home() {
           <section id="blog" className="section border-t border-line">
             <div className="shell">
               <SectionHead title={home.blog.heading} intro={home.blog.intro}><Link href="/blog" className="btn-ghost">All articles</Link></SectionHead>
-              <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">{posts.slice(0, Math.max(3, home.blog.count || 3)).map((p) => <PostCard key={p.slug} post={p} cats={catMap} />)}</div>
+              <div className="odd-last grid gap-8 md:grid-cols-2 xl:grid-cols-3">{posts.slice(0, Math.max(3, home.blog.count || 3)).map((p) => <PostCard key={p.slug} post={p} cats={catMap} />)}</div>
             </div>
           </section>
         ),

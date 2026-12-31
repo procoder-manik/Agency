@@ -12,7 +12,7 @@ import { siteUrl } from '@/lib/utils';
 import PageHead from '@/components/site/agency/PageHead';
 
 export async function generateMetadata() {
-  return seoMeta(await getPageSeo('contact'), { title: 'Contact', description: 'Tell us about your website project. We reply within one working day.', path: '/contact' , ogKind: 'page' });
+  return seoMeta(await getPageSeo('contact'), { title: 'Contact us and book a free call', description: 'Tell us about your website, SEO or automation project. Book a free call or send a message. We reply within one working day.', path: '/contact' , ogKind: 'page' });
 }
 
 export default async function ContactPage(props) {
@@ -29,22 +29,23 @@ export default async function ContactPage(props) {
       <JsonLd builtin="contact" data={buildGraph(site, [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', url: `${siteUrl()}/contact`, about: { '@id': `${siteUrl()}/#business` } }])} />
       <SystemSections layout={layoutOf('contact', sp)} tops={['main']} parts={{
         main: (b) => (
-            <><PageHead title={b.heading || "Let's talk about your website"} intro={b.text || 'Pick a time for a free call, or send us a message.'} />
+            <><PageHead title={b.heading || "Let's talk about your website"} intro={b.text || 'Pick a time for a free call, or send us a message.'} shape="chat" />
             <section className="pb-24">
               <div className="shell">
-                <div className="mx-auto mt-12 max-w-6xl">
+                <div className="mt-14">
                   <ContactTabs calendly={site.calendly || ''} services={list} defaultService={searchParams?.service || ''} />
-                  <ul className="mt-12 grid gap-4 md:grid-cols-3">
+                  <h2 className="h-part mt-20">Or straight to us</h2>
+                  <ul className="mt-8 grid gap-x-8 md:grid-cols-3">
                     {ways.map(([I, k, v, h]) => (
                       <li key={k}>
-                        <a href={h} target={h.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="group flex h-full items-center gap-4 rounded-2xl border border-line bg-raised p-4 transition hover:border-signal">
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line text-signal transition group-hover:bg-signal group-hover:text-white"><I size={18} /></span>
-                          <span className="min-w-0"><span className="block text-sm text-muted">{k}</span><span className="block break-words text-sm font-medium text-ink">{v}</span></span>
+                        <a href={h} target={h.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="group flex h-full items-center gap-4 border-t border-line py-5">
+                          <span className="px-go"><I size={18} /></span>
+                          <span className="min-w-0"><span className="block text-muted">{k}</span><span className="block break-words text-[1.1rem] font-medium text-ink">{v}</span></span>
                         </a>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-muted">
+                  <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-5 text-muted">
                     <span className="inline-flex items-center gap-2"><Clock3 size={15} />Replies {site.replyTime.toLowerCase()}</span>
                     <span className="inline-flex items-center gap-2"><MapPin size={15} />{site.location}</span>
                   </div>

@@ -20,6 +20,7 @@ import { COUNT, ROWS, MOUTH, WALL, writeShape } from './shapes';
 const POSE = {
   hero: { yaw: 0, pitch: 0, fit: 1 }, field: { yaw: 0.12, pitch: -0.06, fit: 0.92 }, letters: { yaw: -0.42, pitch: 0.12, fit: 0.94 }, browser: { yaw: -0.36, pitch: 0.1, fit: 1.06 },
   pin: { yaw: 0.5, pitch: 0.42, fit: 0.86 }, megaphone: { yaw: -0.78, pitch: 0.12, fit: 0.94, roll: 0.14 }, chat: { yaw: -0.38, pitch: 0.1, fit: 0.96 }, shield: { yaw: -0.4, pitch: 0.08, fit: 0.86 }, mark: { yaw: -0.26, pitch: 0.06, fit: 0.86 },
+  chart: { yaw: -0.5, pitch: 0.24, fit: 0.98 }, question: { yaw: -0.46, pitch: 0.08, fit: 0.94 }, tag: { yaw: -0.44, pitch: 0.16, fit: 0.96, roll: 0.16 }, article: { yaw: -0.5, pitch: 0.14, fit: 0.94, roll: -0.04 }, phone: { yaw: -0.52, pitch: 0.12, fit: 0.96, roll: -0.08 },
 };
 
 const VERT = /* glsl */`
@@ -138,13 +139,13 @@ export async function createStage({ canvas, names, font, shots = [], still = fal
   const frame = (now) => {
     if (!on) return; raf = requestAnimationFrame(frame); const real = Math.min(0.3, (now - last) / 1000 || 0.016); const dt = Math.min(0.05, real); last = now; if (!still) time += dt;
     const w = where(); if (!w) return;
-    target = still ? Math.round(w.p) : w.p; const before = p; p = still ? target : lerp(p, target, 1 - Math.exp(-real * 7)); if (Math.abs(p - target) < 0.0004) p = target;
+    target = still ? Math.round(w.p) : w.p; if (w.show && u.uIn.value < 0.02) p = target; const before = p; p = still ? target : lerp(p, target, 1 - Math.exp(-real * 7)); if (Math.abs(p - target) < 0.0004) p = target;
     if (still && !dirty && before === p) return; dirty = false;
     if (Math.abs(p - names.indexOf('browser')) < 1.6) load();
     // hold each shape for a while, change in between
     const i = Math.min(names.length - 2, Math.floor(p)); const f = p - i; const q = i === 0 ? clamp((f - 0.04) / 0.8) : clamp((f - 0.24) / 0.54); u.uP.value = Math.min(names.length - 1.0001, i + q);
-    const s = pose(i + q); const px = unit(); const boxOf = (k) => (k === 0 ? w.hero : w.box); const A = boxOf(s.i); const B = boxOf(s.i + 1);
-    const fitOf = (bx, k, fit) => (k === 0 ? bx.w / info[0].width : Math.min(bx.w / 10, bx.h / 8.6)) * fit;
+    const s = pose(i + q); const px = unit(); const boxOf = (k) => (w.boxes ? w.boxes[k] : k === 0 ? w.hero : w.box); const A = boxOf(s.i); const B = boxOf(s.i + 1);
+    const fitOf = (bx, k, fit) => (k === 0 && !w.boxes ? bx.w / info[0].width : Math.min(bx.w / 10, bx.h / 8.6)) * fit;
     const k = lerp(fitOf(A, s.i, s.fa), fitOf(B, s.i + 1, s.fb), s.t) / px; cur.x = lerp(A.x, B.x, s.t); cur.y = lerp(A.y, B.y, s.t); mesh.scale.setScalar(k);
     u.uShift.value.set((cur.x / W) * 2 - 1, 1 - (cur.y / H) * 2);
     mouse.x = lerp(mouse.x, mouse.tx, 1 - Math.exp(-dt * 9)); mouse.y = lerp(mouse.y, mouse.ty, 1 - Math.exp(-dt * 9)); mouse.on = lerp(mouse.on, mouse.ton, 1 - Math.exp(-dt * 4));
@@ -163,13 +164,14 @@ export async function createStage({ canvas, names, font, shots = [], still = fal
         u.uFlip.value = Math.max(0, flip);
       }
     }
-    u.uTight.value = lerp(u.uTight.value, mouse.on > 0.5 && Math.abs(mx) < 0.3 ? 0.9 : 1, 0.1); u.uIn.value = still ? 1 : Math.min(1, u.uIn.value + dt * 1.4); u.uTime.value = time; u.uCalm.value = still ? 0 : 1;
+    u.uTight.value = lerp(u.uTight.value, mouse.on > 0.5 && Math.abs(mx) < 0.3 ? 0.9 : 1, 0.1); u.uIn.value = still ? 1 : clamp(u.uIn.value + dt * (w.show === false ? -3 : 1.4) + (w.now ? 1 : 0)); u.uTime.value = time; u.uCalm.value = still ? 0 : 1;
     gl.render(scene, cam);
     // a slow device gets fewer pixels, not fewer frames
     if (!still && frames < 400 && real < 0.2) { frames += 1; slow = lerp(slow, dt, 0.06); if (frames > 50 && slow > 0.026 && dpr > 0.8) { dpr = Math.max(0.75, dpr * 0.78); gl.setPixelRatio(dpr); size(); frames = 0; slow = 0; } }
   };
   return {
     names, resize() { size(); dirty = true; },
+    get seen() { return u.uIn.value; },
     follow(fn) { where = fn; },
     play(yes) { if (yes === on) return; on = yes; cancelAnimationFrame(raf); if (on) { last = performance.now(); dirty = true; raf = requestAnimationFrame(frame); } },
     pointer(x, y, yes) { mouse.tx = x; mouse.ty = y; if (yes && !mouse.ton && mouse.on < 0.02) { mouse.x = x; mouse.y = y; } mouse.ton = yes ? 1 : 0; },

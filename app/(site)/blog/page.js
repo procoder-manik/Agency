@@ -13,7 +13,7 @@ export const dynamic = 'force-static';
 export const revalidate = 600;
 
 export async function generateMetadata() {
-  return seoMeta(await getPageSeo('blog'), { title: 'Blog', description: 'Plain guides for business owners on websites, Google, leads, automation and video. Read in English or Bangla.', path: '/blog' , ogKind: 'post' });
+  return seoMeta(await getPageSeo('blog'), { title: 'Website, SEO and automation guides', description: 'Plain guides for business owners on websites, Google, leads, automation and video. Read in English or Bangla.', path: '/blog' , ogKind: 'post' });
 }
 
 export default async function BlogPage() {
