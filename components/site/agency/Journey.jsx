@@ -92,11 +92,11 @@ export default function Journey({ heading, intro }) {
         <ol ref={list} data-noreveal className="lg:pb-[12vh]">
           {STEPS.map((s, i) => (
             <li key={s.h} data-k={i} className="jr-step grid content-center gap-y-8 border-t border-line py-12 first:border-0 lg:min-h-[74vh] lg:border-0 lg:py-0">
-              <div className={cn('max-w-xl transition-opacity duration-500', i === k ? 'lg:opacity-100' : 'lg:opacity-30')}>
-                <p className="font-display text-[1.3rem] font-medium text-signal">{s.t}</p>
+              <div className={cn('max-w-xl transition-opacity duration-500', i === k ? 'lg:opacity-100' : (k < 4 ? 'lg:opacity-[.65]' : 'lg:opacity-75'))}>
+                <p className="font-display text-[1.3rem] font-medium text-[color:color-mix(in_srgb,rgb(var(--signal))_45%,rgb(var(--ink)))]">{s.t}</p>
                 <h3 className="mt-3 text-[clamp(1.8rem,3.4vw,2.9rem)] font-medium leading-[1.05]">{s.h}</h3>
                 <p className="mt-5 text-[1.15rem] leading-relaxed">{s.b}</p>
-                <p className="mt-5 text-[1.02rem]">Our part: <Link href={s.s[1]} className="font-semibold text-signal underline decoration-signal/30 underline-offset-4 hover:decoration-signal">{s.s[0]}</Link></p>
+                <p className="mt-5 text-[1.02rem]">Our part: <Link href={s.s[1]} className="font-semibold text-[color:color-mix(in_srgb,rgb(var(--signal))_45%,rgb(var(--ink)))] underline decoration-signal/30 underline-offset-4 hover:decoration-signal">{s.s[0]}</Link></p>
               </div>
               <div className="lg:hidden"><PhoneFrame k={i} /></div>
             </li>

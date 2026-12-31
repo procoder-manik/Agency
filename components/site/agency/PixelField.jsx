@@ -10,7 +10,7 @@ export default function PixelField({ className, from = 'right', cell = 34, densi
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current; const host = cv?.parentElement; const ctx = cv?.getContext('2d'); if (!ctx) return undefined;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; const gap = window.matchMedia('(hover: hover)').matches ? 32 : 60; // a slow glow needs fewer frames on phones
     let cells = []; let cols = 0; let raf = 0; let on = false; let last = 0; let start = 0;
     const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
     const build = () => {
@@ -35,7 +35,7 @@ export default function PixelField({ className, from = 'right', cell = 34, densi
         ctx.fillStyle = `rgba(${k.c},${a.toFixed(3)})`; ctx.fillRect(k.x * cell + o, k.y * cell + o, s, s);
       }
     };
-    const loop = (t) => { if (!on) return; raf = requestAnimationFrame(loop); if (t - last < 32) return; last = t; if (!start) start = t; draw(t); };
+    const loop = (t) => { if (!on) return; raf = requestAnimationFrame(loop); if (t - last < gap) return; last = t; if (!start) start = t; draw(t); };
     const move = (e) => {
       const r = cv.getBoundingClientRect(); const cx = Math.floor((e.clientX - r.left) / cell); const cy = Math.floor((e.clientY - r.top) / cell);
       for (let y = cy - 2; y <= cy + 2; y += 1) for (let x = cx - 2; x <= cx + 2; x += 1) {

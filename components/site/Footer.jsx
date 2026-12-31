@@ -20,7 +20,7 @@ export default function Footer({ site, nav = {}, pages = [], apps = [] }) {
         <div>
           <Link href="/" className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/icon-96.png" alt="" width="44" height="44" className="h-11 w-11 object-contain" />
+            <img loading="lazy" src="/brand/icon-96.webp" alt="" width="44" height="44" className="h-11 w-11 object-contain" />
             <span className="font-display text-2xl font-medium tracking-tight text-ink">{site.name}</span>
           </Link>
           <RichText as="p" html={site.footerNote} tokens={tokens} className="mt-6 max-w-sm text-[1.05rem] leading-relaxed" />

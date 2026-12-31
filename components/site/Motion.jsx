@@ -3,50 +3,26 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
 /* Site-wide motion for the public pages:
-   - scroll reveal (headings rise word by word, cards and screenshots fade up in sequence)
+   - endless drawings and sliding rows rest while they are off screen
    - pointer spotlight on cards and magnetic primary buttons (mouse only)
-   - scroll values for parallax glows and the progress line
-   Only elements that start below the fold are hidden, so nothing visible on load blinks.
-   A CSS fallback shows everything after 4 s if this script never runs. Off with reduced motion. */
-const TARGETS = 'main h2, main .lede, main .card, main .shot, main [data-reveal], main dl > div, main section ol > li, main .prose-site > *';
+   - the progress line */
+const ENDLESS = '.wall, .plat, .va-on, .n-window';
 
 export default function Motion() {
   const path = usePathname();
 
-  // Reveal on scroll, re-scanned on every page change and when content changes
+  // Things that never stop moving cost work on every frame, so they only run in view
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver((entries) => {
-      const shown = entries.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-      shown.forEach((el, i) => {
-        el.style.setProperty('--d', `${Math.min(i, 7) * 80}ms`);
-        el.dataset.anim = 'in'; io.unobserve(el);
-        setTimeout(() => el.style.removeProperty('--d'), 1600);
-      });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
-
-    const scan = () => {
-      const fold = window.innerHeight;
-      document.querySelectorAll(TARGETS).forEach((el) => {
-        if (el.dataset.anim || el.closest('[data-noreveal], header, footer')) return;
-        if (el.parentElement?.closest('[data-anim="wait"]')) return;
-        if (el.closest('[style*="opacity"]')) return;
-        if (el.getBoundingClientRect().top < fold * 0.9) { el.dataset.anim = 'in'; return; }
-        el.dataset.anim = 'wait'; io.observe(el);
-      });
-    };
-    const t = setTimeout(scan, 30);
-    const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(scan, 80); });
-    const main = document.querySelector('main');
-    if (main) mo.observe(main, { childList: true, subtree: true });
-    return () => { clearTimeout(t); io.disconnect(); mo.disconnect(); };
+    if (!('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((list) => list.forEach((e) => e.target.toggleAttribute('data-rest', !e.isIntersecting)), { rootMargin: '120px' });
+    const t = setTimeout(() => document.querySelectorAll(ENDLESS).forEach((el) => io.observe(el)), 0);
+    return () => { clearTimeout(t); io.disconnect(); };
   }, [path]);
 
   // Pointer effects and scroll values (set up once)
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const root = document.documentElement;
     let raf = 0; let lastBtn = null;
 
     const onMove = (e) => {
@@ -68,8 +44,8 @@ export default function Motion() {
       raf = requestAnimationFrame(() => {
         raf = 0;
         const y = window.scrollY; const max = document.documentElement.scrollHeight - window.innerHeight;
-        root.style.setProperty('--sy', String(Math.min(y, 1200)));
-        root.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : '0');
+        // set on the bars themselves: on the root every element would have to be styled again
+        document.querySelectorAll('.scroll-line').forEach((el) => el.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : '0'));
       });
     };
     if (fine) document.addEventListener('pointermove', onMove, { passive: true });

@@ -16,7 +16,7 @@ export default function ProjectCard({ project: p, priority, look = 'plain', aspe
   const dur = projectDuration(p);
   return (
     <article className={card ? 'pcard group flex h-full flex-col p-2.5' : 'pplain group flex h-full flex-col'} style={/^#[0-9a-f]{6}$/i.test(p.accent || '') ? { '--ta': p.accent } : undefined}>
-      <Link href={`/portfolio/${p.slug}`} className="block rounded-2xl" aria-label={`${p.title}: view project`}>
+      <Link href={`/portfolio/${p.slug}`} className="block rounded-2xl" aria-label={img ? undefined : `${p.title}: view project`}>
         <ScrollShot src={img} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} eager={priority} aspect={aspect} />
       </Link>
       <div className={card ? 'flex flex-1 flex-col px-3.5 pb-3.5' : 'flex flex-1 flex-col px-1'}>

@@ -120,7 +120,7 @@ export default function Header({ site, links = [], cta = {}, account = false, th
       className={cn('no-print header-enter fixed inset-x-0 z-50 border-b transition-colors duration-300', clear ? 'border-transparent' : 'border-line bg-base', hidden && !open && 'header-hidden')}>
       <div onMouseLeave={laterClose} className="relative mx-auto flex h-[72px] max-w-shell items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="group flex items-center gap-2.5" aria-label={`${site.name}, home`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/icon-96.png" alt="" width="36" height="36" className="h-9 w-9 object-contain transition-transform duration-500 group-hover:rotate-[-8deg]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/icon-96.webp" alt="" width="36" height="36" className="h-9 w-9 object-contain transition-transform duration-500 group-hover:rotate-[-8deg]" />
           <span className="hidden font-display text-[17px] font-semibold tracking-tight text-ink sm:block">{site.name}</span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -139,7 +139,7 @@ export default function Header({ site, links = [], cta = {}, account = false, th
                   {(isActive(n) || mega === k) && <span className="absolute inset-0 -z-10 rounded-lg bg-raised" />}
                   {n.label}
                 </Link>
-                <button type="button" aria-label={`${mega === k ? 'Close' : 'Open'} ${n.label} menu`} aria-expanded={mega === k} onClick={() => setMega(mega === k ? '' : k)} className="-ml-1 grid h-8 w-6 place-items-center rounded-lg text-muted transition hover:text-ink"><ChevronDown size={15} className={cn('transition', mega === k && 'rotate-180')} /></button>
+                <button type="button" aria-label={`${mega === k ? 'Close' : 'Open'} ${n.label} menu`} aria-expanded={mega === k} onClick={() => setMega(mega === k ? '' : k)} className="-ml-1 grid h-8 w-7 place-items-center rounded-lg text-muted transition hover:text-ink"><ChevronDown size={15} className={cn('transition', mega === k && 'rotate-180')} /></button>
               </div>
             );
           })}

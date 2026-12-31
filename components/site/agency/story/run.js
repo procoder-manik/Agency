@@ -29,7 +29,7 @@ export async function run({ root, canvas, names, shots, still, onShot }) {
   };
 
   let stage = null;
-  try { stage = await createStage({ canvas, names, font: css, shots, still, small, onShot }); } catch (e) { console.warn('The 3D stage did not start; the drawings stay.', e?.message); }
+  try { stage = await createStage({ canvas, names, font: css, shots, still, small, onShot }); } catch (e) { root.dataset.stage = 'off'; console.warn('The 3D stage did not start; the drawings stay.', e?.message); }
   const near = () => { const y = window.scrollY; return !document.hidden && y < m.end && y + m.vh > m.top; };
   if (stage) {
     stage.follow(where); root.dataset.stage = 'on'; const wake = () => stage.play(near()); wake();

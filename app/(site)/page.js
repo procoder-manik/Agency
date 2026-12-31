@@ -134,7 +134,7 @@ export default async function Home() {
             <div className="shell">
               <SectionHead title={home.work.heading} intro={home.work.intro}><Link href="/portfolio" className="btn-primary">See all projects</Link></SectionHead>
               <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
-                {work.map((p, i) => <div key={p.slug} className={placed(i).span}><ProjectCard project={p} priority={i < 2} look={b.cardLook} aspect={placed(i).aspect} /></div>)}
+                {work.map((p, i) => <div key={p.slug} className={placed(i).span}><ProjectCard project={p} look={b.cardLook} aspect={placed(i).aspect} /></div>)}
               </div>
             </div>
           </section>

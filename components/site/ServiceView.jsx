@@ -66,7 +66,7 @@ export function ServiceGroups({ services = [] }) {
         const cards = g.items.map((s) => { const i = n; n += 1; return <Reveal key={s.slug} delay={(i % 3) * 0.07} className="h-full"><ServiceCard s={s} i={i} /></Reveal>; });
         return (
           <div key={g.name || 'all'}>
-            {g.name && <div className="mb-7 flex items-center gap-4"><p className={cn('text-signal', MONO)}>{g.name}</p><span className="h-px flex-1 bg-line" /><span className="text-sm text-muted">{g.items.length} services</span></div>}
+            {g.name && <div className="mb-7 flex items-center gap-4"><p className={cn('text-signal', MONO)}>{g.name}</p><span className="h-px flex-1 bg-line" /><span className="text-sm text-muted">{g.items.length} {g.items.length === 1 ? 'service' : 'services'}</span></div>}
             {g.items.length >= 4
               ? <CardLayout layout="carousel" columns={3} label={g.name || 'Services'}>{cards}</CardLayout>
               : <div className={cn('grid gap-6', g.items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 xl:grid-cols-3')}>{cards}</div>}
@@ -81,7 +81,7 @@ function SectionTitle({ eyebrow, title, intro, children }) {
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-2xl">
-        {eyebrow && <p className={cn('mb-4 text-[color:var(--a)]', MONO)}>{eyebrow}</p>}
+        {eyebrow && <p className={cn('mb-4 text-[color:color-mix(in_srgb,var(--a)_60%,rgb(var(--ink)))]', MONO)}>{eyebrow}</p>}
         <h2 className="h-section">{title}</h2>
         {intro && <p className="lede mt-4">{intro}</p>}
       </div>
@@ -169,7 +169,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
         <section className="section border-t border-line bg-surface/30">
           <div className="shell grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className={cn('mb-4 text-[color:var(--a)]', MONO)}>Included</p>
+              <p className={cn('mb-4 text-[color:color-mix(in_srgb,var(--a)_60%,rgb(var(--ink)))]', MONO)}>Included</p>
               <h2 className="h-section">Every project comes with</h2>
               <ul className="mt-8 grid gap-3">
                 {(s.deliverables || []).map((d) => <li key={d} className="flex gap-3 text-[1.02rem] text-body"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-white" style={{ background: accent }}><Check size={14} /></span>{d}</li>)}
@@ -183,15 +183,13 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
             </div>
             {steps.length > 0 && (
               <div>
-                <p className={cn('mb-4 text-[color:var(--a)]', MONO)}>How it works</p>
+                <p className={cn('mb-4 text-[color:color-mix(in_srgb,var(--a)_60%,rgb(var(--ink)))]', MONO)}>How it works</p>
                 <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[27px] before:top-6 before:w-px before:bg-line">
                   {steps.map((p, i) => (
-                    <Reveal key={p.title} delay={i * 0.06}>
-                      <li className="relative flex gap-5 rounded-2xl border border-line bg-base/60 p-5 backdrop-blur transition duration-500 hover:border-[color:var(--a)] sm:p-6">
+                      <li key={p.title} className="relative flex gap-5 rounded-2xl border border-line bg-base/60 p-5 backdrop-blur transition duration-500 hover:border-[color:var(--a)] sm:p-6">
                         <span className="relative z-[1] grid h-[54px] w-[54px] shrink-0 place-items-center rounded-2xl font-display text-lg font-bold text-white" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}>{String(i + 1).padStart(2, '0')}</span>
                         <span className="pt-1"><span className="block font-display text-lg font-bold text-ink">{p.title}</span>{p.body && <span className="mt-1.5 block leading-relaxed text-muted">{p.body}</span>}</span>
                       </li>
-                    </Reveal>
                   ))}
                 </ol>
               </div>
@@ -250,7 +248,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
       {faqs.length > 0 && (
         <section className="section border-t border-line">
           <div className="shell grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-            <div><p className={cn('mb-4 text-[color:var(--a)]', MONO)}>Questions</p><h2 className="h-section">Asked before you start</h2><p className="lede mt-4">Something else on your mind? <Link href="/contact" className="text-ink underline decoration-[color:var(--a)] underline-offset-4">Ask us directly</Link>.</p></div>
+            <div><p className={cn('mb-4 text-[color:color-mix(in_srgb,var(--a)_60%,rgb(var(--ink)))]', MONO)}>Questions</p><h2 className="h-section">Asked before you start</h2><p className="lede mt-4">Something else on your mind? <Link href="/contact" className="text-ink underline decoration-[color:var(--a)] underline-offset-4">Ask us directly</Link>.</p></div>
             <Faq items={faqs} />
           </div>
         </section>
