@@ -19,7 +19,8 @@ const security = [
 // `npm run package:hosting` sets NEXT_OUTPUT=standalone: a self-contained server for normal Node.js hosting. Vercel is unchanged.
 const standalone = process.env.NEXT_OUTPUT === 'standalone';
 /* Addresses of the earlier version of this site, so links and search results keep working. */
-const MOVED = { '/work': '/portfolio', '/work/:slug': '/portfolio/:slug', '/resume': '/about', '/privacy': '/privacy-policy', '/terms': '/terms-and-conditions', '/areas-we-serve': '/service-areas', '/services/care-plan': '/services/website-care' };
+const MOVED = { '/work': '/portfolio', '/work/:slug': '/portfolio/:slug', '/resume': '/about', '/privacy': '/privacy-policy', '/terms': '/terms-and-conditions', '/areas-we-serve': '/service-areas', '/services/care-plan': '/services/website-care',
+  '/local-seo': '/services/local-seo', '/technical-seo': '/services/technical-seo', '/google-ads-management': '/services/google-ads', '/ai-chatbot-development': '/services/ai-chatbot' };
 
 const nextConfig = {
   ...(standalone ? { output: 'standalone', outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)) } : {}),

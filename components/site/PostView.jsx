@@ -1,6 +1,6 @@
 import Link from '@/components/site/QuickLink';
 import { notFound } from 'next/navigation';
-import { getPost, getPosts, getCategories, getSettings } from '@/lib/data';
+import { getPost, getPosts, getCategories, getSettings, getServicePages } from '@/lib/data';
 import { renderMarkdown } from '@/lib/markdown';
 import PostCard from './PostCard';
 import Blocks from './blocks/Blocks';
@@ -10,7 +10,7 @@ import ShareLinks from './ShareLinks';
 import { DesktopToc, MobileToc } from './PostToc';
 import JsonLd from './JsonLd';
 import PixelField from './agency/PixelField';
-import PxFrame from './agency/PxFrame';
+import PxFrame, { Go } from './agency/PxFrame';
 import { Crumbs } from './agency/Story';
 import ClosingBand from './agency/ClosingBand';
 import { buildGraph, crumbs, postNode, faqNode, faqFromMarkdown } from '@/lib/schema';
@@ -22,9 +22,14 @@ export const hasBangla = (p) => Boolean(p?.bn?.title?.trim() && p?.bn?.content?.
 export const postLanguages = (p) => (hasBangla(p) ? { en: `/blog/${p.slug}`, bn: `/blog/${p.slug}/bn`, 'x-default': `/blog/${p.slug}` } : undefined);
 
 const WORDS = {
-  en: { toc: 'On this page', all: 'All posts', here: 'This post', read: (n) => `${n} min read`, share: 'Share this post', by: (n) => `Written by ${n}`, work: 'Work with us', more: 'Keep reading', ctaHead: 'Want this done for you?', ctaText: 'Tell us where your site stands today. We reply within one working day.', ctaLabel: 'Book a free call', prices: 'See the prices' },
-  bn: { toc: 'এই লেখায় আছে', all: 'সব লেখা', here: 'এই লেখা', read: (n) => `পড়তে ${n.toLocaleString('bn-BD')} মিনিট`, share: 'লেখাটি শেয়ার করুন', by: (n) => `লিখেছে ${n}`, work: 'আমাদের সাথে কাজ করুন', more: 'আরও পড়ুন', ctaHead: 'কাজটা আমরা করে দিই?', ctaText: 'আপনার সাইট এখন কী অবস্থায় আছে জানান। এক কর্মদিবসের মধ্যে উত্তর পাবেন।', ctaLabel: 'ফ্রি কল বুক করুন', prices: 'দাম দেখুন' },
+  en: { toc: 'On this page', all: 'All posts', here: 'This post', read: (n) => `${n} min read`, share: 'Share this post', by: (n) => `Written by ${n}`, work: 'Work with us', more: 'Keep reading', ctaHead: 'Want this done for you?', ctaText: 'Tell us where your site stands today. We reply within one working day.', ctaLabel: 'Book a free call', prices: 'See the prices', older: 'Previous article', newer: 'Next article', updated: (d) => `Updated ${d}`, helpHead: 'We do this for clients', author: 'About the author' },
+  bn: { toc: 'এই লেখায় আছে', all: 'সব লেখা', here: 'এই লেখা', read: (n) => `পড়তে ${n.toLocaleString('bn-BD')} মিনিট`, share: 'লেখাটি শেয়ার করুন', by: (n) => `লিখেছে ${n}`, work: 'আমাদের সাথে কাজ করুন', more: 'আরও পড়ুন', ctaHead: 'কাজটা আমরা করে দিই?', ctaText: 'আপনার সাইট এখন কী অবস্থায় আছে জানান। এক কর্মদিবসের মধ্যে উত্তর পাবেন।', ctaLabel: 'ফ্রি কল বুক করুন', prices: 'দাম দেখুন', older: 'আগের লেখা', newer: 'পরের লেখা', updated: (d) => `হালনাগাদ ${d}`, helpHead: 'এই কাজটা আমরা করে দিই', author: 'লেখক সম্পর্কে' },
 };
+
+/* The service that belongs to a topic, offered beside the text. */
+const SERVICE_OF = { seo: 'local-seo', 'web-development': 'business-website-design', marketing: 'google-ads', 'ai-automation': 'ai-chatbot', video: 'video-editing', guides: 'website-care' };
+/* How close another article is: shared tags count most, then the same topic, then how new it is. */
+const near = (p) => (x) => (x.tags || []).filter((t) => (p.tags || []).includes(t)).length * 3 + (x.category === p.category ? 2 : 0);
 
 /* One article. lang "bn" shows the Bangla version at /blog/<slug>/bn. */
 export default async function PostView({ slug, lang = 'en' }) {
@@ -33,8 +38,12 @@ export default async function PostView({ slug, lang = 'en' }) {
   const bn = lang === 'bn'; const t = WORDS[lang];
   const p = bn ? { ...base, ...base.bn, excerpt: base.bn.excerpt || '' } : base;
   const path = `/blog/${p.slug}${bn ? '/bn' : ''}`;
-  const related = (await getPosts({ category: p.category, exclude: p.slug, limit: 3 }));
-  const more = related.length ? related : await getPosts({ exclude: p.slug, limit: 3 });
+  const [posts, services] = await Promise.all([getPosts(), getServicePages()]);
+  const line = posts.filter((x) => (x.kind || 'article') === (p.kind || 'article')); const at = line.findIndex((x) => x.slug === p.slug); const newer = at > 0 ? line[at - 1] : null; const older = at >= 0 ? line[at + 1] : null;
+  const score = near(p); const more = posts.filter((x) => x.slug !== p.slug).map((x, i) => [score(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map((x) => x[2]);
+  const help = services.find((x) => x.slug === SERVICE_OF[p.category]);
+  const changed = p.updatedAt && p.publishedAt && new Date(p.updatedAt) - new Date(p.publishedAt) > 864e5 * 2 ? p.updatedAt : null; const day = (d) => (bn ? new Date(d).toLocaleDateString('bn-BD', { month: 'long', day: 'numeric', year: 'numeric' }) : fmtDate(d, { month: 'long', day: 'numeric', year: 'numeric' }));
+  const to = (x) => `/blog/${x.slug}${bn && hasBangla(x) ? '/bn' : ''}`; const nameOf = (x) => (bn && hasBangla(x) ? x.bn.title : x.title);
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
   const c = catMap[p.category];
   const { html, toc } = renderMarkdown(p.content);
@@ -60,7 +69,8 @@ export default async function PostView({ slug, lang = 'en' }) {
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
             {c && <Link href={`/blog/category/${c.slug}`} className="inline-flex items-center gap-2 font-medium text-ink hover:underline"><span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: c.color }} />{c.name}</Link>}
             {p.kind === 'update' && <span className="text-ink">Daily update</span>}
-            <time dateTime={p.publishedAt}>{bn ? new Date(p.publishedAt).toLocaleDateString('bn-BD', { month: 'long', day: 'numeric', year: 'numeric' }) : fmtDate(p.publishedAt, { month: 'long', day: 'numeric', year: 'numeric' })}</time>
+            <time dateTime={p.publishedAt}>{day(p.publishedAt)}</time>
+            {changed && <time dateTime={changed}>{t.updated(day(changed))}</time>}
             <span>{t.read(readingTime(p.content))}</span>
           </div>
         </div>
@@ -71,26 +81,32 @@ export default async function PostView({ slug, lang = 'en' }) {
         </div>
       )}
       <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr]">
-        <aside className="hidden lg:block"><DesktopToc label={t.toc} items={toc} /></aside>
+        <aside className="hidden lg:block"><DesktopToc label={t.toc} items={toc}><ShareLinks rail url={url} title={p.title} /></DesktopToc></aside>
         <div className="min-w-0 max-w-[70ch]">
           <MobileToc label={t.toc} items={toc} />
           <div className="prose-site prose-lg" dangerouslySetInnerHTML={{ __html: html }} />
           {p.tags?.length > 0 && <div className="mt-12 flex flex-wrap gap-2">{p.tags.map((t) => <span key={t} className="chip">#{t}</span>)}</div>}
-          <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-medium text-ink">{t.share}</p>
-            <ShareLinks url={url} title={p.title} />
-          </div>
-          <div className="mt-10 flex gap-5 border-t border-line pt-8">
+          <div className="mt-12 border-t border-line pt-7"><p className="mb-4 font-display text-[1.4rem] font-medium text-ink">{t.share}</p><ShareLinks url={url} title={p.title} /></div>
+          {help && (
+            <Link href={`/services/${help.slug}`} className="post-help group"><span><small>{t.helpHead}</small><b>{help.name}</b><span>{help.summary}</span></span><Go /></Link>
+          )}
+          <section className="post-by" aria-label={t.author}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img loading="lazy" decoding="async" src={site.avatar} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+            <img loading="lazy" decoding="async" src={site.avatar} alt="" width="80" height="80" />
             <div>
-              <p className="font-display text-lg font-semibold text-ink">{t.by(site.name)}</p>
-              <RichText as="p" html={site.footerNote} tokens={{ year: new Date().getFullYear(), site: site.name }} className="mt-1 text-[0.95rem] text-muted" />
-              <Link href="/contact" className="mt-3 inline-block text-sm font-semibold text-signal hover:underline">{t.work}</Link>
+              <p className="font-display text-[1.4rem] font-medium leading-tight text-ink">{t.by(site.name)}</p>
+              <RichText as="p" html={site.footerNote} tokens={{ year: new Date().getFullYear(), site: site.name }} className="mt-2" />
+              <p className="mt-3 flex flex-wrap gap-x-6 font-semibold"><Link href="/about" className="inline-block py-1.5 text-signal hover:underline">{t.author}</Link><Link href="/contact" className="inline-block py-1.5 text-signal hover:underline">{t.work}</Link></p>
             </div>
-          </div>
+          </section>
         </div>
       </div>
+      {(older || newer) && (
+        <nav className="post-turn" aria-label={`${t.older}, ${t.newer}`}>
+          {older ? <Link href={to(older)} rel="prev" className="group"><small>{t.older}</small><b>{nameOf(older)}</b></Link> : <span />}
+          {newer ? <Link href={to(newer)} rel="next" className="group is-next"><small>{t.newer}</small><b>{nameOf(newer)}</b></Link> : <span />}
+        </nav>
+      )}
       <Blocks blocks={p.blocks} />
       {more.length > 0 && (
         <section className="section bg-raised/60">

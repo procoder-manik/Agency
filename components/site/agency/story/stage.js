@@ -21,6 +21,7 @@ import { hideWhileLost } from './lost';
 const POSE = {
   hero: { yaw: 0, pitch: 0, fit: 1 }, field: { yaw: 0.12, pitch: -0.06, fit: 0.92 }, letters: { yaw: -0.42, pitch: 0.12, fit: 0.94 }, browser: { yaw: -0.36, pitch: 0.1, fit: 1.06 },
   pin: { yaw: 0.5, pitch: 0.42, fit: 0.86 }, megaphone: { yaw: -0.78, pitch: 0.12, fit: 0.94, roll: 0.14 }, chat: { yaw: -0.38, pitch: 0.1, fit: 0.96 }, shield: { yaw: -0.4, pitch: 0.08, fit: 0.86 }, mark: { yaw: -0.26, pitch: 0.06, fit: 0.86 },
+  team: { yaw: -0.3, pitch: 0.2, fit: 1 }, envelope: { yaw: -0.42, pitch: 0.12, fit: 0.98, roll: 0.05 }, globe: { yaw: 0, pitch: 0.22, fit: 0.98, roll: 0.12 }, robot: { yaw: -0.42, pitch: 0.14, fit: 0.96 }, gears: { yaw: -0.46, pitch: 0.12, fit: 0.96 },
   chart: { yaw: -0.5, pitch: 0.24, fit: 0.98 }, question: { yaw: -0.46, pitch: 0.08, fit: 0.94 }, tag: { yaw: -0.44, pitch: 0.16, fit: 0.96, roll: 0.16 }, article: { yaw: -0.5, pitch: 0.14, fit: 0.94, roll: -0.04 }, phone: { yaw: -0.52, pitch: 0.12, fit: 0.96, roll: -0.08 },
 };
 

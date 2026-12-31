@@ -35,20 +35,6 @@ export function ServiceAreaCard({ sa, area, showArea = true, as: H = 'h3' }) {
   );
 }
 
-/* A card for one place with its pages listed inside. */
-export function AreaCard({ area, pages = [], children = [] }) {
-  return (
-    <div className="flex h-full flex-col">
-      <h2 className="font-display text-[1.9rem] font-medium leading-tight tracking-[-0.025em] text-ink"><Link href={href(area.slug)} className="hover:text-signal"><PlaceName area={area} /></Link></h2>
-      {area.summary && <p className="mt-2 text-muted">{area.summary}</p>}
-      <ul className="bst-list !max-w-none">
-        {[...pages.slice(0, 6), ...children].map((p) => <li key={p.slug}><Link href={href(p.slug)}><span>{p.title || <PlaceName area={p} />}</span><ArrowRight size={18} className="ml-auto" aria-hidden="true" /></Link></li>)}
-      </ul>
-      {!pages.length && !children.length && <p className="mt-4 text-muted">Pages are on the way.</p>}
-    </div>
-  );
-}
-
 /* The top of a landing page. The design chosen in the admin decides what stands beside the title:
    aurora = the map pin, split = the key points or the cover, spotlight = the agency's mark, minimal = nothing. */
 function Hero({ sa, area, service, crumbs }) {
@@ -146,9 +132,11 @@ export function AreaView({ area, pages = [], children = [], childPages = {}, par
   return (
     <article>
       <PageHead title={`Websites and SEO in ${/^United /.test(area.name) ? 'the ' : ''}${area.name}`} intro={area.summary} crumbs={crumbs} shape={area.cover ? undefined : 'pin'} aside={area.cover ? <PxFrame src={area.cover} eager /> : undefined} />
+      <div className="shell pt-14 sm:pt-16"><Facts big items={[[projects.length === 1 ? 'client site here' : 'client sites here', projects.length], ['pages made for a trade', pages.length + inside.reduce((n, c) => n + childPages[c.slug].length, 0)], ['services you can order online', services.length], ['working day until we reply', 1]].filter(([, n]) => n > 0)} /></div>
       <div className="shell py-16 sm:py-24">
         {html && <StoryRow title={`Working in ${area.name}`}><div className="prose-site" dangerouslySetInnerHTML={{ __html: html }} /></StoryRow>}
         {pages.length > 0 && <StoryRow title={`Made for businesses in ${area.name}`}><div className="grid gap-x-8 sm:grid-cols-2">{pages.map((p) => <ServiceAreaCard key={p.slug} sa={p} area={area} showArea={false} />)}</div></StoryRow>}
+        {children.length > 0 && <StoryRow title={`Places in ${/^United /.test(area.name) ? 'the ' : ''}${area.name}`}><ul className="towns !mt-0">{children.map((c) => <li key={c.slug}><Link href={href(c.slug)} className="town"><b>{c.name}</b><span>{(childPages[c.slug] || []).length ? `${childPages[c.slug].length} trade ${childPages[c.slug].length === 1 ? 'page' : 'pages'}` : 'Prices, services and work'}</span></Link></li>)}</ul></StoryRow>}
         {inside.map((c) => <StoryRow key={c.slug} title={<Link href={href(c.slug)} className="hover:text-signal"><PlaceName area={c} /></Link>}><div className="grid gap-x-8 sm:grid-cols-2">{childPages[c.slug].map((p) => <ServiceAreaCard key={p.slug} sa={p} area={c} showArea={false} />)}</div></StoryRow>)}
         {services.length > 0 && (
           <StoryRow title={`What we can do for you in ${area.name}`} intro="All of it works online, from the first call to the launch.">

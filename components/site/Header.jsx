@@ -4,11 +4,15 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, X, Moon, Sun, Monitor, ArrowUpRight, UserRound, ChevronDown } from 'lucide-react';
-import { MegaPanel, MegaMobile } from './MegaMenu';
+import dynamic from 'next/dynamic';
 import { whenUsed } from '@/lib/when-used';
 import SearchButton from './SearchButton';
 import { cn } from '@/lib/utils';
 
+
+// The panels are fetched at the first sign of use, not with the page.
+const MegaPanel = dynamic(() => import('./MegaMenu').then((m) => m.MegaPanel), { ssr: false });
+const MegaMobile = dynamic(() => import('./MegaMobile').then((m) => m.MegaMobile), { ssr: false });
 
 const MODES = [['system', 'System', Monitor], ['light', 'Light', Sun], ['dark', 'Dark', Moon]];
 export const TONES = [['blue', 'NextGen', '#4084FF'], ['indigo', 'Indigo', '#818CF8'], ['emerald', 'Emerald', '#10B981'], ['violet', 'Violet', '#A78BFA'], ['rose', 'Rose', '#FB7185'], ['graphite', 'Graphite', '#CBD5E1'], ['sand', 'Sand', '#E8A962']];
@@ -82,7 +86,7 @@ export default function Header({ site, links = [], cta = {}, account = false, th
   const [mega, setMega] = useState(''); const [mobMega, setMobMega] = useState(''); const closeT = useRef(null);
   const openMega = (k) => { clearTimeout(closeT.current); setMega(k); };
   const laterClose = () => { clearTimeout(closeT.current); closeT.current = setTimeout(() => setMega(''), 170); };
-  useEffect(() => whenUsed(() => { import('./Icon'); }), []);
+  useEffect(() => whenUsed(() => { import('./Icon'); import('./MegaMenu'); import('./MegaMobile'); }), []);
   useEffect(() => { setMega(''); setMobMega(''); }, [path]);
   useEffect(() => { const k = (e) => e.key === 'Escape' && setMega(''); document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (hidden) setMega(''); }, [hidden]);
@@ -147,7 +151,7 @@ export default function Header({ site, links = [], cta = {}, account = false, th
           })}
         </nav>
         {NAV.map((n) => n.mega && mega === n.label + n.href && (
-          <div key={`panel-${n.label}`} onMouseEnter={() => openMega(n.label + n.href)} className="mega-enter absolute left-1/2 top-full z-50 hidden -translate-x-1/2 pt-3 lg:block">
+          <div key={`panel-${n.label}`} onMouseEnter={() => openMega(n.label + n.href)} className="mega-enter mega-wrap absolute left-1/2 top-full z-50 hidden -translate-x-1/2 pt-3 lg:block">
             <MegaPanel mega={n.mega} onGo={() => setMega('')} />
           </div>
         ))}

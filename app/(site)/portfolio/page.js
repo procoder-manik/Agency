@@ -16,9 +16,13 @@ import Link from '@/components/site/QuickLink';
 import NextChapter from '@/components/site/agency/NextChapter';
 import { headShots } from '@/lib/img';
 import { caseStudiesOn } from '@/lib/features';
+import ClientMap from '@/components/site/agency/ClientMap';
+import { Facts } from '@/components/site/agency/Story';
+import { mapOf } from '@/lib/client-pins';
+import { sectorsIn } from '@/lib/sectors';
 
 /* What a card, the filters and the search use. The rest of a project stays on the server. */
-const CARD = ['slug', 'title', 'industry', 'summary', 'services', 'technologies', 'platformType', 'cms', 'duration', 'startDate', 'endDate', 'liveUrl', 'scrollImage', 'bannerImage', 'imageAlt'];
+const CARD = ['slug', 'title', 'industry', 'summary', 'services', 'platformType', 'cms', 'duration', 'startDate', 'endDate', 'liveUrl', 'scrollImage', 'bannerImage', 'imageAlt'];
 
 export const dynamic = 'force-static';
 export const revalidate = 600;
@@ -31,6 +35,8 @@ export default async function PortfolioPage() {
   const [projects, site, sp, stories] = await Promise.all([getProjects(), getSettings('site'), getSystemPage('portfolio'), getCaseStudies()]);
   const cases = caseStudiesOn(site) ? stories.slice(0, 3) : [];
   if (!pageLive(sp)) notFound();
+  const map = mapOf(projects); const tools = new Set(projects.map((p) => (p.platformType === 'custom' ? 'Custom code' : p.cms)).filter(Boolean)).size;
+  const lands = new Set(projects.map((p) => String(p.location || '').split(',').pop().trim()).filter(Boolean).map((x) => (/^(AB|BC|ON|SK|MB|QC|NS|NB)$/.test(x) ? 'Canada' : /^[A-Z]{2}$/.test(x) && x !== 'UK' ? 'United States' : x))).size;
   return (
     <>
       <JsonLd builtin="portfolio" data={buildGraph(site, [crumbs([['Home', '/'], ['Portfolio', '/portfolio']]), {
@@ -39,7 +45,10 @@ export default async function PortfolioPage() {
       }])} />
       <SystemSections layout={layoutOf('portfolio', sp)} tops={['intro']} parts={{
         intro: (b) => <PageHead title={b.heading || 'Selected work'} intro={fill(b.text || '{count} sites across law, healthcare, agencies, retail and more. Open one to see how it was made.', { count: projects.length })} shape="browser" shots={headShots(projects)} />,
-        grid: (b) => <section className="pb-28 pt-14 sm:pt-20"><div className="shell"><h2 className="sr-only">All client websites</h2><PortfolioGrid projects={only(projects, CARD)} look={b.cardLook} perPage={b.perPage} /></div></section>,
+        grid: (b) => <section id="work" className="scroll-mt-20 pb-28 pt-10 sm:pt-14"><div className="shell"><Facts big className="mb-14" items={[['websites to open', projects.length], ['kinds of business', sectorsIn(projects).length], ['countries', lands], ['platforms and languages', tools]].filter(([, n]) => n > 1)} /><h2 className="sr-only">All client websites</h2><PortfolioGrid projects={only(projects, CARD)} look={b.cardLook} perPage={b.perPage} /></div></section>,
+        map: (b) => map.pins.length > 4 && (
+          <section className="section border-t border-line"><div className="shell"><SectionHead title={b.heading || 'Where they all are'} intro={b.text || 'Point at a square to see whose site it is.'} /><ClientMap {...map} /></div></section>
+        ),
         cases: (b) => cases.length > 0 && (
           <section className="section bg-raised/60">
             <div className="shell">

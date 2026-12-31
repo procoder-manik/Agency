@@ -19,9 +19,7 @@ import ConceptGallery from '@/components/site/agency/ConceptGallery';
 import ClientMap from '@/components/site/agency/ClientMap';
 import StyleStudio from '@/components/site/agency/StyleStudio';
 import MissedCalls from '@/components/site/agency/MissedCalls';
-import { project, onMap } from '@/lib/client-map';
-import { findPlace, readPoint } from '@/lib/places';
-import { cropped } from '@/lib/img';
+import { mapOf } from '@/lib/client-pins';
 import { only } from '@/lib/utils';
 import PostCard from '@/components/site/PostCard';
 import { priceNeeds } from '@/lib/price-needs';
@@ -30,7 +28,9 @@ import { seoMeta } from '@/lib/seo';
 import AppCard from '@/components/site/AppCard';
 import CaseStudyCard from '@/components/site/CaseStudyCard';
 import { caseStudiesOn } from '@/lib/features';
-import ProjectCard from '@/components/site/ProjectCard';
+import WorkStage from '@/components/site/agency/WorkStage';
+import { sectorsIn } from '@/lib/sectors';
+import { cropped } from '@/lib/img';
 import SectionHead from '@/components/site/SectionHead';
 import Faq from '@/components/site/Faq';
 import JsonLd from '@/components/site/JsonLd';
@@ -47,28 +47,10 @@ export async function generateMetadata() {
   return { ...seoMeta(own, { path: '/', ogKind: 'page' }) };
 }
 
-/* Two projects per row, one wide and one narrow, swapping sides. The picture shapes keep both the same height. */
-const WIDE = { span: 'lg:col-span-7', aspect: 'aspect-[16/10]' };
-const SLIM = { span: 'lg:col-span-5', aspect: 'aspect-[16/10] lg:aspect-[8/7]' };
-/* Projects with a city: pins on the map, and the ones outside North America as a list. */
-function mapOf(projects) {
-  const pins = []; const away = [];
-  for (const p of projects) {
-    if (!p.location) continue;
-    const at = readPoint(p.mapPoint) || findPlace(p.location); const xy = at && project(...at);
-    const one = { slug: p.slug, title: p.title, city: p.location };
-    if (xy && onMap(xy)) pins.push({ ...one, x: Math.round(xy[0]), y: Math.round(xy[1]), img: /^(https:\/\/res\.cloudinary|\/work-shots\/)/.test(p.scrollImage || '') ? cropped(p.scrollImage, 448, 280) : '' });
-    else away.push(one);
-  }
-  // Clients in one city stand next to each other instead of on top of each other.
-  const steps = []; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) steps.push([a * 16, b * 16]);
-  steps.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-  pins.forEach((p, i) => { const free = steps.find(([a, b]) => !pins.slice(0, i).some((q) => Math.abs(q.x - p.x - a) < 15.5 && Math.abs(q.y - p.y - b) < 15.5)); if (free) { p.x += free[0]; p.y += free[1]; } });
-  return { pins, away };
-}
+/* One site on the shelf: a tall cut of its page, so it can scroll by. */
+const onShelf = (p) => { const own = (p.scrollImage || '').startsWith('/'); return { slug: p.slug, title: p.title, industry: p.industry, accent: p.accent, line: String(p.summary || '').split(/(?<=[.!?])\s/)[0], img: own ? p.scrollImage : cropped(p.scrollImage, 860, 1480), small: own ? '' : cropped(p.scrollImage, 560, 964) }; };
 /* Heading and intro of a section: what is typed in Pages > Home, or the built-in text. */
 const Head = ({ b }) => { const d = partDef('home', b.part).fields; return <SectionHead title={b.heading || d[0].placeholder} intro={b.text || d[1].placeholder} />; };
-const placed = (i) => ([0, 3].includes(i % 4) ? WIDE : SLIM);
 
 /* Runs before the page is drawn. Only a new visit from the top may lay out the lower sections later; going back, a reload or a link to a section needs their true heights. */
 const FRESH = "try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='navigate'&&!location.hash)document.documentElement.dataset.fresh=''}catch(e){}";
@@ -98,7 +80,7 @@ export default async function Home() {
       <HomeMotion />
       <SystemSections layout={layout} tops={['hero']} parts={{
         hero: () => (
-          <BrandStory services={offer} projects={work}>
+          <BrandStory services={offer} projects={work} proof={caseStudiesOn(site)}>
           <section className="relative overflow-hidden">
             <PixelField className="pxf-corner" density={0.4} />
             <div className="shell relative grid items-center gap-x-10 gap-y-14 pb-16 pt-32 lg:min-h-[min(100svh,960px)] lg:grid-cols-[1.08fr_1fr] lg:pb-20">
@@ -134,14 +116,12 @@ export default async function Home() {
             </div>
           </section>
         ),
-        work: (b) => (
+        work: () => (
           <section id="work" className="section relative bg-raised/60">
             <PixelEdge />
             <div className="shell">
               <SectionHead title={home.work.heading} intro={home.work.intro}><Link href="/portfolio" className="btn-primary">See all projects</Link></SectionHead>
-              <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
-                {work.map((p, i) => <div key={p.slug} className={placed(i).span}><ProjectCard project={p} look={b.cardLook} aspect={placed(i).aspect} /></div>)}
-              </div>
+              <WorkStage items={work.filter((p) => p.scrollImage).map(onShelf)} sectors={sectorsIn(all)} total={all.length} />
             </div>
           </section>
         ),

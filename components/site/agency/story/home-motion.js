@@ -24,11 +24,8 @@ export function start(main) {
       gsap.from(names, { x: -46, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, clearProps: DONE, scrollTrigger: to }); gsap.from(panel, { y: 60, opacity: 0, duration: 1, ease: 'power3.out', clearProps: DONE, scrollTrigger: to }); });
     line('#about dl', { x: 40 }, 0.12); line('#your-plan fieldset', { x: -36 }); line('#faq .shell > div:last-child', { y: 28 }, 0.05); line('#blog .grid', { y: 60 }, 0.12);
     all('.bp-card, .st-frame').filter(below).forEach((el) => { calm(el); gsap.from(el, { y: 70, rotationX: wide ? -14 : 0, transformPerspective: 1400, transformOrigin: '50% 100%', opacity: 0, duration: 1.1, ease: 'power3.out', clearProps: DONE, scrollTrigger: { trigger: el, start: 'top 88%', once: true } }); });
-    // projects open like a shutter; wide and narrow ones pass each other slowly
-    all('#work article').forEach((el, i) => {
-      const pic = el.querySelector('a'); if (below(el)) gsap.fromTo(pic, { clipPath: 'inset(18% 8% 0% 8% round 14px)', scale: 1.06 }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', scale: 1, duration: 1.2, ease: 'power3.out', clearProps: 'clipPath,scale,transform', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
-      if (wide) gsap.fromTo(el, { y: i % 2 ? 56 : 0 }, { y: i % 2 ? -36 : 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
-    });
+    // the sites on the shelf stand up one after another
+    line('#work .ws', { y: 110 }, 0.09); line('#work .ws-more ul', { y: 24 }, 0.05);
     // the wall of sites tips up from the floor
     const plane = main.querySelector('.wall-plane');
     if (plane) gsap.fromTo(plane, { xPercent: 0, yPercent: -30, y: 0, rotation: -7, rotationX: 46, scale: 1.12, transformPerspective: 1500 }, { yPercent: -52, y: 0, rotation: -7, rotationX: 0, scale: 1, transformPerspective: 1500, ease: 'none', scrollTrigger: { trigger: '.wall', start: 'top bottom', end: 'center 52%', scrub: 0.5 } });

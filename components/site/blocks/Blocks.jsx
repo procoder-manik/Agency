@@ -27,6 +27,11 @@ import PitchCardsLive from '../PitchCardsLive';
 import HtmlBlock from '../HtmlBlock';
 import Reveal from '../Reveal';
 import VideoShowcase from '../VideoShowcase';
+import ClientMap from '../agency/ClientMap';
+import WorkWall from '../agency/WorkWall';
+import PixelEdge from '../agency/PixelEdge';
+import { mapOf } from '@/lib/client-pins';
+import { SHAPE_NAMES } from '@/lib/blocks';
 
 const BG = { surface: 'bg-surface/50 border-y border-line', grid: 'grid-paper', accent: '' };
 const ext = (h = '') => /^https?:/.test(h);
@@ -38,6 +43,9 @@ const Head = ({ heading, intro, center }) => (heading || intro ? (
     {heading && <h2 className={cn('h-section max-w-[20ch]', center && 'mx-auto')}>{heading}</h2>}
     {intro && <p className={cn('lede mt-4', center && 'mx-auto')}>{intro}</p>}
   </div>) : null);
+
+/* A still 3D shape for a card (the live cubes stay with the page's own shape). */
+const CubeStill = ({ shape }) => <img src={`/cubes/${shape}-560.webp`} alt="" width="560" height="482" loading="lazy" decoding="async" />; // eslint-disable-line @next/next/no-img-element
 
 /* shape: the 3D shape beside the first title. chapter: this page's address when it is a part of the site's story (NextChapter.jsx). */
 export default async function Blocks({ blocks = [], atTop = true, shape = 'mark', chapter }) {
@@ -150,6 +158,41 @@ async function Block({ b, first, ctx }) {
             </figure>
           ))}
         </CardLayout></>);
+    }
+    case 'crew':
+      return (
+        <section id={b.anchor || undefined} data-theme="dark" className="section relative bg-base text-body">
+          <PixelEdge />
+          <div className="shell">
+            <Head heading={b.heading} intro={b.intro} />
+            <ul className="crew">{(b.items || []).map((x, k) => (
+              <li key={k}>
+                <div className="crew-art">{SHAPE_NAMES.includes(x.shape) && <CubeStill shape={x.shape} />}</div>
+                <h3>{x.title}</h3>
+                <p>{x.body}</p>
+                {x.tags && <p className="crew-tags">{x.tags}</p>}
+                {x.href && <Link href={x.href} className="crew-link">{x.linkLabel || 'See the service'}<ArrowRight size={17} aria-hidden="true" /></Link>}
+              </li>))}</ul>
+          </div>
+        </section>);
+    case 'versus': {
+      const rows = (b.items || []).filter((x) => x.label);
+      return wrap(<>
+        <Head heading={b.heading} intro={b.intro} />
+        <div className="price-table versus" tabIndex={0} role="region" aria-label={b.heading || 'Comparison'}>
+          <table>
+            <thead><tr><td />{[b.colA, b.colB, b.colC].filter(Boolean).map((c, k) => <th key={c} scope="col" data-us={k === 0 || undefined}>{c}</th>)}</tr></thead>
+            <tbody>{rows.map((x) => <tr key={x.label}><th scope="row">{x.label}</th>{[[b.colA, x.a], [b.colB, x.b], [b.colC, x.c]].filter(([c]) => c).map(([c, v], k) => <td key={c} data-us={k === 0 || undefined}>{v}</td>)}</tr>)}</tbody>
+          </table>
+        </div></>);
+    }
+    case 'siteWall': {
+      const all = await getProjects();
+      return <section data-theme="dark" className="relative bg-base text-body" aria-label={b.heading || 'Sites we have built'}><PixelEdge /><WorkWall projects={all} max={b.count} count={all.length} /></section>;
+    }
+    case 'clientMap': {
+      const map = mapOf(await getProjects());
+      return map.pins.length > 4 ? wrap(<><Head heading={b.heading} intro={b.intro} /><ClientMap {...map} /></>) : null;
     }
     case 'logos':
       return wrap(<>{b.heading && <p className="mb-8 text-center text-sm text-muted">{b.heading}</p>}

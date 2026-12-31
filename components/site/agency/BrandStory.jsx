@@ -9,7 +9,7 @@ import StoryEngine from './StoryEngine';
 /* What a brand needs, from its first day on, told by the squares of our logo: while the visitor scrolls they leave the hero
    and build one thing after another. All the text is plain HTML, so it reads the same without the 3D.
    services: { slug: { name, price } } from Admin > Services. projects: the client sites shown on the browser. */
-export default function BrandStory({ children, services = {}, projects = [], show = true }) {
+export default function BrandStory({ children, services = {}, projects = [], show = true, proof = false }) {
   const steps = show ? STORY : [];
   const shots = projects.filter((p) => /^(https:|\/work-shots\/)/.test(p.scrollImage || '')).slice(0, 4).map((p) => ({ src: cropped(p.scrollImage, 1024, 640), title: p.title, slug: p.slug }));
   return (
@@ -33,6 +33,7 @@ export default function BrandStory({ children, services = {}, projects = [], sho
                     </h2>
                     <p data-row className="bst-text">{s.text}{s.id === 'website' && shots.length > 0 && <span className="bst-real"> The one on the screen is real: <Link data-shot href={`/portfolio/${shots[0].slug}`} className="bst-link">{shots[0].title}</Link>.</span>}</p>
                     {s.need && <p data-row className="bst-need"><b>{s.needLabel || 'You need this when'}</b> {s.need}</p>}
+                    {proof && s.proof && <p data-row className="bst-proof">{s.proof.text} <Link href={s.proof.href} className="bst-link">{s.proof.label}</Link></p>}
                     {list.length > 0 && (
                       <ul className="bst-list">
                         {list.map((x) => <li key={x} data-row><Link href={`/services/${x}`} className="group"><span>{services[x].name}</span><em>{services[x].price}</em><ArrowRight size={18} aria-hidden="true" /></Link></li>)}

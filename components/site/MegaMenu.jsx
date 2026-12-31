@@ -1,13 +1,14 @@
 'use client';
 import Link from '@/components/site/QuickLink';
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 const Icon = dynamic(() => import('./Icon'), { ssr: false }); // eighty small drawings: fetched at the first sign of use (Header.jsx), shown in an open menu
 
 const isExt = (h) => /^https?:/.test(h || '');
-const A = ({ href, children, onGo, className, ...p }) => (isExt(href)
+export const A = ({ href, children, onGo, className, ...p }) => (isExt(href)
   ? <a href={href} target="_blank" rel="noopener noreferrer" onClick={onGo} className={className} {...p}>{children}</a>
   : <Link href={href || '#'} onClick={onGo} className={className} {...p}>{children}</Link>);
 
@@ -28,7 +29,7 @@ function Rich({ it, onGo }) {
   );
 }
 
-/* A plain link with a small line under it (used by the columns and areas designs). */
+/* A plain link with a small line under it (used by the columns design). */
 function Plain({ it, onGo }) {
   return (
     <A href={it.href} onGo={onGo} className={cn('group/pl flex items-start justify-between gap-2 rounded-xl px-3 py-2 transition hover:bg-raised', it.more && 'text-signal')}>
@@ -41,7 +42,7 @@ function Plain({ it, onGo }) {
   );
 }
 
-function Featured({ f, onGo }) {
+export function Featured({ f, onGo }) {
   const a = f.accent || '';
   return (
     <A href={f.href} onGo={onGo} className="group/ft relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-line bg-raised p-4 transition hover:border-signal/50">
@@ -72,15 +73,74 @@ function Bottom({ links, onGo }) {
   );
 }
 
-const WIDTH = { icons: [680, 960], featured: [920, 920], columns: [980, 980], areas: [960, 960] };
+/* The two automatic designs: groups on the left, what is inside them on the right.
+   services  every service with its price, one group per step of the brand story
+   areas     countries, their cities on a small map, and the trades we have a page for */
+function Tabbed({ mega, onGo }) {
+  const { tabs, layout, bottom } = mega; const areas = layout === 'areas';
+  const [on, setOn] = useState(0); const [pin, setPin] = useState(''); const wait = useRef(null);
+  // A short pause, so the pointer can cross the list on its way to the right.
+  const soon = (i) => { clearTimeout(wait.current); wait.current = setTimeout(() => setOn(i), 90); };
+  const t = tabs[on] || tabs[0]; const pins = areas ? t.items.filter((x) => x.at) : [];
+  return (
+    <div className="mm" onMouseLeave={() => clearTimeout(wait.current)}>
+      <div className="mm-side" data-theme="dark">
+        <ul>
+          {tabs.map((x, i) => (
+            <li key={x.id}>
+              <A href={x.href} onGo={onGo} data-on={i === on || undefined} onMouseEnter={() => soon(i)} onMouseLeave={() => clearTimeout(wait.current)} onFocus={() => setOn(i)}>
+                {x.flag ? <span aria-hidden="true">{x.flag}</span> : <i aria-hidden="true" />}<span>{x.name}</span><em>{x.items.length}</em>
+              </A>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mm-main" key={t.id}>
+        <div className="mm-head">
+          <div><p className="mm-title">{t.name}</p><p className="mm-line">{t.line}</p></div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {!areas && <img src={`/cubes/${t.shape}-560.webp`} alt="" width="560" height="482" />}
+        </div>
+        <div className={cn('mm-body', areas && 'mm-areas')}>
+          <ul className="mm-grid" data-many={t.items.length > 9 || undefined}>
+            {t.items.map((x, i) => (
+              <li key={x.href} style={{ '--i': i }}>
+                <A href={x.href} onGo={onGo} onMouseEnter={() => setPin(x.href)}>
+                  <span className="mm-ico">{x.flag ? <span aria-hidden="true">{x.flag}</span> : <Icon name={x.icon || 'Sparkles'} size={18} />}</span>
+                  <span className="min-w-0"><b>{x.label}</b><small>{x.desc}</small></span>
+                </A>
+              </li>
+            ))}
+          </ul>
+          {areas && (
+            <div className="mm-place">
+              {pins.length > 0 && (
+                <div className="mm-map" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/land.svg" alt="" width="1000" height="640" />
+                  {pins.map((x) => <i key={x.href} data-on={pin === x.href || undefined} style={{ left: `${x.at[0] / 10}%`, top: `${x.at[1] / 6.4}%` }} />)}
+                </div>
+              )}
+              {t.pages.length > 0 && <><p className="mm-sub">Made for one trade</p><ul className="mm-trades">{t.pages.slice(0, pins.length ? 4 : 6).map((p) => <li key={p.href}><A href={p.href} onGo={onGo}>{p.label}<span>{p.desc}</span></A></li>)}</ul></>}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="mm-foot">{(bottom || []).map((b) => <A key={b.label} href={b.href} onGo={onGo}>{b.icon && <Icon name={b.icon} size={16} />}{b.label}</A>)}</div>
+    </div>
+  );
+}
 
-/* The desktop panel. Four designs share one frame:
+const WIDTH = { icons: [680, 960], featured: [920, 920], columns: [980, 980] };
+
+/* The desktop panel. The designs you fill in yourself share one frame:
    icons    columns of icon tiles with a title and a line (like Untitled UI)
    featured the same list with a promo card on the right
    columns  headed link columns with a promo card (like Vitara)
-   areas    built from your places: one column per place, with its landing pages */
+   The automatic ones (services, areas) are above. */
 export function MegaPanel({ mega, onGo }) {
-  const { layout, columns, featured, bottom } = mega;
+  const { layout, columns, featured, bottom, tabs } = mega;
+  if (tabs?.length) return <Tabbed mega={mega} onGo={onGo} />;
   const cols = Math.max(1, layout === 'icons' ? Math.min(columns.length, 3) : layout === 'featured' ? Math.min(columns.length, 2) : Math.min(columns.length, 4));
   const w = (layout === 'icons' ? WIDTH.icons[cols > 2 ? 1 : 0] : WIDTH[layout][0]);
   const side = layout !== 'icons' && featured;
@@ -103,36 +163,6 @@ export function MegaPanel({ mega, onGo }) {
         {!columns.length && featured && !side && <Featured f={featured} onGo={onGo} />}
       </div>
       <Bottom links={bottom} onGo={onGo} />
-    </div>
-  );
-}
-
-/* The phone menu entry: tap the label to open its links. */
-export function MegaMobile({ n, open, onToggle, onGo }) {
-  const m = n.mega;
-  return (
-    <div className="rounded-2xl">
-      <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left font-display text-2xl font-semibold text-ink hover:bg-raised">
-        {n.label}<ChevronDown size={20} className={cn('text-muted transition', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className="mb-2 space-y-4 px-2 pb-2 pt-1">
-          {n.href && n.href !== '#' && <A href={n.href} onGo={onGo} className="block rounded-xl px-3 py-2 text-sm font-semibold text-signal">Open {n.label} →</A>}
-          {m.columns.map((c, i) => (
-            <div key={`${c.title}-${i}`}>
-              {c.title && <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{c.title}</p>}
-              {c.items.map((it) => (
-                <A key={it.label} href={it.href} onGo={onGo} className="flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-raised">
-                  {it.icon && <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-signal"><Icon name={it.icon} size={15} /></span>}
-                  <span className="min-w-0"><span className="block text-base font-medium text-ink">{it.label}</span>{it.desc && <span className="block text-xs text-muted">{it.desc}</span>}</span>
-                </A>
-              ))}
-            </div>
-          ))}
-          {m.featured && <Featured f={m.featured} onGo={onGo} />}
-          {m.bottom?.length > 0 && <div className="flex flex-wrap gap-x-5 gap-y-2 px-3">{m.bottom.map((b) => <A key={b.label} href={b.href} onGo={onGo} className="text-sm font-semibold text-signal">{b.label}</A>)}</div>}
-        </div>
-      )}
     </div>
   );
 }

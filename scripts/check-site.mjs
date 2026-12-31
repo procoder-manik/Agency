@@ -39,7 +39,7 @@ for (const p of pages) {
   const name = t.replace(/(>|\\u003e)Manik Hossain(<|\\u003c)/g, '').replace(/manikhossain\.in|manik-portfolio|procoder-manik|pro-coder-manik|ProCoderManik|pro_coder_manik|developermanikhossain/g, '').match(/.{0,40}Manik.{0,40}/);
   if (name && p !== '/og') check(false, `personal name on ${p}: ${name[0]}`);
 }
-for (const [from, to] of [['/work', '/portfolio'], ['/privacy', '/privacy-policy'], ['/resume', '/about']]) { const r = await fetch(base + from, { redirect: 'manual' }); check(r.status === 308 && (r.headers.get('location') || '').endsWith(to), `${from} moved to ${to}`); }
+for (const [from, to] of [['/local-seo', '/services/local-seo'], ['/ai-chatbot-development', '/services/ai-chatbot'], ['/work', '/portfolio'], ['/privacy', '/privacy-policy'], ['/resume', '/about']]) { const r = await fetch(base + from, { redirect: 'manual' }); check(r.status === 308 && (r.headers.get('location') || '').endsWith(to), `${from} moved to ${to}`); }
 
 // A new project joins the home page slider by itself, and its switch takes it out again.
 const inSlider = async (name, want) => { for (let i = 0; i < 8; i++) { const t = await (await fetch(base + '/')).text(); if (t.includes(`wall-name">${name}<`) === want) return true; await new Promise((r) => setTimeout(r, 1000)); } return false; };
@@ -68,8 +68,8 @@ check(!/<div hidden id="S:/.test(front), 'every section stands in its own place 
 for (const id of ['before-after', 'website-check', 'assistant']) check(!front.includes(`id="${id}"`), `the section ${id} is gone`);
 for (const id of ['your-plan', 'concepts', 'clients', 'your-style', 'missed-calls']) check(front.includes(`id="${id}"`), `home has the section ${id}`);
 { // The brand story: every step is in the HTML, with links to its services, and search engines get the same list.
-  for (const id of ['day-one', 'identity', 'website', 'search', 'marketing', 'automation', 'care', 'whole']) check(front.includes(`id="step-${id}"`), `the story has the step ${id}`);
-  for (const x of ['brand-identity', 'google-business-profile', 'ai-search-visibility']) check(front.includes(`href="/services/${x}"`), `the story links to ${x}`);
+  for (const id of ['day-one', 'identity', 'website', 'search', 'marketing', 'automation', 'routine', 'care', 'whole']) check(front.includes(`id="step-${id}"`), `the story has the step ${id}`);
+  for (const x of ['brand-identity', 'local-seo', 'google-ads', 'ai-chatbot']) check(front.includes(`href="/services/${x}"`), `the story links to ${x}`);
   check(/"@type":"ItemList"/.test(front), 'the services are in the structured data');
 }
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) for (const x of ['html', 'webp']) { const r = await fetch(`${base}/concepts/${s}.${x}`); check(r.status === 200, `${r.status} /concepts/${s}.${x}`); }
@@ -125,6 +125,10 @@ const ACTS = {
 for (const [id, act] of Object.entries(ACTS)) { const to = `#${id}`; await run(`new-${id}`, '/', { h: 1000, w: 1440, theme: 'light', to, act }); await run(`new-${id}-mobile`, '/', { h: 1500, w: 390, theme: 'light', to, act: id === 'clients' || id === 'concepts' ? undefined : act }); }
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) await run(`concept-${s}-mobile`, `/concepts/${s}.html`, { h: 1300, w: 390, wait: 1200 });
 // The rest does not depend on each other: three at a time.
+const cubes = async (p, name) => { // the live 3D shape of an inner page takes over from its picture
+  await p.mouse.move(300, 300); await p.evaluate(() => window.scrollTo({ top: 30, behavior: 'instant' }));
+  const on = await p.waitForFunction(() => document.documentElement.dataset.cubes === 'on', null, { timeout: 20000 }).then(() => true).catch(() => false); check(on, `${name}: the 3D cubes are on`); await p.waitForTimeout(2500);
+};
 const jobs = []; const later = (...job) => jobs.push(job);
 later('home-journey-mid', '/', { h: 900, w: 1440, theme: 'light', to: '.jr-step:nth-child(4)' });
 later('home-process-mid', '/', { h: 900, w: 1440, theme: 'light', to: '#process li:nth-child(2)' });
@@ -152,6 +156,19 @@ later('cases', '/case-studies', { h: 1500 });
 later('home-cases', '/', { h: 1500, to: '#case-studies' });
 later('pricing', '/pricing', { h: 1200, theme: 'light' });
 later('about', '/about', { theme: 'light', full: true });
+later('about-top', '/about', { theme: 'light', w: 1440, h: 900, act: (p) => cubes(p, 'about') });
+later('contact-full', '/contact', { theme: 'light', w: 1440, full: true });
+later('home-work', '/', { w: 1440, h: 980, theme: 'light', to: '#work', act: async (p) => { await p.locator('.ws li').nth(2).hover(); await p.waitForTimeout(1500); check(await p.locator('.ws li').nth(2).getAttribute('data-on') !== null, 'pointing at a site on the shelf opens it'); } });
+later('home-work-mobile', '/', { w: 390, h: 844, theme: 'light', to: '#work' });
+later('areas', '/service-areas', { theme: 'light', w: 1440, full: true });
+later('area-chicago', '/service-areas/chicago', { theme: 'light', w: 1440, full: true });
+later('service-ads', '/services/google-ads', { theme: 'light', w: 1440, full: true });
+later('case-new', '/case-studies/up-n-go-moving-flat-rate-new-york', { theme: 'light', full: true });
+later('cases-full', '/case-studies', { theme: 'light', w: 1440, full: true, act: async (p) => { await p.getByRole('tab', { name: /Shops and food/ }).click(); await p.waitForTimeout(700); check(await p.locator('.case').count() > 1, 'the case filter works'); } });
+later('pricing-board', '/pricing', { theme: 'light', w: 1440, h: 1150, to: '#start', act: async (p) => { await p.locator('.pb-groups button', { hasText: 'AI services' }).click(); await p.locator('.pb-services button').nth(1).click(); check(await p.locator('.pb-card').count() > 1, 'the price board shows the packages of a service'); } });
+later('pricing-plan', '/pricing', { theme: 'light', w: 1440, h: 1150, to: '#plan', act: async (p) => { await p.locator('.plan label', { hasText: 'Google Ads' }).click(); check(await p.locator('.bill').getByText('Each month').isVisible(), 'the plan adds up'); } });
+for (const [n, label] of [['services', 'Services'], ['areas', 'Areas']]) later(`mega-${n}`, '/', { theme: 'light', w: 1440, h: 900, act: async (p) => { await p.mouse.move(500, 500); await p.waitForTimeout(1500); await p.locator('header nav').getByText(label, { exact: true }).first().hover(); await p.waitForTimeout(1800); check(await p.locator('.mega-wrap').first().isVisible(), `the ${label} menu opens`); } });
+later('mega-mobile', '/', { theme: 'light', w: 390, h: 844, act: async (p) => { await p.getByRole('button', { name: /menu/i }).first().click(); await p.waitForTimeout(900); await p.getByRole('button', { name: /Services/ }).first().click().catch(() => {}); await p.waitForTimeout(700); } });
 later('platforms', '/platforms', { theme: 'light', full: true });
 later('contact', '/contact', { h: 1300, theme: 'light', act: async (p) => { check(await p.locator('iframe').count() === 0, 'the calendar waits for the visitor'); await p.mouse.move(400, 400); await p.waitForTimeout(6000); } });
 later('pitch', '/check-plumbing');
@@ -159,10 +176,6 @@ later('admin', '/admin', { auth: true, h: 1100, theme: 'light', wait: 3500 });
 later('admin-pitch', '/admin/pitch-sites', { auth: true, theme: 'light', wait: 3000 });
 later('admin-projects', '/admin/projects', { auth: true, theme: 'light', wait: 3000 });
 later('admin-login', '/admin/login', { theme: 'light' });
-const cubes = async (p, name) => { // the live 3D shape of an inner page takes over from its picture
-  await p.mouse.move(300, 300); await p.evaluate(() => window.scrollTo({ top: 30, behavior: 'instant' }));
-  const on = await p.waitForFunction(() => document.documentElement.dataset.cubes === 'on', null, { timeout: 20000 }).then(() => true).catch(() => false); check(on, `${name}: the 3D cubes are on`); await p.waitForTimeout(2500);
-};
 later('cubes-services', '/services', { w: 1440, h: 860, theme: 'light', act: async (p) => { await cubes(p, 'services'); await p.screenshot({ path: `${shots}/cubes-services-top.jpg`, type: 'jpeg', quality: 70 }); await p.evaluate(() => document.querySelector('.chapter:nth-of-type(3) .cube, #search .cube')?.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(3000); } });
 later('cubes-cases-mobile', '/case-studies', { w: 390, h: 844, theme: 'light', act: (p) => cubes(p, 'case studies on a phone') });
 for (const lang of ['en', 'bn']) later(`landing-${lang}`, `/check-app-${lang}`, { w: 1440, h: 900, theme: 'light', full: true });
@@ -172,7 +185,7 @@ later('tiles', '/portfolio', { w: 1440, h: 900, theme: 'light', to: '.work-grid'
   const why = on ? '' : await p.evaluate(async () => { const i = document.querySelector('.work-grid [data-tiles] img'); const s = i.currentSrc || i.src; return `${s} ${await fetch(s, { mode: 'cors' }).then((r) => r.status, (e) => e.message)}, mouse ${matchMedia('(hover: hover) and (pointer: fine)').matches}`; });
   check(on, `pointing at a project turns its picture into 3D tiles ${why}`); await p.waitForTimeout(1500); } });
 later('price-open', '/pricing#seo', { w: 1440, h: 900, theme: 'light', act: async (p) => { check(await p.evaluate(() => document.getElementById('seo')?.open), '/pricing#seo opens the SEO packages'); } });
-for (const [name, path] of [['services', '/services'], ['service', '/services/seo'], ['portfolio', '/portfolio'], ['project', '/portfolio/jslaw'], ['case', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs'], ['cases', '/case-studies'], ['pricing', '/pricing'], ['blog', '/blog'], ['about', '/about'], ['place', '/service-areas/canada']]) later(`${name}-phone`, path, { w: 390, h: 844, theme: 'light', full: true });
+for (const [name, path] of [['services', '/services'], ['service', '/services/seo'], ['portfolio', '/portfolio'], ['project', '/portfolio/jslaw'], ['case', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs'], ['cases', '/case-studies'], ['pricing', '/pricing'], ['blog', '/blog'], ['about', '/about'], ['place', '/service-areas/canada'], ['places', '/service-areas'], ['contact-page', '/contact?x=1'], ['post2', '/blog/who-owns-your-domain-and-logins']]) later(`${name}-phone`, path, { w: 390, h: 844, theme: 'light', full: true });
 later('case', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs', { theme: 'light', full: true });
 later('place', '/service-areas/canada', { theme: 'light', full: true });
 // The "Get the app" box waits until the story on the home page is read. The browser's own offer and the passing of time are played here.

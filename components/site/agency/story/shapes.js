@@ -21,11 +21,12 @@ function block() {
   const set = (x, y, z, color, more) => { cells.set(key(x, y, z), { x, y, z, c: Array.isArray(color) ? color : rgb(color), kind: STILL, a: 0, b: 0, glow: 0, k: 1, ...more }); };
   const del = (x, y, z) => cells.delete(key(x, y, z));
   const RAYS = [[-1, 2, 1], [-1, 1, 2], [0, 2, 1], [-2, 2, 1], [0, 1, 1], [1, 2, 2], [0, 0, 1], [-1, 0, 1]];
-  const done = (pitch, { ox = 0, oy = 0, oz = 0 } = {}) => {
+  const done = (pitch, { ox = 0, oy = 0, oz = 0, view } = {}) => { // view: keep only what is seen from the front, the top and the right
     const out = [];
     for (const v of cells.values()) {
       const { x, y, z } = v;
       if (has(x + 1, y, z) && has(x - 1, y, z) && has(x, y + 1, z) && has(x, y - 1, z) && has(x, y, z + 1)) continue; // buried
+      if (view && has(x, y, z + 1) && has(x, y + 1, z) && has(x + 1, y, z)) continue;
       let open = 0;
       for (const [dx, dy, dz] of RAYS) { let free = 1; for (let s = 1; s < 8; s += 1) if (has(x + dx * s, y + dy * s, z + dz * s)) { free = (s - 1) / 8; break; } open += free; }
       out.push({ x: x * pitch + ox, y: y * pitch + oy, z: z * pitch + oz, s: pitch * 0.965 * v.k, c: v.c, light: 0.25 + 0.75 * (open / RAYS.length), kind: v.kind, a: v.a, b: v.b, glow: v.glow });
@@ -220,7 +221,68 @@ function phone() {
   const p = 0.268; return { cubes: [...b.done(p, { ox: (-W / 2 + 0.5) * p, oy: (-H / 2 + 0.5) * p }), ...dust(100, 20, [-6, 6, -4.5, 4.5, -4, 3])] };
 }
 
-const BUILD = { chart, question, tag, article, phone, field, letters, browser, pin, megaphone, chat, shield, mark: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(150, 3, [-7, 8.5, -6, 6.5, -6, 2.6], { min: 0.1, max: 0.34, big: 0.12, dim: 0.7 })] }; },
+/* ---------- The team: three people at one table ---------- */
+function team() {
+  const b = block();
+  const person = (ox, oz, tall, skin, shirt) => {
+    for (let x = -6; x <= 6; x += 1) for (let y = 0; y < 10; y += 1) for (let z = -3; z <= 3; z += 1) { const w = 6.2 * Math.sqrt(Math.max(0, 1 - ((y - 1) / 10.5) ** 2)); if (Math.hypot(x / w, z / 3.4) <= 1) b.set(ox + x, y + tall, oz + z, ramp(shirt, (y + 1) / 10)); }
+    for (let x = -4; x <= 4; x += 1) for (let y = -4; y <= 4; y += 1) for (let z = -4; z <= 4; z += 1) { const d = Math.hypot(x, y, z); if (d <= 4.3) b.set(ox + x, 15 + tall + y, oz + z, y > 1.4 || z < -1.5 ? shirt[0] : skin); }
+  };
+  person(-11, -2, 0, '#E9C9FF', ['#5B2BD8', '#8B45FF']); person(11, -2, 0, '#C9D6FF', ['#0A4BE0', '#00A8F0']); person(0, 1, 2, '#FFFFFF', ['#A12BE8', PINK]);
+  for (let x = -18; x <= 18; x += 1) for (let z = 3; z <= 9; z += 1) if (Math.hypot(x / 18.5, (z - 5) / 5) <= 1) { b.set(x, -1, z, '#4A38B0'); b.set(x, -2, z, NIGHT); }
+  [[-11, CYAN], [0, WHITE], [11, PINK]].forEach(([ox, c], i) => { for (let x = -3; x <= 3; x += 1) for (let y = 0; y < 5; y += 1) b.set(ox + x, y, 7, y === 0 ? '#B9AEFF' : c, { glow: 0.25, kind: y ? WAVE : STILL, a: i * 1.6, b: 0.05 }); });
+  return { cubes: [...b.done(0.262, { oy: -2.3, view: true }), ...dust(80, 51, [-6, 6, -3.5, 4.6, -4, 2])] };
+}
+
+/* ---------- Contact: a letter on its way out of the envelope ---------- */
+function envelope() {
+  const W = 35; const H = 22; const b = block();
+  for (let x = 0; x < W; x += 1) for (let y = 0; y < H; y += 1) {
+    const fold = Math.abs(x - (W - 1) / 2) * (H * 0.62) / (W / 2);
+    if (y > 9 && (x < 5 || x > W - 6)) b.set(x, y, 0, '#4A2FB8'); // the rest of the back is never seen
+    if (y <= H - 1 - (H * 0.62 - fold)) { const seam = Math.abs(y - (H - 1 - (H * 0.62 - fold))) < 1.2; for (let z = 4; z < 6; z += 1) b.set(x, y, z, seam ? WHITE : ramp([CYAN, INDIGO, VIOLET, PINK], (x / W) * 0.7 + (y / H) * 0.3), seam ? { glow: 0.15 } : {}); }
+    if (x === W - 1) for (let z = 1; z < 4; z += 1) b.set(x, y, z, INDIGO);
+  }
+  for (let x = 4; x < W - 4; x += 1) for (let y = 7; y < 31; y += 1) for (let z = 2; z < 4; z += 1) { if (b.has(x, y + 1, 4)) continue; const l = 30 - y; const text = z === 3 && x > 6 && ((l === 3 && x < 17) || (l === 6 && x < 27) || (l === 9 && x < 24) || (l === 12 && x < 27)); b.set(x, y, z, text ? (l === 3 ? '#6228EE' : '#8F7FD6') : '#F6F3FF', text ? { glow: 0.05 } : {}); }
+  const p = 0.262; const r = rng(61); const trail = Array.from({ length: 48 }, (_, i) => { const t = i / 47; return { x: 2.2 + t * 3.6 + (r() - 0.5) * 0.7, y: 2.2 + Math.sin(t * 2.6) * 2 + (r() - 0.5) * 0.7, z: 0.6 + r(), s: 0.1 + (1 - t) * 0.24, c: ramp([WHITE, CYAN, VIOLET, PINK], t), light: 1, kind: DRIFT, a: r() * 6.28, b: 0.6, glow: 0.25 }; });
+  return { cubes: [...b.done(p, { ox: (-W / 2 + 0.5) * p, oy: -15.5 * p, view: true }), ...trail, ...dust(26, 62, [-6, 6, -4.4, 4.4, -4, 2])] };
+}
+
+/* ---------- Places: a small planet with lights where the clients are ---------- */
+function globe() {
+  const b = block(); const R = 11.5; const land = (x, y, z) => { const a = Math.atan2(x, z); const l = Math.asin(y / R); return Math.sin(a * 2.1 + 0.6) * 0.9 + Math.cos(l * 3.2 + a * 1.3) * 0.8 + Math.sin(a * 4.3 - l * 2.7) * 0.5 > 0.2; };
+  for (let x = -12; x <= 12; x += 1) for (let y = -12; y <= 12; y += 1) for (let z = -12; z <= 12; z += 1) {
+    const d = Math.hypot(x, y, z); if (d > R || d < R - 1.1 || z < -2) continue; const on = land(x, y, z);
+    b.set(x, y, z, on ? ramp([CYAN, INDIGO, VIOLET, PINK], (y + 12) / 24) : '#2B1B78');
+  }
+  [[-0.5, 0.75], [0.35, 0.55], [0.75, -0.1], [-0.05, 0.15], [-0.75, -0.2], [0.25, -0.6]].forEach(([a, l], i) => { const q = [Math.sin(a) * Math.cos(l), Math.sin(l), Math.cos(a) * Math.cos(l)]; for (let h = 0; h < 4; h += 1) b.set(...q.map((v) => Math.round(v * (R + h))), h > 1 ? WHITE : PINK, { glow: 0.45, kind: h > 1 ? DOT : STILL, a: i * 1.1 }); });
+  const r = rng(71); const ring = Array.from({ length: 96 }, (_, i) => ({ x: 5 + r() * 0.35, y: (r() - 0.5) * 0.3, z: 0, s: 0.1 + r() * 0.2, c: ramp([CYAN, INDIGO, VIOLET, PINK], i / 96), light: 1, kind: ORBIT, a: (i / 96) * 6.283, b: 0.22, glow: 0.25 }));
+  return { cubes: [...b.done(0.3), ...ring] };
+}
+
+/* ---------- AI: a friendly machine that is listening ---------- */
+function robot() {
+  const b = block(); const W = 25; const H = 19; const D = 11;
+  for (let x = 0; x < W; x += 1) for (let y = 0; y < H; y += 1) for (let z = 0; z < D; z += 1) { const cx = Math.max(0, 3 - Math.min(x, W - 1 - x)); const cy = Math.max(0, 3 - Math.min(y, H - 1 - y)); const cz = Math.max(0, 2 - Math.min(z, D - 1 - z)); if (Math.hypot(cx, cy, cz) > 3.4) continue; b.set(x, y, z, ramp(['#0A4BE0', INDIGO, VIOLET, '#C13BFF'], (x / W) * 0.6 + (y / H) * 0.4)); }
+  for (let x = 3; x < W - 3; x += 1) for (let y = 3; y < H - 3; y += 1) b.set(x, y, D, '#160A3E');
+  [7, 15].forEach((ox, i) => { for (let x = 0; x < 4; x += 1) for (let y = 0; y < 5; y += 1) b.set(ox - 1 + x, 9 + y, D + 1, CYAN, { glow: 0.5, kind: DOT, a: i * 0.25 }); });
+  for (let x = 8; x < 17; x += 1) b.set(x, 5 + (x < 10 || x > 14 ? 1 : 0), D + 1, WHITE, { glow: 0.35 });
+  for (let y = 0; y < 4; y += 1) b.set(12, H + y, 5, '#B9AEFF'); for (let x = 11; x < 14; x += 1) for (let y = 0; y < 3; y += 1) for (let z = 4; z < 7; z += 1) b.set(x, H + 4 + y, z, PINK, { glow: 0.45, kind: WAVE, a: 0, b: 0.12 });
+  [-2, W].forEach((ox) => { for (let x = 0; x < 2; x += 1) for (let y = 6; y < 13; y += 1) for (let z = 3; z < 8; z += 1) b.set(ox + x, y, z, '#00A8F0'); });
+  for (let x = 5; x < W - 5; x += 1) for (let y = -8; y < -1; y += 1) for (let z = 2; z < 9; z += 1) b.set(x, y, z, y === -5 && z === 8 && x > 9 && x < 15 ? CYAN : '#3A2A8C', y === -5 && z === 8 && x > 9 && x < 15 ? { glow: 0.4 } : {});
+  const p = 0.268; return { cubes: [...b.done(p, { ox: -12 * p, oy: -8.6 * p, oz: -5 * p, view: true }), ...dust(70, 81, [-6, 6, -4.4, 4.4, -4, 2])] };
+}
+
+/* ---------- Automation: two wheels that hold each other ---------- */
+function gears() {
+  const b = block();
+  const wheel = (ox, oy, R, hole, teeth, z0, stops, k) => { for (let x = -R - 3; x <= R + 3; x += 1) for (let y = -R - 3; y <= R + 3; y += 1) { const d = Math.hypot(x, y); const a = Math.atan2(y, x) + k; const tooth = Math.cos(a * teeth) > 0; if (d < hole || d > R + (tooth ? 2.2 : 0)) continue; const rim = d < hole + 1.2; for (let z = 0; z < 4; z += 1) b.set(ox + x, oy + y, z0 + z, rim ? WHITE : ramp(stops, (x + y + 2 * R) / (4 * R)), rim ? { glow: 0.12 } : {}); } };
+  wheel(-5, 2, 9, 3.4, 9, 0, [CYAN, BLUE, INDIGO], 0); wheel(9, -6, 6, 2.2, 6, 1, [VIOLET, '#C13BFF', PINK], 0.3);
+  const p = 0.3; const r = rng(91); const flow = Array.from({ length: 84 }, (_, i) => ({ x: 5.2 + r() * 0.4, y: (r() - 0.5) * 0.4, z: 0, s: 0.12 + r() * 0.22, c: ramp([CYAN, INDIGO, VIOLET, PINK], i / 84), light: 1, kind: ORBIT, a: (i / 84) * 6.283, b: 0.4, glow: 0.2 }));
+  return { cubes: [...b.done(p, { ox: -0.1, oy: 0.2, oz: -0.5, view: true }), ...flow] };
+}
+
+const BUILD = { team, envelope, globe, robot, gears, chart, question, tag, article, phone, field, letters, browser, pin, megaphone, chat, shield, mark: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(150, 3, [-7, 8.5, -6, 6.5, -6, 2.6], { min: 0.1, max: 0.34, big: 0.12, dim: 0.7 })] }; },
   // Behind the drawn logo in the hero: the same mark, with loose cubes only on its open side.
   hero: () => { const m = mark(); return { ...m, cubes: [...m.cubes, ...dust(110, 9, [-2, 7.5, -5.5, 6.2, -5, 2.4], { min: 0.14, max: 0.44, big: 0.18, dim: 0.9, glow: 0.35 })] }; } };
 
