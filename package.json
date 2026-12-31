@@ -5,7 +5,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "next dev",
-    "build": "node scripts/get-shots.mjs && next build",
+    "build": "node scripts/get-shots.mjs && node scripts/build.mjs",
     "start": "next start",
     "seed": "node scripts/seed.mjs",
     "seed:fresh": "node scripts/seed.mjs --fresh",

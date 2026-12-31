@@ -13,7 +13,7 @@ const run = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
 
 console.log('1/4  Building the site...');
 rmSync(join(root, '.next'), { recursive: true, force: true });
-run('npx next build', { env: { ...process.env, NEXT_OUTPUT: 'standalone', NEXT_TELEMETRY_DISABLED: '1' } });
+run('node scripts/build.mjs', { env: { ...process.env, NEXT_OUTPUT: 'standalone', NEXT_TELEMETRY_DISABLED: '1' } });
 const standalone = join(root, '.next', 'standalone');
 if (!existsSync(join(standalone, 'server.js'))) throw new Error('The build did not create .next/standalone/server.js');
 
