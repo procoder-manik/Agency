@@ -1,5 +1,4 @@
 import Link from '@/components/site/QuickLink';
-import { ArrowRight } from 'lucide-react';
 import Icon from './Icon';
 import Blocks from './blocks/Blocks';
 import ProjectCard from './ProjectCard';
@@ -132,7 +131,7 @@ export function AreaView({ area, pages = [], children = [], childPages = {}, par
   return (
     <article>
       <PageHead title={`Websites and SEO in ${/^United /.test(area.name) ? 'the ' : ''}${area.name}`} intro={area.summary} crumbs={crumbs} shape={area.cover ? undefined : 'pin'} aside={area.cover ? <PxFrame src={area.cover} eager /> : undefined} />
-      <div className="shell pt-14 sm:pt-16"><Facts big items={[[projects.length === 1 ? 'client site here' : 'client sites here', projects.length], ['pages made for a trade', pages.length + inside.reduce((n, c) => n + childPages[c.slug].length, 0)], ['services you can order online', services.length], ['working day until we reply', 1]].filter(([, n]) => n > 0)} /></div>
+      <div className="shell pt-14 sm:pt-16"><Facts big items={[[projects.length === 1 ? 'client site here' : 'client sites here', projects.length], [pages.length === 1 ? 'page made for one trade' : 'pages made for one trade', pages.length + inside.reduce((n, c) => n + childPages[c.slug].length, 0)], ['services with a clear price', services.length], ['working day until we reply', 1]].filter(([, n]) => n > 0)} /></div>
       <div className="shell py-16 sm:py-24">
         {html && <StoryRow title={`Working in ${area.name}`}><div className="prose-site" dangerouslySetInnerHTML={{ __html: html }} /></StoryRow>}
         {pages.length > 0 && <StoryRow title={`Made for businesses in ${area.name}`}><div className="grid gap-x-8 sm:grid-cols-2">{pages.map((p) => <ServiceAreaCard key={p.slug} sa={p} area={area} showArea={false} />)}</div></StoryRow>}

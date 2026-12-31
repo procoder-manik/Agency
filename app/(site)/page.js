@@ -48,7 +48,7 @@ export async function generateMetadata() {
 }
 
 /* One site on the shelf: a tall cut of its page, so it can scroll by. */
-const onShelf = (p) => { const own = (p.scrollImage || '').startsWith('/'); return { slug: p.slug, title: p.title, industry: p.industry, accent: p.accent, line: String(p.summary || '').split(/(?<=[.!?])\s/)[0], img: own ? p.scrollImage : cropped(p.scrollImage, 860, 1480), small: own ? '' : cropped(p.scrollImage, 560, 964) }; };
+const onShelf = (p) => { const own = (p.scrollImage || '').startsWith('/'); return { slug: p.slug, title: p.title, industry: p.industry, accent: p.accent, line: String(p.summary || '').split(/(?<=[.!?])\s/)[0], img: own ? p.scrollImage : cropped(p.scrollImage, 860, 1480), small: own ? p.scrollImage.replace(/(\/work-shots\/.+)\.webp$/, '$1-card.webp') : cropped(p.scrollImage, 880, 770) }; };
 /* Heading and intro of a section: what is typed in Pages > Home, or the built-in text. */
 const Head = ({ b }) => { const d = partDef('home', b.part).fields; return <SectionHead title={b.heading || d[0].placeholder} intro={b.text || d[1].placeholder} />; };
 

@@ -42,7 +42,7 @@ export default async function PostView({ slug, lang = 'en' }) {
   const line = posts.filter((x) => (x.kind || 'article') === (p.kind || 'article')); const at = line.findIndex((x) => x.slug === p.slug); const newer = at > 0 ? line[at - 1] : null; const older = at >= 0 ? line[at + 1] : null;
   const score = near(p); const more = posts.filter((x) => x.slug !== p.slug).map((x, i) => [score(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map((x) => x[2]);
   const help = services.find((x) => x.slug === SERVICE_OF[p.category]);
-  const changed = p.updatedAt && p.publishedAt && new Date(p.updatedAt) - new Date(p.publishedAt) > 864e5 * 2 ? p.updatedAt : null; const day = (d) => (bn ? new Date(d).toLocaleDateString('bn-BD', { month: 'long', day: 'numeric', year: 'numeric' }) : fmtDate(d, { month: 'long', day: 'numeric', year: 'numeric' }));
+  const changed = p.updatedAt && p.createdAt && new Date(p.updatedAt) - Math.max(new Date(p.createdAt), new Date(p.publishedAt)) > 864e5 * 2 ? p.updatedAt : null; const day = (d) => (bn ? new Date(d).toLocaleDateString('bn-BD', { month: 'long', day: 'numeric', year: 'numeric' }) : fmtDate(d, { month: 'long', day: 'numeric', year: 'numeric' }));
   const to = (x) => `/blog/${x.slug}${bn && hasBangla(x) ? '/bn' : ''}`; const nameOf = (x) => (bn && hasBangla(x) ? x.bn.title : x.title);
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
   const c = catMap[p.category];

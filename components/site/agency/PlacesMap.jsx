@@ -15,7 +15,7 @@ export default function PlacesMap({ pins = [], away = [] }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/land.svg" alt="" width={MAP.w} height={MAP.h} decoding="async" />
         {pins.map((p, i) => (
-          <Link key={p.slug} href={`/service-areas/${p.slug}`} className="pm-pin" data-on={p.slug === on || undefined} aria-label={`${p.name}: websites and SEO`} style={{ left: `${(p.x / MAP.w) * 100}%`, top: `${(p.y / MAP.h) * 100}%`, '--c': C[i % 4], '--s': `${Math.min(30, 13 + p.clients * 2.2)}px` }} onPointerEnter={() => setOn(p.slug)} onFocus={() => setOn(p.slug)}><i /><span>{p.name}</span></Link>
+          <span key={p.slug} aria-hidden="true" className="pm-pin" data-on={p.slug === on || undefined} style={{ left: `${(p.x / MAP.w) * 100}%`, top: `${(p.y / MAP.h) * 100}%`, '--c': C[i % 4], '--s': `${Math.min(30, 13 + p.clients * 2.2)}px` }} onPointerEnter={() => setOn(p.slug)} onPointerDown={() => setOn(p.slug)}><i /><span>{p.name}</span></span>
         ))}
       </div>
       <div className="pm-side">

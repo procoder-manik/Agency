@@ -69,7 +69,7 @@ export function PackageCard({ p, period = 'monthly' }) {
   return (
     <div className={cn('relative flex h-full flex-col rounded-2xl p-6 transition duration-500 hover:-translate-y-1',
       pop ? 'tex tex-signal' : 'tex-soft border border-line bg-surface shadow-[var(--shadow-soft)] hover:border-signal/40')}>
-      {pop && <span className="mb-4 w-fit rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-signal shadow-sm">Most popular</span>}
+      {pop && <span className="mb-4 w-fit rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-signal shadow-sm">A good place to start</span>}
       <h3 className={cn('text-xl font-semibold', pop && 'text-white')}>{p.name}</h3>
       {p.tagline && <p className={cn('mt-2 min-h-[3rem] text-[0.95rem]', soft)}>{p.tagline}</p>}
       <div className="mt-6">

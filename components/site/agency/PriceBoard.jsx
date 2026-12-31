@@ -24,7 +24,7 @@ function Card({ p, level, yearly, before }) {
   const href = quote ? `/contact?service=${encodeURIComponent(p.name)}` : `/checkout/${p.slug}${choice ? `?period=${y ? 'yearly' : 'monthly'}` : ''}`;
   return (
     <li className={cn('pb-card', p.popular && 'is-top')} data-theme={p.popular ? 'dark' : undefined}>
-      {p.popular && <span className="pb-flag">Most people pick this</span>}
+      {p.popular && <span className="pb-flag">A good place to start</span>}
       <h3>{p.name}</h3>
       <p className="pb-tag">{p.tagline}</p>
       <p className="pb-price">{p.priceMax && !choice ? <small>from</small> : null}<strong>{money(y ? yearlyTotal(p) : p.price, p.currency)}</strong><span>{y ? 'a year' : per(p)}</span></p>

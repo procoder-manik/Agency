@@ -21,7 +21,7 @@ export const revalidate = 600;
 
 export const metadata = seoMeta({}, {
   title: 'Web design, SEO and automation services',
-  description: 'Custom, business and e-commerce websites, WordPress, website maintenance, SEO, AI automation and virtual assistant support. Clear packages and prices.',
+  description: 'Websites, local SEO, Google and social ads, content, AI chatbots, voice agents and automation. Every service with clear packages and prices.',
   path: '/services', ogKind: 'page',
 });
 

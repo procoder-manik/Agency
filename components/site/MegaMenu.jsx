@@ -78,7 +78,7 @@ function Bottom({ links, onGo }) {
    areas     countries, their cities on a small map, and the trades we have a page for */
 function Tabbed({ mega, onGo }) {
   const { tabs, layout, bottom } = mega; const areas = layout === 'areas';
-  const [on, setOn] = useState(0); const [pin, setPin] = useState(''); const wait = useRef(null);
+  const [on, setOn] = useState(() => (areas ? 0 : Math.max(0, tabs.findIndex((x) => x.items.length > 5)))); const [pin, setPin] = useState(''); const wait = useRef(null);
   // A short pause, so the pointer can cross the list on its way to the right.
   const soon = (i) => { clearTimeout(wait.current); wait.current = setTimeout(() => setOn(i), 90); };
   const t = tabs[on] || tabs[0]; const pins = areas ? t.items.filter((x) => x.at) : [];
