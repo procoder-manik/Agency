@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowUpRight } from 'lucide-react';
 import SocialIcon from './SocialIcon';
 import { InstallLink } from './InstallApp';

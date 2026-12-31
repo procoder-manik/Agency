@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { seoMeta } from '@/lib/seo';
 import { getServicePages, getSettings, getAllPages, getServicesWithPackages } from '@/lib/data';
 import RelatedServices from '@/components/site/RelatedServices';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import PxFrame, { Go } from './agency/PxFrame';
 
 const STATUS = { live: 'Live', beta: 'Beta', 'coming-soon': 'Coming soon' };

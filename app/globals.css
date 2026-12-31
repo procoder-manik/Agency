@@ -688,11 +688,9 @@ html, body { overflow-x: clip; }
 .bst-list em { margin-left: auto; font-style: normal; font-weight: 400; font-size: .98rem; color: rgb(var(--muted)); white-space: nowrap; }
 .bst-list span:has(+ svg) { margin-right: auto; } .bst-list svg { flex: none; color: rgb(var(--muted)); transition: transform .35s cubic-bezier(.16,1,.3,1), color .25s; }
 .bst-list a:hover, .bst-list a:focus-visible { padding-inline: .8rem; background: rgb(var(--raised) / .8); } .bst-list a:hover svg { transform: translateX(3px); color: rgb(var(--ink)); }
-/* The drawings stand in until the 3D is there, and stay when it cannot run. */
-/* the drawings are the fallback for the 3D: finished at once, and moving only when there is no 3D (data-stage='off') */
-.bst:not([data-stage='off']) .bst-art * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
-.bst-art { position: absolute; right: 8%; top: 50%; width: 34%; color: rgb(var(--ink)); transform: translateY(-50%); opacity: .85; transition: opacity .5s; }
-[data-stage='on'] .bst-art { opacity: 0; visibility: hidden; } .bst:not([data-stage='on']) .bst-real { display: none; } /* names the site on the 3D screen */
+/* Still pictures of the shapes stand in until the 3D is there, and stay when it cannot run. */
+.cube.bst-art { position: absolute; right: 4%; top: 50%; width: min(42%, 36rem); transform: translateY(-50%); transition: opacity .5s; }
+[data-stage='on'] .cube.bst-art { opacity: 0; visibility: hidden; } .bst:not([data-stage='on']) .bst-real { display: none; } /* names the site on the 3D screen */
 /* Where you are: a column of squares */
 .bst-rail { position: sticky; top: 50vh; z-index: 5; display: flex; flex-direction: column; gap: .15rem; width: max-content; height: 0; margin-left: auto; margin-right: 1.4rem; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
 .bst-rail.is-on { opacity: 1; visibility: visible; }
@@ -709,7 +707,7 @@ html, body { overflow-x: clip; }
   .bst-name { font-size: 1.02rem; } .bst-title { margin-top: .55rem; font-size: clamp(1.75rem, 7.4vw, 3rem); }
   .bst-text { margin-top: .8rem; font-size: 1.05rem; line-height: 1.45; } .bst-need { margin-top: .6rem; font-size: 1rem; line-height: 1.45; }
   .bst-list { margin-top: .9rem; } .bst-list a { min-height: 2.9rem; padding-block: .45rem; font-size: 1.02rem; } .bst-list em { font-size: .92rem; }
-  .bst-art { right: auto; left: 50%; top: 27vh; width: min(62%, 17rem); transform: translate(-50%, -50%); }
+  .cube.bst-art { right: auto; left: 50%; top: 27vh; width: min(70%, 19rem); transform: translate(-50%, -50%); }
   .bst-rail { flex-direction: row; justify-content: center; gap: 0; width: 100%; top: 4.9rem; margin: 0; } .bst-rail a { justify-content: center; width: 1.6rem; height: 1.6rem; transform: none; } .bst-rail span { display: none; } .bst-rail i { width: .62rem; height: .62rem; }
 }
 /* phones with little height: the text gets shorter so the drawing keeps its place */
@@ -717,7 +715,7 @@ html, body { overflow-x: clip; }
   .bst-view { padding-block: 36vh 4.6rem; padding-block: 36svh 4.6rem; } .bst-need { display: none; }
   .bst-text { margin-top: .6rem; font-size: 1rem; } .bst-list a { min-height: 2.75rem; padding-block: .3rem; }
 }
-@media (prefers-reduced-motion: reduce) { .bst, .bst-canvas, .bst-art { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bst, .bst-canvas, .cube.bst-art { transition: none; } }
 
 /* Where is your brand today? */
 .bp-row { position: relative; display: flex; align-items: center; gap: 1.1rem; min-height: 5rem; padding-block: .9rem; border-bottom: 1px solid rgb(var(--line)); cursor: pointer; }
@@ -798,7 +796,7 @@ section:has(+ section > .px-edge) { padding-bottom: calc(var(--edge) + 1.5rem); 
 @media (prefers-reduced-motion: reduce) { .px-frame, .case-pic { transition: none; } }
 
 /* The 3D shapes of the inner pages: a still picture first, then one live canvas over the window (PageCubes.jsx) */
-.cube { position: relative; aspect-ratio: 720 / 620; pointer-events: none; } /* the picture has air around the shape */ .cube img { position: absolute; left: -8.065%; top: -8.065%; width: 116.13%; max-width: none; height: auto; transition: opacity .35s ease .12s; }
+.cube { position: relative; aspect-ratio: 720 / 620; pointer-events: none; } /* the picture has air around the shape */ .cube img { position: absolute; left: -8.065%; top: -8.065%; width: 116.13%; max-width: none; height: auto; transition: opacity .35s ease .12s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); }
 [data-cubes='on'] .cube img { opacity: 0; }
 .cubes { position: fixed; left: 0; top: 0; z-index: 3; display: block; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
 .head-cube { width: min(17rem, 72%); margin: 1.75rem auto -1rem; }

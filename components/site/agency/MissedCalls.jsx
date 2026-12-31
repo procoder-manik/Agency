@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 
 const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 

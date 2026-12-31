@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import Faq from './Faq';
 import ProjectCard from './ProjectCard';
 import CaseStudyCard from './CaseStudyCard';
@@ -13,6 +13,7 @@ import { Facts, StoryRow, Points, AskPanel } from './agency/Story';
 import { PackageGrid } from './PricingTabs';
 import { stepOf, stepInfo } from '@/lib/brand-story';
 import { fromPrice } from '@/lib/from-price';
+import { inSentence } from '@/lib/utils';
 import { headShots } from '@/lib/img';
 import { renderMarkdown } from '@/lib/markdown';
 
@@ -36,7 +37,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
 
   return (
     <article>
-      <PageHead title={s.headline || s.name} intro={s.tagline || s.summary} shape={s.cover ? undefined : step.shape} shots={!s.cover && step.shape === 'browser' ? headShots(projects) : undefined}
+      <PageHead title={s.headline || (s.name.length < 6 ? `${s.name} services` : s.name)} intro={s.tagline || s.summary} shape={s.cover ? undefined : step.shape} shots={!s.cover && step.shape === 'browser' ? headShots(projects) : undefined}
         crumbs={[['Home', '/'], ['Services', '/services'], [s.name, `/services/${s.slug}`]]} aside={s.cover ? <PxFrame src={s.cover} eager /> : undefined}>
         <div className="mt-9 flex flex-wrap gap-3">
           {packages.length > 0 && <a href="#packages" className="btn bg-white text-[#160A3E] hover:bg-[#E9E2FF]">See packages and prices</a>}
@@ -103,7 +104,7 @@ export default function ServiceView({ s, projects = [], cases = [], pitch = [], 
         </div>
       )}
 
-      <AskPanel heading={s.ctaHeading || 'Ready to start?'} text={s.ctaText || `Tell us what you need. We reply within one working day with a clear plan and a fixed price for your ${s.name.toLowerCase()} project.`}>
+      <AskPanel heading={s.ctaHeading || 'Ready to start?'} text={s.ctaText || `Tell us what you need. We reply within one working day with a clear plan and a fixed price for your ${inSentence(s.name)} project.`}>
         <ContactForm services={[]} defaultService={s.name} subject={`Enquiry: ${s.name}`} />
       </AskPanel>
     </article>

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { getApps, getSettings, getPageSeo, getSystemPage, getService } from '@/lib/data';
 import { PackageGrid } from '@/components/site/PricingTabs';
 import SectionHead from '@/components/site/SectionHead';

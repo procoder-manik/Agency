@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowUpRight, Search, Briefcase, BookOpen, Layers, FileText, AppWindow, Sparkles } from 'lucide-react';
 
 const ICON = { Project: Briefcase, 'Case study': Sparkles, Service: Layers, Article: BookOpen, Page: FileText, App: AppWindow };

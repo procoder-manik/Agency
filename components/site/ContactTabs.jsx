@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CalendarDays, Mail } from 'lucide-react';
 import ContactForm from '@/components/site/ContactForm';
 import { track } from '@/lib/track';
+import { whenUsed } from '@/lib/when-used';
 
 const CALENDLY = 'https://calendly.com';
 
@@ -22,16 +23,19 @@ function Booking({ url }) {
     };
     window.addEventListener('message', onMessage);
     // Calendly only talks to the page when it knows which site it sits on, so the address is set here, in the browser.
-    const u = new URL(url);
-    u.searchParams.set('embed_domain', window.location.hostname);
-    u.searchParams.set('embed_type', 'Inline');
-    u.searchParams.set('primary_color', '2563eb');
-    setSrc(u.toString());
-    return () => window.removeEventListener('message', onMessage);
+    // It weighs over 4 MB and sets cookies, so it comes when the visitor starts to use the page.
+    const cancel = whenUsed(() => {
+      const u = new URL(url);
+      u.searchParams.set('embed_domain', window.location.hostname);
+      u.searchParams.set('embed_type', 'Inline');
+      u.searchParams.set('primary_color', '6228EE');
+      setSrc(u.toString());
+    });
+    return () => { cancel(); window.removeEventListener('message', onMessage); };
   }, [url]);
   return (
     <div>
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-white">
+      <div className={`relative overflow-hidden rounded-lg border border-line bg-white ${src ? '' : 'h-[1060px] md:h-[720px]'}`}>
         {!ready && <p className="absolute inset-x-0 top-24 text-center text-sm" style={{ color: '#475569' }}>Loading the calendar…</p>}
         {src && <iframe ref={frame} src={src} title="Book a call on Calendly" onLoad={() => setReady(true)}
           className="relative block h-[1060px] w-full border-0 md:h-[720px]" style={height ? { height } : undefined} />}

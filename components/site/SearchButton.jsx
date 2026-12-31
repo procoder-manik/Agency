@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { Search, X, ArrowUpRight, Loader2, CornerDownLeft } from 'lucide-react';
 
 const HINTS = ['WordPress', 'SEO', 'Shopify', 'Dental', 'AI chatbot', 'Case studies'];

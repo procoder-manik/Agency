@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Check, ShieldCheck, Clock3 } from 'lucide-react';
 import { getPackage, getServicesWithPackages, getSettings } from '@/lib/data';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { cropped } from '@/lib/img';
 
 const shot = (p) => [p.scrollImage, p.bannerImage].find((x) => x && !x.startsWith('/seed/')); // the drawn placeholders stay out

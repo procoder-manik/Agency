@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import PxFrame, { Go } from './agency/PxFrame';
 import { projectDuration } from '@/lib/utils';
 
@@ -18,7 +18,7 @@ export default function ProjectCard({ project: p, priority, look = 'plain', aspe
         <div className="min-w-0">
           <h3 className="pic-name"><Link href={`/portfolio/${p.slug}`} className="pic-link">{p.title}</Link></h3>
           <p className="pic-meta">{[p.industry, platformLabel(p), dur].filter(Boolean).join(', ')}</p>
-          {host && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="pic-live" aria-label={`Visit ${p.title} live site`}>{host}</a>}
+          {host && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="pic-live" aria-label={`${host}, the live site of ${p.title}`}>{host}</a>}
         </div>
         <Go />
       </div>

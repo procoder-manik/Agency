@@ -27,6 +27,8 @@ const nextConfig = {
   // LOW_MEMORY=1: one build worker, for small computers.
   ...(process.env.LOW_MEMORY ? { experimental: { cpus: 1, workerThreads: false, webpackMemoryOptimizations: true } } : {}),
   poweredByHeader: false,
+  // Title and description always stand in the head, for every visitor and robot, also on pages made per request (/contact).
+  htmlLimitedBots: /.*/,
   // A new value on every build, so cached content never outlives a deploy.
   env: { CONTENT_BUILD_ID: String(Date.now()) },
   compress: true,

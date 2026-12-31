@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 
 /* Plain links between related pages, with the page name as the link text: visitors find the next step and search
    engines learn how the pages relate. links: [{ href, label }] */

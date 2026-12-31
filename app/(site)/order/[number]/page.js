@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { notFound } from 'next/navigation';
 import { CheckCircle2, AlertTriangle, Mail } from 'lucide-react';
 import { dbConnect, hasDB } from '@/lib/db';

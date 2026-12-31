@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { useEffect, useRef, useState } from 'react';
 import { Search, Star, Phone, Check, Calendar } from 'lucide-react';
 import { cn } from '@/lib/utils';

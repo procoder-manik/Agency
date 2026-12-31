@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowRight, CheckCircle2, AlertTriangle, MailWarning, CalendarDays, Package, MessageSquare, PartyPopper } from 'lucide-react';
 import { getAllSettings } from '@/lib/data';
 import { dbConnect } from '@/lib/db';

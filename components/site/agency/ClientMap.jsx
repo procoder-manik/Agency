@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { cn } from '@/lib/utils';
 import { LAND, MAP } from '@/lib/client-map';
 

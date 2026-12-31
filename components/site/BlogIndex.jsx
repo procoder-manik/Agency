@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import PostCard from './PostCard';
 import PageHead from './agency/PageHead';
 import { fmtDate } from '@/lib/utils';

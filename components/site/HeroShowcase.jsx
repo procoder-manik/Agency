@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import ScrollShot from './ScrollShot';
 

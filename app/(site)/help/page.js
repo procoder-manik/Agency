@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowRight } from 'lucide-react';
 import { getKnowledge, getSettings, getPageSeo, getSystemPage } from '@/lib/data';
 import { notFound } from 'next/navigation';

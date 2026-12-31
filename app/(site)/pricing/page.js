@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { seoMeta } from '@/lib/seo';
 import { ArrowUpRight } from 'lucide-react';
 import { getServicesWithPackages, getAllSettings, getPageSeo, getSystemPage } from '@/lib/data';

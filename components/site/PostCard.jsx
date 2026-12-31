@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { fmtDate, readingTime } from '@/lib/utils';
 import PostCover from './agency/PostCover';
 import PxFrame, { Go } from './agency/PxFrame';

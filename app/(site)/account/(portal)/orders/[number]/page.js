@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarClock, Download, ExternalLink, FileText, Paperclip, PartyPopper, Clock3 } from 'lucide-react';
 import { getCustomer, customerOrder } from '@/lib/customers';

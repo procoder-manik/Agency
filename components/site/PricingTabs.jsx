@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import ScrollTabs from './ScrollTabs';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { Check, ArrowRight, Clock3, BadgePercent } from 'lucide-react';
 import { cn, money, BILLING } from '@/lib/utils';
 import { hasChoice, yearlyTotal, yearlySavings } from '@/lib/plans';

@@ -1,12 +1,10 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowRight } from 'lucide-react';
 import { STORY } from '@/lib/brand-story';
 import { cropped } from '@/lib/img';
 import SplitText from '../SplitText';
-import { ServiceArt } from '../ServiceArt';
+import CubeBox from './CubeBox';
 import StoryEngine from './StoryEngine';
-
-const ART = { identity: 'design', website: 'code', search: 'seo', marketing: 'marketing', automation: 'ai', care: 'care' };
 
 /* What a brand needs, from its first day on, told by the squares of our logo: while the visitor scrolls they leave the hero
    and build one thing after another. All the text is plain HTML, so it reads the same without the 3D.
@@ -42,7 +40,7 @@ export default function BrandStory({ children, services = {}, projects = [], sho
                     )}
                     {s.links && <div data-row className="mt-7 flex flex-wrap gap-3">{s.links.map((l, i) => <Link key={l.href} href={l.href} className={i ? 'btn-ghost' : 'btn bg-white text-[#160A3E] hover:bg-[#E9E2FF]'}>{l.label}</Link>)}</div>}
                   </div>
-                  {ART[s.id] && <div className="bst-art va-on" aria-hidden="true"><ServiceArt kind={ART[s.id]} className="h-auto w-full" /></div>}
+                  {s.shape !== 'field' && <CubeBox shape={s.shape} className="bst-art" />}
                 </div>
               </section>
             );

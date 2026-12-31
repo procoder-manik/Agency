@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowRight } from 'lucide-react';
 import Icon from './Icon';
 import Blocks from './blocks/Blocks';
@@ -13,7 +13,7 @@ import { fromPrice } from '@/lib/from-price';
 import CaseStudyCard from './CaseStudyCard';
 import ContactForm from './ContactForm';
 import { renderMarkdown } from '@/lib/markdown';
-import { cn } from '@/lib/utils';
+import { cn, inSentence } from '@/lib/utils';
 
 export const DESIGNS = ['aurora', 'split', 'spotlight', 'minimal'];
 const href = (slug) => `/service-areas/${slug}`;
@@ -106,7 +106,7 @@ export default function ServiceAreaView({ sa, area, service, siblings = [], area
           <div className="shell space-y-20 sm:space-y-28">
             {projects.length > 0 && (
               <div>
-                <SectionHead title={workFor ? `Sites we have built for ${sa.niche.toLowerCase()}` : 'Sites we have built'}><Link href="/portfolio" className="btn-ghost">All work</Link></SectionHead>
+                <SectionHead title={workFor ? `Sites we have built for ${inSentence(sa.niche)}` : 'Sites we have built'}><Link href="/portfolio" className="btn-ghost">All work</Link></SectionHead>
                 <div className={projects.length % 3 ? 'work-grid' : 'work-grid work-3'}>{projects.map((p) => <div key={p.slug}><ProjectCard project={p} /></div>)}</div>
               </div>
             )}
@@ -132,7 +132,7 @@ export default function ServiceAreaView({ sa, area, service, siblings = [], area
       <Others areas={others} />
       {sa.showForm === false
         ? <ClosingBand heading={sa.ctaHeading || (area ? `Ready for more customers in ${area.name}?` : 'Ready to talk?')} text={sa.ctaText || undefined} label={sa.ctaLabel || 'Start a project'} href={sa.ctaHref || '/contact'} />
-        : <AskPanel heading={sa.ctaHeading || (area ? `Ready for more customers in ${area.name}?` : 'Ready to talk?')} text={sa.ctaText || `Tell us about your ${sa.niche ? sa.niche.toLowerCase() : 'business'}. We reply within one working day with a clear plan and price.`}><ContactForm services={[]} defaultService={service?.name || ''} subject={subject} /></AskPanel>}
+        : <AskPanel heading={sa.ctaHeading || (area ? `Ready for more customers in ${area.name}?` : 'Ready to talk?')} text={sa.ctaText || `Tell us about your ${sa.niche ? inSentence(sa.niche) : 'business'}. We reply within one working day with a clear plan and price.`}><ContactForm services={[]} defaultService={service?.name || ''} subject={subject} /></AskPanel>}
     </article>
   );
 }

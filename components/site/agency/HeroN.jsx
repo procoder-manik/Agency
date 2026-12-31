@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { useEffect, useState } from 'react';
 import { cropped } from '@/lib/img';
 

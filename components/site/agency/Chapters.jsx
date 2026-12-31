@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { chaptersOf } from '@/lib/brand-story';
 import { fromPrice } from '@/lib/from-price';
 import CubeBox from './CubeBox';

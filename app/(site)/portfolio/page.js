@@ -12,7 +12,7 @@ import PageHead from '@/components/site/agency/PageHead';
 import ClosingBand from '@/components/site/agency/ClosingBand';
 import CaseStudyCard from '@/components/site/CaseStudyCard';
 import SectionHead from '@/components/site/SectionHead';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import NextChapter from '@/components/site/agency/NextChapter';
 import { headShots } from '@/lib/img';
 import { caseStudiesOn } from '@/lib/features';

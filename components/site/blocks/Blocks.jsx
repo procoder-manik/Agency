@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowRight, Quote } from 'lucide-react';
 import { getProjects, getPosts, getCategories, getServicesWithPackages, getApps, getSettings, getCaseStudies, getForm, getPitchSites } from '@/lib/data';
 import CaseGrid from '../CaseGrid';
@@ -8,7 +8,7 @@ import PxFrame from '../agency/PxFrame';
 import ClosingBand from '../agency/ClosingBand';
 import NextChapter from '../agency/NextChapter';
 import { Facts } from '../agency/Story';
-import { headShots } from '@/lib/img';
+import { headShots, dims } from '@/lib/img';
 import { caseStudiesOn } from '@/lib/features';
 import { renderMarkdown } from '@/lib/markdown';
 import { videoEmbed, cn, forPricing } from '@/lib/utils';
@@ -76,7 +76,7 @@ async function Block({ b, first, ctx }) {
             <div className={cn('mt-9 flex flex-wrap gap-3', c && 'justify-center')}><Btn b={b.primary} primary /><Btn b={b.secondary} /></div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {b.image && <img loading="lazy" decoding="async" src={b.image} alt="" className={cn('w-full rounded-2xl border border-line object-cover', c && 'mx-auto mt-12 max-w-5xl')} />}
+          {b.image && <img loading="lazy" decoding="async" src={b.image} {...dims(b.image)} alt="" className={cn('w-full rounded-2xl border border-line object-cover', c && 'mx-auto mt-12 max-w-5xl')} />}
         </div>);
     }
     case 'richText':
@@ -85,7 +85,7 @@ async function Block({ b, first, ctx }) {
       return wrap(
         <div className="grid items-center gap-12 lg:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {b.image && <Reveal className={b.imageSide === 'left' ? '' : 'lg:order-2'}><img src={b.image} alt="" loading="lazy" className="w-full rounded-2xl border border-line object-cover" /></Reveal>}
+          {b.image && <Reveal className={b.imageSide === 'left' ? '' : 'lg:order-2'}><img src={b.image} {...dims(b.image)} alt="" loading="lazy" decoding="async" className="w-full rounded-2xl border border-line object-cover" /></Reveal>}
           <div>
             {b.heading && <h2 className="h-section">{b.heading}</h2>}
             <div className="prose-site mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(b.body).html }} />

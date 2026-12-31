@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { cn } from '@/lib/utils';
 import { cardShot, sized } from '@/lib/img';
 import ScrollShot from '../ScrollShot';

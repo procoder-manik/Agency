@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { Check } from 'lucide-react';
 import { money, BILLING } from '@/lib/utils';
 import { chaptersOf } from '@/lib/brand-story';

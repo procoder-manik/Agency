@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { getCustomer, customerOrders, ACTIVE, WAITING, DONE } from '@/lib/customers';
 import { serialize, cn } from '@/lib/utils';
 import { OrderCard } from '@/components/account/OrderBits';

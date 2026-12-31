@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import PopupView from './PopupView';
+import dynamic from 'next/dynamic';
 import { targeted } from '@/lib/popups';
+
+const PopupView = dynamic(() => import('./PopupView'), { ssr: false }); // fetched when the first pop-up opens
 
 const LS = 'pp-state'; const SS = 'pp-session';
 const read = (store, key) => { try { return JSON.parse(store.getItem(key) || '{}'); } catch { return {}; } };

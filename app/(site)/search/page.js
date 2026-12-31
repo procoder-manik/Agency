@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { siteSearch } from '@/lib/site-search';
 import { SearchForm, ResultList, PopularLinks } from '@/components/site/SearchResults';
 

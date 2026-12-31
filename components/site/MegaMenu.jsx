@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import Icon from './Icon';
 import { cn } from '@/lib/utils';

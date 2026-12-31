@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { MessageCircle, X, Send, Loader2, CheckCircle2 } from 'lucide-react';
 import { track } from '@/lib/track';
 

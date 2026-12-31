@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { seoMeta, fitTitle, fillText } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
@@ -15,7 +15,7 @@ import ProjectCard, { platformLabel } from '@/components/site/ProjectCard';
 import JsonLd from '@/components/site/JsonLd';
 import { renderMarkdown } from '@/lib/markdown';
 import { buildGraph, crumbs, projectNode } from '@/lib/schema';
-import { fmtDate, projectDuration, videoEmbed, hostOf } from '@/lib/utils';
+import { fmtDate, projectDuration, videoEmbed, hostOf, inSentence } from '@/lib/utils';
 import { statusLabel } from '@/lib/project-ai-options';
 
 export const dynamic = 'force-static'; // the 404 page reads headers(); without this a build with an empty database makes every page here answer 500
@@ -28,7 +28,7 @@ export async function generateMetadata(props) {
   const p = await getProject(params.slug);
   if (!p) return {};
   const img = p.useScrollAsBanner ? p.scrollImage : p.bannerImage || p.scrollImage;
-  return seoMeta(p, { title: fitTitle(`${p.title}: ${p.industry ? `${p.industry} website` : 'website'}`, `${p.title}: ${p.industry || 'website'}`, `${p.title} website`), description: fillText(p.summary, `See the ${p.industry ? `${p.industry.toLowerCase()} ` : ''}website, how it was built and what we delivered.`), image: img, path: `/portfolio/${p.slug}`, ogKind: 'project', ogSub: p.industry });
+  return seoMeta(p, { title: fitTitle(`${p.title}: ${p.industry ? `${p.industry} website` : 'website'}`, `${p.title}: ${p.industry || 'website'}`, `${p.title} website`), description: fillText(p.summary, `See the ${p.industry ? `${inSentence(p.industry)} ` : ''}website, how it was built and what we delivered.`), image: img, path: `/portfolio/${p.slug}`, ogKind: 'project', ogSub: p.industry });
 }
 
 export default async function ProjectPage(props) {

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import PixelField from './PixelField';
 import CubeBox from './CubeBox';
 

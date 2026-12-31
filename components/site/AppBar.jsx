@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Home, Briefcase, Layers, MessageCircle, Menu, X, BadgeDollarSign, PenSquare, FileText, UserRound, ShieldCheck } from 'lucide-react';

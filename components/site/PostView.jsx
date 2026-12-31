@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { notFound } from 'next/navigation';
 import { getPost, getPosts, getCategories, getSettings } from '@/lib/data';
 import { renderMarkdown } from '@/lib/markdown';

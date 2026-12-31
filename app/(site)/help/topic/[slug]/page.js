@@ -1,10 +1,10 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import { notFound } from 'next/navigation';
 import { getKnowledge, getSettings } from '@/lib/data';
 import { seoMeta, fillText, fitTitle } from '@/lib/seo';
 import { buildGraph, crumbs } from '@/lib/schema';
 import { buildHelp, snippet } from '@/lib/help';
-import { siteUrl } from '@/lib/utils';
+import { siteUrl, inSentence } from '@/lib/utils';
 import JsonLd from '@/components/site/JsonLd';
 import PageHead from '@/components/site/agency/PageHead';
 import ClosingBand from '@/components/site/agency/ClosingBand';
@@ -18,7 +18,7 @@ export async function generateMetadata(props) {
   const { slug } = await props.params;
   const t = buildHelp(await getKnowledge()).topics.find((x) => x.slug === slug);
   if (!t) return {};
-  return seoMeta({}, { title: fitTitle(`${t.name}: Help center`), description: fillText(snippet(`Answers about ${t.name.toLowerCase()}. ${t.articles.slice(0, 3).map((a) => a.question).join(' ')}`, 155), 'Short answers from the people who do the work.', 'Prices, timelines and support included.'), path: `/help/topic/${slug}` , ogKind: 'page' });
+  return seoMeta({}, { title: fitTitle(`${t.name}: Help center`), description: fillText(snippet(`Answers about ${inSentence(t.name)}. ${t.articles.slice(0, 3).map((a) => a.question).join(' ')}`, 155), 'Short answers from the people who do the work.', 'Prices, timelines and support included.'), path: `/help/topic/${slug}` , ogKind: 'page' });
 }
 
 export default async function HelpTopic(props) {

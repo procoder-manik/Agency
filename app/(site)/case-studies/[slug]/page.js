@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/QuickLink';
 import InquiryContext from '@/components/site/InquiryContext';
 import { seoMeta, fitTitle, fillText } from '@/lib/seo';
 import { notFound } from 'next/navigation';
