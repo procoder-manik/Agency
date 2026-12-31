@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import Link from '@/components/site/QuickLink';
 import { cn } from '@/lib/utils';
-import { LAND, MAP } from '@/lib/client-map';
+import { MAP } from '@/lib/client-map';
 
 /* Where the clients are. Pins and names point at each other. A project joins by itself once its City field is filled. */
 export default function ClientMap({ pins = [], away = [] }) {
@@ -12,8 +12,9 @@ export default function ClientMap({ pins = [], away = [] }) {
   return (
     <div className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1.65fr_1fr]">
       <div className="relative">
-        <svg viewBox={`0 0 ${MAP.w} ${MAP.h}`} className="block h-auto w-full overflow-visible" role="img" aria-label={`Map of North America with ${pins.length} client cities marked`}>
-          <path d={LAND} className="stroke-line" strokeWidth="7" strokeLinecap="round" fill="none" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/land.svg" alt="" width={MAP.w} height={MAP.h} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
+        <svg viewBox={`0 0 ${MAP.w} ${MAP.h}`} className="relative block h-auto w-full overflow-visible" role="img" aria-label={`Map of North America with ${pins.length} client cities marked`}>
           {pins.map((p, i) => (
             <g key={p.slug} transform={`translate(${p.x} ${p.y})`} onMouseEnter={() => setOn(p.slug)} onClick={() => setOn(p.slug)} className="cursor-pointer">
               <circle r="20" fill="transparent" />

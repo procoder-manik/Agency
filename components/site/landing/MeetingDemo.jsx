@@ -10,10 +10,11 @@ export default function MeetingDemo({ title = 'Meeting', items = [], live = 'Rec
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-15% 0px' });
   const reduce = useReducedMotion();
-  const [sec, setSec] = useState(reduce ? 754 : 0);
-  const [ready, setReady] = useState(!!reduce);
+  const [sec, setSec] = useState(0); // the same first picture on the server and in the browser
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!inView || reduce) return undefined;
+    if (reduce) { setSec(754); setReady(true); return undefined; }
+    if (!inView) return undefined;
     let n = 0; const t = setInterval(() => { n += 1; setSec(n * 57); if (n >= 13) { clearInterval(t); setReady(true); } }, 90);
     return () => clearInterval(t);
   }, [inView, reduce]);

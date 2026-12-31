@@ -74,12 +74,14 @@ for (const id of ['your-plan', 'concepts', 'clients', 'your-style', 'missed-call
 }
 for (const s of ['saltmarket', 'little-molar', 'northlight', 'ironclock', 'fern-and-fuse', 'dunmore-law']) for (const x of ['html', 'webp']) { const r = await fetch(`${base}/concepts/${s}.${x}`); check(r.status === 200, `${r.status} /concepts/${s}.${x}`); }
 
-// The test machine has no mouse, so the browser would tell the page that nobody can point at things. The last flag gives it one.
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'] });
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 const run = async (name, path, { w = 1366, h = 860, full = false, theme = 'dark', auth = false, wait = 1800, to = '', act } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: full ? 'reduce' : 'no-preference', isMobile: w < 600 });
   if (auth) await ctx.addCookies(cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: base }; }));
-  await ctx.addInitScript((t) => { try { localStorage.setItem('theme', t); } catch {} }, theme); const page = await ctx.newPage(); const errs = [];
+  await ctx.addInitScript((t) => { try { localStorage.setItem('theme', t); } catch {} }, theme); 
+  // The test machine has no mouse, so the browser says that nobody can point at things. On the computer sizes it now says yes.
+  if (w >= 1024) await ctx.addInitScript(() => { const real = window.matchMedia.bind(window); window.matchMedia = (q) => real(q.replace(/\((any-)?(hover: hover|pointer: fine)\)/g, '(min-width: 1px)')); });
+  const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
   await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(wait);
   if (full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); }); await page.waitForTimeout(900); }

@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { sized } from '@/lib/img';
+import { sized, cardSet } from '@/lib/img';
 import { whenUsed } from '@/lib/when-used';
 
 /* A browser frame whose full-page screenshot scrolls slowly on hover (or focus/tap).
@@ -49,7 +49,7 @@ export default function ScrollShot({ src, alt, url, direction = 'down', accent, 
       <div ref={frame} className={cn('relative overflow-hidden bg-raised', aspect)}>
         {!loaded && !cover && <div className="absolute inset-0 bg-gradient-to-b from-raised to-surface" />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {cover && <img src={cover} alt={alt || ''} fetchPriority="high" decoding="async" className="absolute left-0 top-0 h-full w-full object-cover object-top" />}
+        {cover && <img src={cover} srcSet={cardSet(src)} sizes="(min-width: 1024px) 72rem, 92vw" alt={alt || ''} fetchPriority="high" decoding="async" className="absolute left-0 top-0 h-full w-full object-cover object-top" />}
         {src && full && (
           // eslint-disable-next-line @next/next/no-img-element
           <img ref={img} src={sized(src, width)} alt={cover ? '' : alt || ''} onLoad={onLoad} loading={eager ? 'eager' : 'lazy'} decoding="async"

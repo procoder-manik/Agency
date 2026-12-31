@@ -7,7 +7,7 @@ import { seoMeta } from '@/lib/seo';
 import PortfolioGrid from '@/components/site/PortfolioGrid';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs } from '@/lib/schema';
-import { siteUrl } from '@/lib/utils';
+import { siteUrl, only } from '@/lib/utils';
 import PageHead from '@/components/site/agency/PageHead';
 import ClosingBand from '@/components/site/agency/ClosingBand';
 import CaseStudyCard from '@/components/site/CaseStudyCard';
@@ -16,6 +16,9 @@ import Link from '@/components/site/QuickLink';
 import NextChapter from '@/components/site/agency/NextChapter';
 import { headShots } from '@/lib/img';
 import { caseStudiesOn } from '@/lib/features';
+
+/* What a card, the filters and the search use. The rest of a project stays on the server. */
+const CARD = ['slug', 'title', 'industry', 'summary', 'services', 'technologies', 'platformType', 'cms', 'duration', 'startDate', 'endDate', 'liveUrl', 'scrollImage', 'bannerImage', 'imageAlt'];
 
 export const dynamic = 'force-static';
 export const revalidate = 600;
@@ -36,7 +39,7 @@ export default async function PortfolioPage() {
       }])} />
       <SystemSections layout={layoutOf('portfolio', sp)} tops={['intro']} parts={{
         intro: (b) => <PageHead title={b.heading || 'Selected work'} intro={fill(b.text || '{count} sites across law, healthcare, agencies, retail and more. Open one to see how it was made.', { count: projects.length })} shape="browser" shots={headShots(projects)} />,
-        grid: (b) => <section className="pb-28 pt-14 sm:pt-20"><div className="shell"><h2 className="sr-only">All client websites</h2><PortfolioGrid projects={projects} look={b.cardLook} perPage={b.perPage} /></div></section>,
+        grid: (b) => <section className="pb-28 pt-14 sm:pt-20"><div className="shell"><h2 className="sr-only">All client websites</h2><PortfolioGrid projects={only(projects, CARD)} look={b.cardLook} perPage={b.perPage} /></div></section>,
         cases: (b) => cases.length > 0 && (
           <section className="section bg-raised/60">
             <div className="shell">

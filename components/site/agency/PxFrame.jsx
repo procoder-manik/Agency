@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { cardShot, sized } from '@/lib/img';
+import { cardShot, cardSet, CARD_SIZES, sized } from '@/lib/img';
 
 /* The frame of every picture card. Its top corner breaks into squares, the way the N in the logo does.
    src: the picture. site: a full-page screenshot, so the card shows its top and, under the mouse, the squares turn over
@@ -10,7 +10,7 @@ export default function PxFrame({ src, site, alt = '', aspect = 'aspect-[16/11]'
     <div className={cn('px-frame', className)}>
       <div className={cn('px-in', aspect)} data-tiles={url && !children ? (site ? sized(src, 1000) : '') : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {children || (url && <img src={url} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />)}
+        {children || (url && <img src={url} srcSet={site ? cardSet(src) : undefined} sizes={site ? CARD_SIZES : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />)}
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ import MissedCalls from '@/components/site/agency/MissedCalls';
 import { project, onMap } from '@/lib/client-map';
 import { findPlace, readPoint } from '@/lib/places';
 import { cropped } from '@/lib/img';
+import { only } from '@/lib/utils';
 import PostCard from '@/components/site/PostCard';
 import { priceNeeds } from '@/lib/price-needs';
 import { layoutOf, partOn, partDef } from '@/lib/system-pages';
@@ -110,7 +111,7 @@ export default async function Home() {
                 </div>
                 {site.available && <p className="mt-8 flex items-center gap-2.5 text-muted"><span className="h-2.5 w-2.5 rounded-[2px] bg-good" />{site.availabilityText}. Replies {String(site.replyTime || '').toLowerCase()}.</p>}
               </div>
-              <div className="mx-auto w-full max-w-[34rem] lg:max-w-none lg:pl-4"><HeroN projects={work} /></div>
+              <div className="mx-auto w-full max-w-[34rem] lg:max-w-none lg:pl-4"><HeroN projects={only(work, ['slug', 'title', 'industry', 'scrollImage'])} /></div>
             </div>
           </section>
           </BrandStory>

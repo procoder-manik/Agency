@@ -40,7 +40,7 @@ export default function PortfolioGrid({ projects, look, perPage = 12 }) {
         </div>
       </div>
       <div className="work-grid">
-        {list.slice(0, shown).map((p, i) => <div key={p.slug} className={moved.current ? 'pf-row' : undefined} style={{ '--i': i % 3 }}><ProjectCard project={p} priority={i < 2} look={look} /></div>)}
+        {list.slice(0, shown).map((p, i) => <div key={p.slug} className={moved.current ? 'pf-row' : undefined} style={{ '--i': i % 3 }}><ProjectCard project={p} look={look} /></div>)}
       </div>
       {list.length > shown && <LoadMore left={list.length - shown} onClick={() => setShown((n) => n + step)} />}
       {!list.length && <p className="py-20 text-center text-muted">No projects match. Clear the search or pick another filter.</p>}
