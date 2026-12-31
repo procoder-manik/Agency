@@ -1,8 +1,10 @@
 'use client';
 import Link from '@/components/site/QuickLink';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
-import Icon from './Icon';
+import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
+
+const Icon = dynamic(() => import('./Icon'), { ssr: false }); // eighty small drawings: fetched at the first sign of use (Header.jsx), shown in an open menu
 
 const isExt = (h) => /^https?:/.test(h || '');
 const A = ({ href, children, onGo, className, ...p }) => (isExt(href)

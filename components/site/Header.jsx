@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, X, Moon, Sun, Monitor, ArrowUpRight, UserRound, ChevronDown } from 'lucide-react';
 import { MegaPanel, MegaMobile } from './MegaMenu';
+import { whenUsed } from '@/lib/when-used';
 import SearchButton from './SearchButton';
 import { cn } from '@/lib/utils';
 
@@ -81,6 +82,7 @@ export default function Header({ site, links = [], cta = {}, account = false, th
   const [mega, setMega] = useState(''); const [mobMega, setMobMega] = useState(''); const closeT = useRef(null);
   const openMega = (k) => { clearTimeout(closeT.current); setMega(k); };
   const laterClose = () => { clearTimeout(closeT.current); closeT.current = setTimeout(() => setMega(''), 170); };
+  useEffect(() => whenUsed(() => { import('./Icon'); }), []);
   useEffect(() => { setMega(''); setMobMega(''); }, [path]);
   useEffect(() => { const k = (e) => e.key === 'Escape' && setMega(''); document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (hidden) setMega(''); }, [hidden]);

@@ -7,7 +7,7 @@ export default function QuickContact({ config }) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: `window.mhContactConfig=${json};` }} />
-      <Script src={WIDGET_SRC} strategy="afterInteractive" />
+      <Script src={WIDGET_SRC} strategy="lazyOnload" />
     </>
   );
 }

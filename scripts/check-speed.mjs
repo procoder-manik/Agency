@@ -14,7 +14,7 @@ function work(dir) {
 }
 
 const base = process.env.CHECK_URL || 'http://127.0.0.1:3000'; const out = []; let bad = 0; const say = (s) => { console.log(s); out.push(s); };
-const once = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
+const once = (path, extra) => { execFileSync('npx', ['lighthouse', base + path, '-GA', '--quiet', '--output=json', '--output-path=lh.json', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox --ignore-certificate-errors', ...extra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 90000 }); return readFileSync('lh.json', 'utf8'); };
 const measure = (path, extra) => { try { return once(path, extra); } catch { return once(path, extra); } }; // the test browser sometimes hangs on a shared machine
 for (let i = 0; i < 40; i += 1) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
 /* Every kind of page, on a phone and on a computer. The workflow gives each machine its own part (GROUP of GROUPS), so all of it takes about a minute. */
@@ -37,6 +37,7 @@ for (const [name, path, extra] of jobs) {
     low.forEach((a) => say(`   - ${a.id}: ${a.title} ${a.displayValue || ''} ${(a.details?.items || []).slice(0, 4).map((x) => x.node?.selector || x.url || '').filter(Boolean).join(' | ').slice(0, 400)}`));
     const rows = (id) => r.audits[id]?.details?.items || []; const node = (x) => x?.node?.snippet?.slice(0, 160) || '';
     say(`   largest element: ${rows('largest-contentful-paint-element').flatMap((x) => x.items || []).map((x) => node(x) || (x.phase && `${x.phase} ${Math.round(x.timing)}`)).filter(Boolean).join(' | ')}`);
+    say(`   first files, KB: ${rows('network-requests').filter((x) => x.transferSize > 3000).sort((a, b) => a.networkRequestTime - b.networkRequestTime).slice(0, 26).map((x) => `${String(x.url).split('/').pop().slice(0, 22)} ${Math.round(x.transferSize / 1024)} (${String(x.priority)[0]}${x.protocol === 'h2' ? '' : ` ${x.protocol}`})`).join(', ')}`);
     say(`   work: ${rows('mainthread-work-breakdown').map((x) => `${x.groupLabel} ${Math.round(x.duration)}`).join(', ')}`);
     say(`   long tasks: ${rows('long-tasks').slice(0, 8).map((x) => `${Math.round(x.duration)} ms at ${Math.round(x.startTime)} ${String(x.url).split('/').pop()}`).join(' | ')}`);
     say(`   console: ${rows('errors-in-console').slice(0, 5).map((x) => `${x.source} ${x.description} ${x.sourceLocation?.url || ''}`.slice(0, 220)).join(' | ')}`);

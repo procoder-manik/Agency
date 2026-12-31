@@ -92,7 +92,12 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm i --no-save --no-audit --no-fund lighthouse@12
       - uses: actions/download-artifact@v4
         with: { name: site }
-      - run: tar xzf site.tgz; (npm start > server.log 2>&1 &) ; node scripts/check-speed.mjs
+      # Measured over HTTP/2 and https, as on Vercel (scripts/h2-proxy.mjs), with a certificate made for this run only.
+      - run: |
+          tar xzf site.tgz; (npm start > server.log 2>&1 &)
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 2 -subj /CN=localhost 2>/dev/null
+          (node scripts/h2-proxy.mjs > proxy.log 2>&1 &)
+          CHECK_URL=https://localhost:3443 NODE_TLS_REJECT_UNAUTHORIZED=0 node scripts/check-speed.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'report-speed-${{ matrix.group }}', path: speed.txt, retention-days: 7 }

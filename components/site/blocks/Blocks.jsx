@@ -19,7 +19,7 @@ import CardLayout from '../cards/CardLayout';
 import Faq from '../Faq';
 import Marquee from '../Marquee';
 import ContactForm from '../ContactForm';
-import FormView from '../FormView';
+import { FormView } from './later';
 import Cards from '../cards/Cards';
 import Timeline from '../Timeline';
 import AppCard from '../AppCard';
