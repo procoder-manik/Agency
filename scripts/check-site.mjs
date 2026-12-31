@@ -175,6 +175,12 @@ later('price-open', '/pricing#seo', { w: 1440, h: 900, theme: 'light', act: asyn
 for (const [name, path] of [['services', '/services'], ['service', '/services/seo'], ['portfolio', '/portfolio'], ['project', '/portfolio/jslaw'], ['case', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs'], ['cases', '/case-studies'], ['pricing', '/pricing'], ['blog', '/blog'], ['about', '/about'], ['place', '/service-areas/canada']]) later(`${name}-phone`, path, { w: 390, h: 844, theme: 'light', full: true });
 later('case', '/case-studies/any-temp-hvac-website-addison-chicago-suburbs', { theme: 'light', full: true });
 later('place', '/service-areas/canada', { theme: 'light', full: true });
+// The "Get the app" box waits until the story on the home page is read. The browser's own offer and the passing of time are played here.
+later('install-box', '/', { w: 390, h: 844, theme: 'light', to: '.bst', act: async (p) => {
+  await p.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => {}; e.userChoice = Promise.resolve({ outcome: 'dismissed' }); window.dispatchEvent(e); const now = Date.now; Date.now = () => now() + 40000; });
+  const at = async (part) => { await p.evaluate((x) => { const r = document.querySelector('.bst').getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY + r.height * x, behavior: 'instant' }); }, part); await p.waitForTimeout(2500); return p.locator('[aria-label="Install the app"]').isVisible(); };
+  const seen = [await at(0.15), await at(0.5), await at(0.85)]; check(!seen.includes(true), `the app box stays away while the story is read (${seen})`);
+  check(await at(0.98), 'the app box comes after the story'); } });
 await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await run(...jobs.shift()); }));
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll checks passed.');

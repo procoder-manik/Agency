@@ -49,13 +49,15 @@ export default function InstallApp() {
   }, []);
 
   // First visit only: after the visitor has had a few seconds and scrolled a little. Never again once closed or installed.
+  // On the home page it waits until the story is read, so it never lies over the story's words.
   // The clock starts when the visit starts, so moving between pages or the browser's late install offer never restarts it.
   const t0 = useRef(Date.now());
   useEffect(() => {
     if (!st.ready || st.installed || read() || SKIP.test(path || '') || !(st.native || st.ios)) return undefined;
     const tick = setInterval(() => {
       if (read()) return clearInterval(tick);
-      const secs = (Date.now() - t0.current) / 1000;
+      const secs = (Date.now() - t0.current) / 1000; const story = document.querySelector('.bst');
+      if (story && story.getBoundingClientRect().bottom > window.innerHeight / 2) return undefined;
       if ((secs > 8 && window.scrollY > 240) || secs > 22) { clearInterval(tick); setCard(true); }
     }, 1000);
     return () => clearInterval(tick);
