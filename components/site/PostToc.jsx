@@ -50,7 +50,7 @@ function Item({ t, on, onGo }) {
 }
 
 /* Desktop: sticky list beside the article. The list scrolls itself so the active item is always visible. */
-export function DesktopToc({ label = 'On this page', items, children }) {
+export function DesktopToc({ label = 'On this page', items, above, children }) {
   const active = useActive(items); const box = useRef(null);
   useEffect(() => {
     const box_ = box.current; const el = box_?.querySelector(`[data-toc-id="${active}"]`); if (!box_ || !el) return;
@@ -59,6 +59,7 @@ export function DesktopToc({ label = 'On this page', items, children }) {
   if (items.length < 2) return children ? <div className="sticky top-28">{children}</div> : null;
   return (
     <div className="sticky top-28">
+    {above}
     <nav aria-label="On this page">
       <p className="flex items-center gap-2 text-sm font-semibold text-ink"><ListTree size={15} className="text-signal" />{label}</p>
       <div ref={box} className="no-scrollbar relative mt-4 max-h-[calc(100vh-18rem)] overflow-y-auto overscroll-contain pr-1">

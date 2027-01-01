@@ -8,6 +8,7 @@ import ReadingProgress from './ReadingProgress';
 import RichText from './RichText';
 import ShareLinks from './ShareLinks';
 import { DesktopToc, MobileToc } from './PostToc';
+import WhenHeaderLeaves from './WhenHeaderLeaves';
 import JsonLd from './JsonLd';
 import PixelField from './agency/PixelField';
 import PxFrame, { Go } from './agency/PxFrame';
@@ -48,6 +49,11 @@ export default async function PostView({ slug, lang = 'en' }) {
   const c = catMap[p.category];
   const { html, toc } = renderMarkdown(p.content);
   const url = `${siteUrl()}${path}`;
+  const langNav = hasBangla(base) ? (
+    <nav id="post-lang" aria-label="Language" className="inline-flex rounded-lg bg-raised p-1 text-[0.95rem] font-medium">
+      {[['en', 'English', ''], ['bn', 'বাংলা', '/bn']].map(([k, label, end]) => <Link key={k} href={`/blog/${p.slug}${end}`} hrefLang={k} lang={k} aria-current={lang === k ? 'true' : undefined} className={`rounded-md px-4 py-1.5 transition-colors ${lang === k ? 'bg-white text-[#160A3E]' : 'hover:text-ink'}`}>{label}</Link>)}
+    </nav>
+  ) : null;
 
   return (
     <article lang={lang} className={bn ? 'bn-text' : undefined}>
@@ -58,11 +64,7 @@ export default async function PostView({ slug, lang = 'en' }) {
         <div className="shell relative max-w-5xl pb-14 pt-32 sm:pb-16 sm:pt-40">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Crumbs items={[[t.all, '/blog'], ...(c ? [[c.name, `/blog/category/${c.slug}`]] : []), [t.here, path]]} />
-            {hasBangla(base) && (
-              <nav aria-label="Language" className="inline-flex rounded-lg bg-raised p-1 text-[0.95rem] font-medium">
-                {[['en', 'English', ''], ['bn', 'বাংলা', '/bn']].map(([k, label, end]) => <Link key={k} href={`/blog/${p.slug}${end}`} hrefLang={k} lang={k} aria-current={lang === k ? 'true' : undefined} className={`rounded-md px-4 py-1.5 transition-colors ${lang === k ? 'bg-white text-[#160A3E]' : 'hover:text-ink'}`}>{label}</Link>)}
-              </nav>
-            )}
+            {langNav}
           </div>
           <h1 className={`mt-9 text-[clamp(2.3rem,5.2vw,4.3rem)] font-medium ${bn ? '' : 'leading-[1.02] tracking-[-0.03em]'}`}>{p.title}</h1>
           {p.excerpt && <p className="mt-6 max-w-3xl text-xl leading-relaxed">{p.excerpt}</p>}
@@ -77,16 +79,20 @@ export default async function PostView({ slug, lang = 'en' }) {
       </header>
       {p.cover && (
         <div data-theme="dark" className="bg-base pb-14">
-          <div className="shell max-w-5xl"><PxFrame src={p.cover} width={1400} aspect="aspect-[16/8]" eager className="px-big" /></div>
+          <div className="shell max-w-5xl"><div className="group"><PxFrame src={p.cover} width={1400} aspect="aspect-[16/8]" eager className="px-big" /></div></div>
         </div>
       )}
       <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr]">
-        <aside className="hidden lg:block"><DesktopToc label={t.toc} items={toc}><ShareLinks rail url={url} title={p.title} /></DesktopToc></aside>
+        <aside className="hidden lg:block"><DesktopToc label={t.toc} items={toc} above={langNav && <WhenHeaderLeaves targetId="post-lang">{langNav}</WhenHeaderLeaves>} /></aside>
+        <div className="post-float" aria-label={t.share}>
+          <ShareLinks rail url={url} title={p.title} />
+          <Link href="/pricing#start" className="post-float-cta">{t.work}</Link>
+        </div>
         <div className="min-w-0 max-w-[70ch]">
           <MobileToc label={t.toc} items={toc} />
           <div className="prose-site prose-lg" dangerouslySetInnerHTML={{ __html: html }} />
           {p.tags?.length > 0 && <div className="mt-12 flex flex-wrap gap-2">{p.tags.map((t) => <span key={t} className="chip">#{t}</span>)}</div>}
-          <div className="mt-12 border-t border-line pt-7"><p className="mb-4 font-display text-[1.4rem] font-medium text-ink">{t.share}</p><ShareLinks url={url} title={p.title} /></div>
+          <div className="mt-12 border-t border-line pt-7 xl:hidden"><p className="mb-4 font-display text-[1.4rem] font-medium text-ink">{t.share}</p><ShareLinks url={url} title={p.title} /></div>
           {help && (
             <Link href={`/services/${help.slug}`} className="post-help group"><span><small>{t.helpHead}</small><b>{help.name}</b><span>{help.summary}</span></span><Go /></Link>
           )}
