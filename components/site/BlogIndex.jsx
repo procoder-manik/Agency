@@ -6,8 +6,8 @@ import { fmtDate } from '@/lib/utils';
 /* part: 'intro' (heading and categories), 'posts' (every post) or empty for both (category pages). */
 export default function BlogIndex({ posts, updates, cats, active, title, intro, part }) {
   const catMap = Object.fromEntries(cats.map((c) => [c.slug, c]));
-  const featured = posts.find((p) => p.featured) || posts[0];
-  const rest = posts.filter((p) => p !== featured);
+  // Newest first, always: posts arrive sorted by publish date, and the latest one gets the large card.
+  const [featured, ...rest] = posts;
   return (
     <>
       {part !== 'posts' && (

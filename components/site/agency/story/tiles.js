@@ -43,7 +43,7 @@ const picture = async (src) => {
 };
 
 export function createTiles() {
-  const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .28s';
+  const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .28s;pointer-events:none';
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }); hideWhileLost(canvas); gl.setClearColor(0x160a3e, 1); gl.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
   const box = new BoxGeometry(1, 1, 1); const geo = new InstancedBufferGeometry(); geo.setIndex(box.index); ['position', 'normal'].forEach((k) => geo.setAttribute(k, box.attributes[k]));
   const u = { uA: { value: null }, uB: { value: null }, uCutA: { value: new Vector4(0, 0, 1, 1) }, uCutB: { value: new Vector4(0, 0, 1, 1) }, uGrid: { value: new Vector2(24, 16) }, uSize: { value: new Vector2(1, 1) }, uPoint: { value: new Vector2() }, uOn: { value: 0 }, uFrom: { value: new Vector2() }, uFlip: { value: 0 } };
@@ -66,12 +66,16 @@ export function createTiles() {
   return {
     async over(node, e) {
       if (node === el && !away) { point(e); return; }
-      const me = ++turn; const img = node.querySelector('img'); if (!img) return;
+      const me = ++turn; const bare = node.tagName === 'IMG'; const img = bare ? node : node.querySelector('img'); if (!img) return;
       const top = await get(img.currentSrc || img.src); if (me !== turn) return;
       el = node; away = 0; page = null; step = 0; wait = 0; flip = -1; on = 0; W = node.clientWidth; H = node.clientHeight; gl.setSize(W, H, false); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan((14 * Math.PI) / 180); cam.updateProjectionMatrix();
       const cols = Math.max(14, Math.min(30, Math.round(W / 24))); const rows = Math.max(6, Math.round((cols * H) / W)); u.uGrid.value.set(cols, rows); u.uSize.value.set(W, H); geo.instanceCount = cols * rows;
       u.uA.value = top.t; u.uB.value = top.t; cut(u.uCutA.value, top); u.uCutB.value.copy(u.uCutA.value); u.uFlip.value = 0; point(e); m.x = m.tx; m.y = m.ty; u.uFrom.value.set(m.x, m.y);
-      node.appendChild(canvas); last = performance.now(); cancelAnimationFrame(raf); frame(last); requestAnimationFrame(() => { canvas.style.opacity = 1; });
+      // a picture without a frame: the canvas lies exactly over it, inside the same parent
+      const host = bare ? node.parentElement : node;
+      if (bare) { if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; Object.assign(canvas.style, { position: 'absolute', left: `${node.offsetLeft}px`, top: `${node.offsetTop}px`, width: `${W}px`, height: `${H}px`, borderRadius: getComputedStyle(node).borderRadius }); }
+      else Object.assign(canvas.style, { position: '', left: '', top: '', borderRadius: '', width: '', height: '' });
+      host.appendChild(canvas); last = performance.now(); cancelAnimationFrame(raf); frame(last); requestAnimationFrame(() => { canvas.style.opacity = 1; });
       const full = node.dataset.tiles; if (full) get(full).then((x) => { if (me === turn) page = x; }).catch(() => {});
     },
     leave() { turn += 1; if (el && !away) { away = performance.now(); canvas.style.opacity = 0; } },

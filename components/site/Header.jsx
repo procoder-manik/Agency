@@ -116,14 +116,15 @@ export default function Header({ site, links = [], cta = {}, account = false, th
     return () => { io.disconnect(); window.removeEventListener('scroll', top); };
   }, [home]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // At the top of the home page the bar is see-through over the dark opening section.
-  const clear = home && !scrolled && !open && !mega;
+  // At the top of the home page and of an article the bar is see-through over the dark opening section.
+  const article = /^\/blog\/(?!category(\/|$))[^/]+(\/bn)?$/.test(path);
+  const clear = (home || article) && !scrolled && !open && !mega;
   const hrefFor = (n) => (home && n.hash ? `#${n.hash}` : n.href);
   const isActive = (n) => (home ? Boolean(n.hash) && active === n.hash : !n.hash && n.href !== '/' && !/^https?:/.test(n.href || '') && path.startsWith(n.href));
 
   return (
     <header style={{ top: 'var(--bar-h, 0px)' }} data-theme={clear ? 'dark' : undefined}
-      className={cn('no-print header-enter fixed inset-x-0 z-50 border-b transition-colors duration-300', clear ? 'border-transparent' : 'border-line bg-base', hidden && !open && 'header-hidden')}>
+      className={cn('no-print header-enter fixed inset-x-0 z-50 border-b transition-colors duration-300', clear ? 'border-transparent' : 'border-line bg-base', !clear && !open && 'site-glass', hidden && !open && 'header-hidden')}>
       <div onMouseLeave={laterClose} className="relative mx-auto flex h-[72px] max-w-shell items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="group flex items-center gap-2.5" aria-label={`${site.name}, home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/icon-96.webp" alt="" width="36" height="36" className="h-9 w-9 object-contain transition-transform duration-500 group-hover:rotate-[-8deg]" />

@@ -8,7 +8,7 @@ export default function PostCard({ post: p, cats = {}, large }) {
   const c = cats[p.category];
   return (
     <article className={`pic-card group ${large ? 'pic-wide' : ''}`}>
-      <PxFrame src={p.cover} width={large ? 1200 : 800} aspect={large ? 'aspect-[16/10]' : 'aspect-[16/10]'} eager={large}>{p.cover ? null : <PostCover post={p} title={false} />}</PxFrame>
+      <PxFrame src={p.cover} width={large ? 1200 : 800} aspect="aspect-[16/9]" className={p.cover ? 'px-full' : undefined} eager={large}>{p.cover ? null : <PostCover post={p} title={false} />}</PxFrame>
       <div className="pic-cap">
         <div className="min-w-0">
           <p className="post-meta">

@@ -23,8 +23,8 @@ export const hasBangla = (p) => Boolean(p?.bn?.title?.trim() && p?.bn?.content?.
 export const postLanguages = (p) => (hasBangla(p) ? { en: `/blog/${p.slug}`, bn: `/blog/${p.slug}/bn`, 'x-default': `/blog/${p.slug}` } : undefined);
 
 const WORDS = {
-  en: { toc: 'On this page', all: 'All posts', here: 'This post', read: (n) => `${n} min read`, share: 'Share this post', by: (n) => `Written by ${n}`, work: 'Work with us', more: 'Keep reading', ctaHead: 'Want this done for you?', ctaText: 'Tell us where your site stands today. We reply within one working day.', ctaLabel: 'Book a free call', prices: 'See the prices', older: 'Previous article', newer: 'Next article', updated: (d) => `Updated ${d}`, helpHead: 'We do this for clients', author: 'About the author' },
-  bn: { toc: 'এই লেখায় আছে', all: 'সব লেখা', here: 'এই লেখা', read: (n) => `পড়তে ${n.toLocaleString('bn-BD')} মিনিট`, share: 'লেখাটি শেয়ার করুন', by: (n) => `লিখেছে ${n}`, work: 'আমাদের সাথে কাজ করুন', more: 'আরও পড়ুন', ctaHead: 'কাজটা আমরা করে দিই?', ctaText: 'আপনার সাইট এখন কী অবস্থায় আছে জানান। এক কর্মদিবসের মধ্যে উত্তর পাবেন।', ctaLabel: 'ফ্রি কল বুক করুন', prices: 'দাম দেখুন', older: 'আগের লেখা', newer: 'পরের লেখা', updated: (d) => `হালনাগাদ ${d}`, helpHead: 'এই কাজটা আমরা করে দিই', author: 'লেখক সম্পর্কে' },
+  en: { toc: 'On this page', all: 'All posts', here: 'This post', read: (n) => `${n} min read`, share: 'Share this post', by: (n) => `Written by ${n}`, work: 'Work with us', more: 'Keep reading', ctaHead: 'Want this done for you?', ctaText: 'Tell us where your site stands today. We reply within one working day.', ctaLabel: 'Book a free call', prices: 'See the prices', older: 'Previous article', newer: 'Next article', updated: (d) => `Updated ${d}`, helpHead: 'We do this for clients', details: 'See the service', author: 'About the author' },
+  bn: { toc: 'এই লেখায় আছে', all: 'সব লেখা', here: 'এই লেখা', read: (n) => `পড়তে ${n.toLocaleString('bn-BD')} মিনিট`, share: 'লেখাটি শেয়ার করুন', by: (n) => `লিখেছে ${n}`, work: 'আমাদের সাথে কাজ করুন', more: 'আরও পড়ুন', ctaHead: 'কাজটা আমরা করে দিই?', ctaText: 'আপনার সাইট এখন কী অবস্থায় আছে জানান। এক কর্মদিবসের মধ্যে উত্তর পাবেন।', ctaLabel: 'ফ্রি কল বুক করুন', prices: 'দাম দেখুন', older: 'আগের লেখা', newer: 'পরের লেখা', updated: (d) => `হালনাগাদ ${d}`, helpHead: 'এই কাজটা আমরা করে দিই', details: 'সার্ভিসটি দেখুন', author: 'লেখক সম্পর্কে' },
 };
 
 /* The service that belongs to a topic, offered beside the text. */
@@ -79,16 +79,12 @@ export default async function PostView({ slug, lang = 'en' }) {
       </header>
       {p.cover && (
         <div data-theme="dark" className="bg-base pb-14">
-          <div className="shell max-w-5xl"><div className="group"><PxFrame src={p.cover} width={1400} aspect="aspect-[16/8]" eager className="px-big" /></div></div>
+          <div className="shell max-w-5xl"><div className="group"><PxFrame src={p.cover} width={1400} aspect="aspect-[16/9]" eager className="px-big px-full" /></div></div>
         </div>
       )}
-      <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr]">
+      <div className="shell grid max-w-6xl gap-12 py-16 lg:grid-cols-[220px_1fr] xl:max-w-[84rem] xl:grid-cols-[220px_minmax(0,1fr)_230px]">
         <aside className="hidden lg:block"><DesktopToc label={t.toc} items={toc} above={langNav && <WhenHeaderLeaves targetId="post-lang">{langNav}</WhenHeaderLeaves>} /></aside>
-        <div className="post-float" aria-label={t.share}>
-          <ShareLinks rail url={url} title={p.title} />
-          <Link href="/pricing#start" className="post-float-cta">{t.work}</Link>
-        </div>
-        <div className="min-w-0 max-w-[70ch]">
+        <div className="min-w-0 max-w-[70ch] xl:justify-self-center">
           <MobileToc label={t.toc} items={toc} />
           <div className="prose-site prose-lg" dangerouslySetInnerHTML={{ __html: html }} />
           {p.tags?.length > 0 && <div className="mt-12 flex flex-wrap gap-2">{p.tags.map((t) => <span key={t} className="chip">#{t}</span>)}</div>}
@@ -106,6 +102,17 @@ export default async function PostView({ slug, lang = 'en' }) {
             </div>
           </section>
         </div>
+        <aside className="hidden xl:block">
+          <div className="sticky top-28 space-y-4">
+            <div className="post-side"><p>{t.share}</p><ShareLinks rail url={url} title={p.title} /></div>
+            <div className="post-side-cta" data-theme="dark">
+              <small>{help ? t.helpHead : t.ctaHead}</small>
+              <b>{help ? help.name : t.work}</b>
+              <Link href="/contact" className="btn-primary btn-sm">{t.ctaLabel}</Link>
+              <Link href={help ? `/services/${help.slug}` : '/pricing'} className="post-side-more">{help ? t.details : t.prices}</Link>
+            </div>
+          </div>
+        </aside>
       </div>
       {(older || newer) && (
         <nav className="post-turn" aria-label={`${t.older}, ${t.newer}`}>
